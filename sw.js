@@ -1,9 +1,9 @@
-const CACHE = 'eh-mx23jszv';
+const CACHE = 'eh-mx24cli5';
 const SHELL = ['./', 'index.html', 'ordi.webmanifest', 'ordi-192.png', 'ordi-512.png', 'ordi-maskable-512.png', 'ordi-apple-180.png', 'ordi-badge-96.png'];
 // 'reload': a new version always takes the files from the server, never from the browser's own (older) copy.
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'ordi-share').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Notifications sent by W1 (PushAlerts.js) through Firebase: data { title, body, url, tag }.
 self.addEventListener('push', e => {
@@ -30,6 +30,18 @@ self.addEventListener('notificationclick', e => {
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
+  // a file shared into ORDI (WhatsApp voice message): kept for the app, which then asks which parcel it is for
+  if (req.method === 'POST' && /[?&]share=1/.test(req.url)) {
+    e.respondWith((async () => {
+      try {
+        const fd = await req.formData(), f = fd.get('media');
+        const c = await caches.open('ordi-share');
+        if (f && f.size) await c.put('shared-media', new Response(f, { headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-Name': encodeURIComponent(f.name || 'voice.opus') } }));
+      } catch (x) {}
+      return Response.redirect(new URL('./?share=1', self.registration.scope).href, 303);
+    })());
+    return;
+  }
   if (req.method !== 'GET' || /script\.google(usercontent)?\.com/.test(req.url)) return;
   // App name and icons: network first, so the phone always gets the current ones (Chrome reads them to update the app).
   // The courier and proof pages too (user 2026-11-25: a phone that had the app open kept showing the old courier page).

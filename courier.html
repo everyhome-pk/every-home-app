@@ -419,6 +419,11 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
 /* earlier scans toggle (user 2026-11-29: it did not look like a button): a pill in the brand colour, stuck to the top of
    the list while it is open, so Hide is always in reach; the list scrolls on its own under the mouse */
 .ctk ul{overscroll-behavior:contain}
+.rq{display:block;margin:2px 0 4px;padding:5px 8px 6px 10px;border-radius:7px;background:rgba(11,20,26,.05);border-left:4px solid #06CF9C;font-size:12.5px;line-height:1.3;cursor:pointer;max-width:100%;overflow:hidden}.rq b{display:block;font-weight:600;color:#06A07E;font-size:12px}.rq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#667781;word-break:break-word}.rq.k{border-left-color:#53BDEB}.rq.k b{color:#2E8FC6}.rq-bar{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 6px 6px 8px;border-radius:10px;background:#fff}.rq-bar .rq{flex:1;margin:0;cursor:default}.rq-x{width:30px;height:30px;border:0;border-radius:50%;background:none;color:#8696A0;font-size:18px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}.rq-hit{animation:rqhit 1.4s ease}@keyframes rqhit{0%,40%{box-shadow:0 0 0 3px rgba(6,207,156,.55)}100%{box-shadow:0 0 0 0 rgba(6,207,156,0)}}.vn-fw{display:flex;align-items:center;gap:4px;margin:0 0 2px;font-size:12px;font-style:italic;color:#667781}.vn-fw svg{width:14px;height:14px}.vn-av.hp{background:#F7A64B;color:#fff}.vn-av.hp svg{width:22px;height:22px}.rq-menu{position:fixed;z-index:90;min-width:150px;padding:6px 0;border-radius:12px;background:#fff;box-shadow:0 8px 28px rgba(11,20,26,.22),0 2px 6px rgba(11,20,26,.12)}.rq-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;border:0;background:none;font:inherit;font-size:14px;color:#111B21;text-align:left;cursor:pointer}.rq-menu button:hover{background:#F5F6F6}.rq-menu svg{width:18px;height:18px;color:#54656F}
+.cb2{position:relative}.rqb{position:absolute;top:2px;right:2px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#54656F;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:1}.rqb svg{width:15px;height:15px}.cb2:hover .rqb{display:flex}.cb2.l .rqb{right:auto;left:auto;right:4px}@media (hover:none){.rqb{display:none!important}}
+.vr-ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:24px;background:var(--vr-bg,#fff);color:var(--vr-ink,#3B4A54);font-size:15px}.vr-dot{width:10px;height:10px;border-radius:50%;background:#EA0038;flex:none;animation:vrbl 1s ease-in-out infinite}@keyframes vrbl{50%{opacity:.25}}.vr-tm{font-variant-numeric:tabular-nums;min-width:38px}.vr-sl{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;color:#8696A0;font-size:14px;transition:transform .05s}.vr-sl svg{width:16px;height:16px}.vr-wv{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:24px}.vr-wv i{width:3px;border-radius:2px;background:#8696A0;animation:vrwv 1s ease-in-out infinite}.vr-wv i:nth-child(odd){animation-delay:.2s}.vr-wv i:nth-child(3n){animation-delay:.4s}.vr-wv i:nth-child(4n){animation-delay:.6s}@keyframes vrwv{0%,100%{height:5px}50%{height:20px}}.vr-del{width:38px;height:38px;border:0;background:none;color:#8696A0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.vr-del svg{width:22px;height:22px}.vr-go{width:44px;height:44px;border:0;border-radius:50%;background:#00A884;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.vr-go svg{width:20px;height:20px}.vr-mic.rec{transform:scale(1.25);background:#EA0038 !important}
+.vn{display:flex;align-items:center;gap:6px;width:272px;max-width:100%;padding:4px 0 0;--vn-bar:#B5C1C8;--vn-on:#53BDEB;--vn-ink:#54656F;--vn-t:#667781;--vn-av:#DFE5E7}.vn-pl{flex:none;width:34px;height:34px;padding:0;border:0;background:none;color:var(--vn-ink);display:flex;align-items:center;justify-content:center;cursor:pointer}.vn-pl svg{width:26px;height:26px}.vn-pl .pa,.vn.on .vn-pl .py{display:none}.vn.on .vn-pl .pa{display:block}.vn.ld .vn-pl svg{display:none}.vn.ld .vn-pl:after{content:"";width:20px;height:20px;border:2.5px solid var(--vn-bar);border-top-color:var(--vn-on);border-radius:50%;animation:vnsp .8s linear infinite}@keyframes vnsp{to{transform:rotate(360deg)}}.vn-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.vn-w{position:relative;display:flex;align-items:center;justify-content:space-between;height:28px;cursor:pointer;touch-action:none;outline:none}.vn-w i{width:2.5px;border-radius:2px;background:var(--vn-bar);flex:none}.vn-w i.p{background:var(--vn-on)}.vn-h{position:absolute;left:0;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--vn-on);pointer-events:none}.vn:not(.heard) .vn-h{background:#00A884}.vn-t{font-size:11px;line-height:1;color:var(--vn-t);font-variant-numeric:tabular-nums}.vn-av{position:relative;flex:none;width:42px;height:42px;margin-left:4px;padding:0;border:0;border-radius:50%;background:var(--vn-av);color:var(--vn-ink);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer}.vn-mic{position:absolute;left:-5px;bottom:-1px;width:18px;height:18px;color:#00A884;display:flex;align-items:center;justify-content:center}.vn-mic svg{width:16px;height:16px}.vn.heard .vn-mic{color:var(--vn-on)}.vn-r{display:none}.vn.on .vn-av{width:42px;height:26px;border-radius:13px;background:var(--vn-t);color:#fff;font-size:12px}.vn.on .vn-i,.vn.on .vn-mic{display:none}.vn.fwd .vn-mic{display:none}.vn.on .vn-r{display:inline}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vn{--vn-bar:#3B4A54;--vn-ink:#AEBAC1;--vn-t:#8696A0;--vn-av:#2A3942}}:root[data-theme=dark] .vn{--vn-bar:#3B4A54;--vn-ink:#AEBAC1;--vn-t:#8696A0;--vn-av:#2A3942}
 .ctk li.er{position:sticky;top:-3px;z-index:2;height:29px;padding-top:3px;background:var(--card);color:var(--brand-d)}
 .ctk li.er .tx{flex:none;display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;background:var(--soft);border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);font-weight:600;font-size:11.5px;color:var(--brand-d)}
 .ctk li.er:hover .tx{background:color-mix(in srgb,var(--brand) 18%,var(--card))}
@@ -786,8 +791,10 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
           if (isLast && x.kind === 'proof' && x.says) txt = x.says; // the whole message, line by line (user 2026-11-25)
           else if (isLast && x.says && x.kind !== 'return' && String(txt).indexOf(x.says) === -1) txt += '\n' + x.says;
         }
-        h += '<div class="cb2 ' + side + (g ? ' g' : '') + '">' + (g ? '' : '<span class="cw">' + esc(e.k === 'you' ? (who === D.courier ? D.courier + ' Team' : D.courier + ' · ' + who) : (who || D.store)) + '</span>') +
-          esc(txt).split('\n').map(function (l, li) { return li ? '<span class="cbs">' + (l || '&#160;') + '</span>' : l; }).join('') + (e.ph ? '<button type="button" class="cphb" data-ph="' + esc(e.ph) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg> Photo · tap to view</button>' : '') + '<span class="ct">' + esc(tm(e)) + (e.k === 'you' ? (x.storeSeen && e.ms && x.storeSeen >= e.ms ? ' <b class="tk rd" title="Seen by ' + esc(D.store) + '">✓✓</b>' : ' <b class="tk" title="Sent">✓</b>') : '') + '</span></div>';
+        var rq0 = rqParse(txt); if (rq0) txt = rq0.rest; // a reply to one message: its quote on top (user 2026-11-29)
+        var rqw = e.k === 'you' ? (who === D.courier ? D.courier : D.courier + ' · ' + who) : D.store, rqt = e.ph && e.vm ? '🎤 Voice message' : e.ph ? '📷 Photo' : String(txt).split('\n')[0];
+        h += '<div class="cb2 ' + side + (g ? ' g' : '') + '" data-rqw="' + esc(rqw) + '" data-rqt="' + esc(rqt) + '">' + (isOpen ? '<button type="button" class="rqb" data-rqb="1" aria-label="Reply" title="Reply">' + RQ_IC.reply + '</button>' : '') + (g ? '' : '<span class="cw">' + esc(e.k === 'you' ? (who === D.courier ? D.courier + ' Team' : D.courier + ' · ' + who) : (who || D.store)) + '</span>') +
+          (rq0 ? rqHtml(rq0, rq0.who.indexOf(D.courier) === 0 ? 'k' : '') : '') + esc(txt).split('\n').map(function (l, li) { return li ? '<span class="cbs">' + (l || '&#160;') + '</span>' : l; }).join('') + (e.ph && e.vm ? vnHtml(e.ph, e.vm, String(e.vm).split('|')[3] === 'u' ? esc(String(D.store || 'S').charAt(0)) : String(e.vm).split('|')[3] === 'k' ? esc(String(who || D.courier).replace(/:$/, '').charAt(0).toUpperCase()) : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>') : '') + (e.ph && !e.vm ? '<button type="button" class="cphb" data-ph="' + esc(e.ph) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg> Photo · tap to view</button>' : '') + '<span class="ct">' + esc(tm(e)) + (e.k === 'you' ? (x.storeSeen && e.ms && x.storeSeen >= e.ms ? ' <b class="tk rd" title="Seen by ' + esc(D.store) + '">✓✓</b>' : ' <b class="tk" title="Sent">✓</b>') : '') + '</span></div>';
         prev = side + who;
       } else {
         var bad = e.k === 'noact' || e.k === 'ret', warn = e.k === 'bad';
@@ -837,9 +844,10 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
       var w0 = PICK['w' + x.id] != null ? PICK['w' + x.id] : '', me = ls(NK);
       h += '<div class="ccomp" id="drop">' +
         '<div class="cqr">' + k.answers.map(function (a) { return '<button class="' + (a === pick ? 'on' : '') + '" data-ans="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>' +
+        (RQ && RQ.id === x.id ? '<div class="rq-bar">' + rqHtml(RQ, RQ.who.indexOf(D.courier) === 0 ? 'k' : '') + '<button type="button" class="rq-x" id="rqX" aria-label="Cancel reply">✕</button></div>' : '') +
         '<div class="crow"><button class="cic" id="emo" type="button" aria-label="Emoji" title="Emoji"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button><button class="cic" id="photo" aria-label="Add a proof photo" title="Proof photo (or Ctrl+V / drop a screenshot)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>' +
         '<textarea id="words" rows="1" maxlength="500" placeholder="' + (pick ? esc(pick) + ' · add details (optional)' : 'Type a response…') + '">' + esc(w0) + '</textarea>' +
-        '<button class="csend" id="save" aria-label="Send" title="Send (Enter)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg></button></div>' +
+        '<button class="csend' + (pick || w0 ? '' : ' vr-mic') + '" id="save" aria-label="' + (pick || w0 ? 'Send' : 'Hold to record a voice message') + '" title="' + (pick || w0 ? 'Send (Enter)' : 'Hold to record · tap to keep recording') + '">' + (pick || w0 ? SVG_SEND : SVG_MIC) + '</button></div>' +
         '<div class="cmeta">' + (x.photos ? '<b>✓ ' + x.photos + ' proof photo' + (x.photos > 1 ? 's' : '') + '</b> · ' : '') +
           (me && !NAMEED ? 'Sending as <b>' + esc(me) + '</b> · <button class="lnk" id="nmEd">change</button>' : '<label for="who">Your name</label> <input id="who" maxlength="40" placeholder="optional" value="' + esc(me) + '">') +
           (navigator.clipboard && navigator.clipboard.read ? ' · <button class="lnk" id="pastePf">paste screenshot</button>' : '') + '</div></div>';
@@ -874,6 +882,188 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
       rec = [e].concat(rec.filter(function (x) { return x !== e; })).slice(0, 16); try { localStorage.setItem(key, JSON.stringify(rec)); } catch (er) {}
     };
   }
+  var SVG_SEND = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg>', SVG_MIC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0zM11 18h2v3.5h-2z"/></svg>';
+  function toastV(m) { toast(m); }
+// its length (seconds) and 28 waveform levels (hex 0–f), like WhatsApp shows before playing: "14|3a7f…"; '' when this phone
+  // cannot decode it (the player then shows the length once loaded)
+  function voiceMeta(f, cb) {
+    var done = false, end = function (x) { if (!done) { done = true; cb(x || ''); } };
+    setTimeout(function () { end(''); }, 6000);
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+      f.arrayBuffer().then(function (b) { return ac.decodeAudioData(b); }).then(function (buf) {
+        var d = buf.getChannelData(0), n = 28, seg = Math.floor(d.length / n) || 1, lv = [];
+        for (var i = 0; i < n; i++) { var mx = 0; for (var j = i * seg; j < (i + 1) * seg && j < d.length; j += 32) { var v = Math.abs(d[j]); if (v > mx) mx = v; } lv.push(mx); }
+        var top = Math.max.apply(null, lv) || 1;
+        end(Math.max(1, Math.round(buf.duration)) + '|' + lv.map(function (v) { return Math.min(15, Math.round(v / top * 15)).toString(16); }).join(''));
+        try { ac.close(); } catch (e) {}
+      }).catch(function () { end(''); });
+    } catch (e) { end(''); }
+  }
+  
+  // voice recording like WhatsApp (user 2026-11-29): hold the mic = record, let go = send, slide left = cancel; a short tap
+  // keeps it recording (locked) with Delete / Send; at most 5 minutes. opts: { bar: element to cover, send(file), name }
+  var VR = null;
+  function vrMime() {
+    var c = ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'];
+    for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
+    return '';
+  }
+  function vrBind(btn, opts) {
+    var x0 = 0, held = 0;
+    btn.addEventListener('pointerdown', function (ev) {
+      if (!btn.classList.contains('vr-mic')) return; // the button is Send while words are typed
+      ev.preventDefault(); x0 = ev.clientX; held = Date.now();
+      try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+      vrStart(opts);
+    });
+    btn.addEventListener('pointermove', function (ev) {
+      if (!VR || VR.locked || !held) return;
+      var dx = Math.min(0, ev.clientX - x0); if (VR.slide) VR.slide.style.transform = 'translateX(' + dx + 'px)';
+      if (dx < -90) { held = 0; vrStop(false); }
+    });
+    var up = function () {
+      if (!held) return; var t = Date.now() - held; held = 0;
+      if (!VR) return;
+      if (t < 600) vrLock(); else vrStop(true);
+    };
+    btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', function () { held = 0; if (VR && !VR.locked) vrStop(false); });
+  }
+  function vrStart(opts) {
+    if (VR) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toastV('This phone cannot record here'); return; }
+    VR = { opts: opts, chunks: [], t0: 0, locked: false, starting: true };
+    var me = VR;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      if (VR !== me) { st.getTracks().forEach(function (t) { t.stop(); }); return; } // let go before the phone allowed the mic
+      var mt = vrMime(), rec = mt ? new MediaRecorder(st, { mimeType: mt }) : new MediaRecorder(st);
+      me.st = st; me.rec = rec; me.t0 = Date.now(); me.starting = false;
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) me.chunks.push(e.data); };
+      rec.onstop = function () {
+        st.getTracks().forEach(function (t) { t.stop(); });
+        if (!me.keep) return;
+        var type = String(rec.mimeType || mt || 'audio/webm').split(';')[0], ext = /ogg/.test(type) ? 'ogg' : /mp4/.test(type) ? 'm4a' : 'webm';
+        var f = new File(me.chunks, 'voice.' + ext, { type: type });
+        if (Date.now() - me.t0 < 1000 || f.size < 1200) { toastV('Hold the mic to record'); return; }
+        me.opts.send(f);
+      };
+      rec.start(250);
+      vrDraw();
+      me.tick = setInterval(vrDraw, 250);
+      me.max = setTimeout(function () { if (VR === me) vrStop(true); }, 300000);
+      try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+    }).catch(function () { VR = null; toastV('Allow the microphone to record a voice message'); });
+  }
+  function vrDraw() {
+    var me = VR; if (!me || !me.opts.bar) return;
+    var s = me.t0 ? Math.floor((Date.now() - me.t0) / 1000) : 0, tm = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
+    var ov = me.ov;
+    if (!ov) {
+      ov = me.ov = document.createElement('div'); ov.className = 'vr-ov';
+      me.opts.bar.appendChild(ov);
+    }
+    ov.innerHTML = me.locked
+      ? '<button type="button" class="vr-del" aria-label="Delete recording"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><span class="vr-dot"></span><span class="vr-tm">' + tm + '</span><span class="vr-wv"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="vr-go" aria-label="Send voice message"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button>'
+      : '<span class="vr-dot"></span><span class="vr-tm">' + tm + '</span><span class="vr-sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Slide to cancel</span>';
+    me.slide = ov.querySelector('.vr-sl');
+    if (me.locked) { ov.querySelector('.vr-del').onclick = function () { vrStop(false); }; ov.querySelector('.vr-go').onclick = function () { vrStop(true); }; }
+  }
+  function vrLock() { if (!VR) return; VR.locked = true; vrDraw(); }
+  function vrStop(send) {
+    var me = VR; if (!me) return; VR = null;
+    clearInterval(me.tick); clearTimeout(me.max); if (me.ov) me.ov.remove();
+    me.keep = !!send;
+    if (me.rec && me.rec.state !== 'inactive') me.rec.stop(); else if (me.st) me.st.getTracks().forEach(function (t) { t.stop(); });
+    if (!send && me.t0) toastV('Recording deleted');
+  }
+  // voice message player like WhatsApp (user 2026-11-29): play / pause, waveform bars that fill as it plays, a dot to drag,
+  // time (length until played, then the position), speed 1x / 1.5x / 2x in place of the avatar while it plays
+  var VN_CUR = null;
+  function vnTime(s) { s = Math.max(0, Math.round(Number(s) || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function vnBars(id, hex) {
+    var h = String(hex || ''), out = [];
+    for (var i = 0; i < 28; i++) {
+      var v;
+      if (/^[0-9a-f]{28}$/.test(h)) v = parseInt(h[i], 16);
+      else { var x = 7; for (var k = 0; k < id.length; k++) x = (x * 31 + id.charCodeAt(k) + i * 13) % 9973; v = 3 + x % 11; }
+      out.push(Math.max(1, v));
+    }
+    return out;
+  }
+  function vnHtml(id, meta, av) { // av = avatar HTML (already escaped)
+    var m = String(meta || '').split('|'), d = Number(m[1]) || 0, fw = (m[3] || 'c') === 'c';
+    if (fw) av = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/></svg>';
+    return (fw ? '<div class="vn-fw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/></svg>Forwarded</div>' : '') + '<div class="vn' + (fw ? ' fwd' : '') + '" data-vn="' + esc(id) + '" data-vd="' + d + '">' +
+      '<button type="button" class="vn-pl" aria-label="Play voice message"><svg class="py" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg></button>' +
+      '<div class="vn-m"><div class="vn-w" role="slider" tabindex="0" aria-label="Voice message position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+      vnBars(id, m[2]).map(function (v) { return '<i style="height:' + (3 + v * 1.25).toFixed(1) + 'px"></i>'; }).join('') + '<b class="vn-h"></b></div>' +
+      '<span class="vn-t">' + (d ? vnTime(d) : '0:00') + '</span></div>' +
+      '<button type="button" class="vn-av' + (fw ? ' hp' : '') + '" aria-label="Playback speed"><span class="vn-i">' + (av || '') + '</span><span class="vn-mic"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0h-2a4.5 4.5 0 0 1-9 0zM11 18h2v3.5h-2z"/></svg></span><span class="vn-r">1x</span></button></div>';
+  }
+  function vnDraw(v) {
+    var a = v._a, d = (a && isFinite(a.duration) && a.duration) || Number(v.getAttribute('data-vd')) || 0, t = a ? a.currentTime : 0, p = d ? Math.min(1, t / d) : 0;
+    var bars = v.querySelectorAll('.vn-w i');
+    for (var i = 0; i < bars.length; i++) bars[i].classList.toggle('p', (i + 0.5) / bars.length <= p);
+    v.querySelector('.vn-h').style.left = (p * 100) + '%';
+    v.querySelector('.vn-w').setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    v.querySelector('.vn-t').textContent = vnTime(t > 0 ? t : d);
+  }
+  function vnGo(v) {
+    if (VN_CUR && VN_CUR !== v && VN_CUR._a) { VN_CUR._a.pause(); VN_CUR.classList.remove('on'); }
+    VN_CUR = v; v.classList.add('on', 'heard'); v.classList.remove('ld');
+    var pr = v._a.play(); if (pr && pr.catch) pr.catch(function () { v.classList.remove('on'); });
+  }
+  // fetchFn(id, ok({type, data}), fail(message))
+  function vnWire(root, fetchFn) {
+    root.querySelectorAll('.vn').forEach(function (v) {
+      if (v._w) return; v._w = 1;
+      var id = v.getAttribute('data-vn'), pl = v.querySelector('.vn-pl'), w = v.querySelector('.vn-w'), av = v.querySelector('.vn-av');
+      var load = function (then) {
+        if (v._a) return then();
+        if (v.classList.contains('ld')) return;
+        v.classList.add('ld');
+        fetchFn(id, function (r) {
+          var a = new Audio('data:' + r.type + ';base64,' + r.data); v._a = a; a.playbackRate = v._r || 1;
+          a.ontimeupdate = function () { vnDraw(v); };
+          a.onloadedmetadata = function () { if (isFinite(a.duration)) v.setAttribute('data-vd', String(a.duration)); vnDraw(v); };
+          a.onended = function () { v.classList.remove('on'); a.currentTime = 0; vnDraw(v); };
+          then();
+        }, function () { v.classList.remove('ld'); v.querySelector('.vn-t').textContent = 'Could not load · tap again'; });
+      };
+      pl.onclick = function () { load(function () { if (v._a.paused) vnGo(v); else { v._a.pause(); v.classList.remove('on'); } }); };
+      var seek = function (ev) {
+        var r = w.getBoundingClientRect(), x = Math.min(1, Math.max(0, ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width));
+        load(function () { var d = (isFinite(v._a.duration) && v._a.duration) || Number(v.getAttribute('data-vd')) || 0; if (d) { v._a.currentTime = x * d; vnDraw(v); } if (v._a.paused) vnGo(v); });
+      };
+      w.onpointerdown = function (ev) { ev.preventDefault(); seek(ev); try { w.setPointerCapture(ev.pointerId); } catch (e) {} w._drag = 1; };
+      w.onpointermove = function (ev) { if (w._drag && v._a) seek(ev); };
+      w.onpointerup = w.onpointercancel = function () { w._drag = 0; };
+      w.onkeydown = function (ev) { if (!v._a) return; if (ev.key === 'ArrowRight') v._a.currentTime += 5; else if (ev.key === 'ArrowLeft') v._a.currentTime -= 5; else return; ev.preventDefault(); vnDraw(v); };
+      av.onclick = function () {
+        if (!v.classList.contains('on')) return pl.click();
+        var rs = [1, 1.5, 2]; v._r = rs[(rs.indexOf(v._r || 1) + 1) % rs.length];
+        if (v._a) v._a.playbackRate = v._r; av.querySelector('.vn-r').textContent = v._r + 'x';
+      };
+    });
+  }
+  // their own voice message (user 2026-11-29, like WhatsApp): hold the mic, let go = sent
+  function sendVoiceCp(f) {
+    var x = find(SEL); if (!x) return;
+    if (f.size > 8 * 1024 * 1024) { toast('The voice message is too long'); return; }
+    var who = ($('who') ? $('who').value : ls(NK) || '').trim(), rd = new FileReader();
+    rd.onload = function () {
+      var data = 'data:' + String(f.type || 'audio/webm').split(';')[0] + ';base64,' + String(rd.result).split(',')[1];
+      toast('Sending the voice message…');
+      voiceMeta(f, function (meta) {
+        post('appCpVoice', [C, V, S, x.id, data, meta, who], function (r) {
+          x.reply = x.reply || 'Voice message'; x.by = who || D.courier; x.at = r.at; x.reopen = false;
+          (x.history = x.history || []).push({ k: 'you', who: (who || D.courier) + ':', what: '', ph: r.id || '', vm: 'voice|' + (meta || '|') + '|k', ms: Date.now(), when: r.at });
+          toast('Voice message sent · ' + D.store + ' can hear it now'); render();
+        }, function (m) { toast('Not sent: ' + m); });
+      });
+    };
+    rd.readAsDataURL(f);
+  }
   function wireQ() {
     var q = $('q'); if (q) q.oninput = function () { Q = q.value; renderQ(); var n = $('q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
     if ($('city')) $('city').onchange = function () { CITY = this.value; renderQ(); };
@@ -881,11 +1071,17 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
     if ($('who')) $('who').onchange = function () { ls(NK, this.value.trim()); };
     if ($('words')) {
       var wd = $('words'), grow = function () { wd.style.height = 'auto'; wd.style.height = Math.min(wd.scrollHeight, 120) + 'px'; };
-      wd.oninput = function () { PICK['w' + SEL] = this.value; grow(); }; grow();
+      wd.oninput = function () { PICK['w' + SEL] = this.value; grow(); micSet(); }; grow();
       wd.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(min-width:901px)').matches) { e.preventDefault(); save(); } };
       if (FOCUS) { wd.focus(); FOCUS = false; }
     }
-    if ($('cht')) $('cht').scrollTop = $('cht').scrollHeight;
+    if ($('cht')) {
+      $('cht').scrollTop = $('cht').scrollHeight;
+      $('cht').querySelectorAll('.rq').forEach(function (q) { q.onclick = function (ev) { ev.stopPropagation(); rqJump($('cht'), q.getAttribute('data-rqs')); }; });
+      rqGestures($('cht'), '.cb2', rqStartCp, function (b) { var c = b.cloneNode(true); [].forEach.call(c.querySelectorAll('.cw,.ct,.rq,.vn,.vn-fw,button'), function (n) { n.remove(); });
+        var t = c.innerText.trim(); if (t) try { navigator.clipboard.writeText(t); toast('Message copied'); } catch (er) {} });
+    }
+    if ($('rqX')) $('rqX').onclick = function () { RQ = null; render(); };
     var co = $('cpOur'); if (co && !co.getAttribute('href')) {
       var cid = co.getAttribute('data-id');
       if (PH[cid]) { co.href = PH[cid]; co.querySelector('.cph-l').outerHTML = '<img alt="Returned parcel" src="' + PH[cid] + '">'; }
@@ -894,7 +1090,8 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
     }
     var cq = document.querySelector('.cqr'); if (cq) { chipEnd(cq); cq.onscroll = function () { chipEnd(cq); }; }
     if ($('nmEd')) $('nmEd').onclick = function () { NAMEED = true; renderQ(); if ($('who')) $('who').focus(); };
-    if ($('save')) $('save').onclick = save;
+    if ($('save')) { $('save').onclick = function () { if (!$('save').classList.contains('vr-mic')) save(); }; $('save').parentNode.style.position = 'relative'; vrBind($('save'), { bar: $('save').parentNode, send: sendVoiceCp }); }
+    vnWire(document, function (id, ok, fail) { post('appCpMsgPhoto', [C, V, S, id], ok, fail); });
     if ($('photo')) $('photo').onclick = function () { $('cam').value = ''; $('cam').click(); };
     if ($('emo')) $('emo').onclick = function () { emoOpen($('emo'), $('words'), 'cp_emo'); };
     if ($('pastePf')) $('pastePf').onclick = function () {
@@ -908,6 +1105,61 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
       dz.ondrop = function (e) { e.preventDefault(); dz.classList.remove('over'); var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) sendPhoto(f, SEL); }; }
     document.body.classList.toggle('mdl-on', !!(SEL && find(SEL)) || desk());
   }
+// reply to one message (user 2026-11-29, like WhatsApp): the reply starts with "[↩ Name: a piece of the message] " — one line,
+  // so it survives every sheet it passes through; the bubble shows the piece as a quote, a tap jumps to the message
+  var RQ_RE = /\[↩ ([^:\]]{1,40}): ([^\]]{0,100})\] ?/; // anywhere: a courier's answer may put its status first
+  function rqParse(t) { t = String(t || ''); var m = t.match(RQ_RE); return m ? { who: m[1], snip: m[2], rest: (t.slice(0, m.index) + t.slice(m.index + m[0].length)).replace(/\s*[·–-]\s*$/, '').replace(/^\s*[·–-]\s*/, '').replace(/\s*·\s*·\s*/, ' · ').trim() } : null; }
+  function rqMake(q) { var c = function (x, n) { return String(x || '').replace(/[\]\[\r\n\t|]+/g, ' ').replace(/:/g, '꞉').replace(/\s+/g, ' ').trim().slice(0, n); };
+    return q ? '[↩ ' + c(q.who, 40) + ': ' + String(q.snip || '').replace(/[\]\[\r\n\t|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + '] ' : ''; }
+  function rqHtml(q, cls) { return '<div class="rq' + (cls ? ' ' + cls : '') + '" data-rqs="' + esc(q.snip) + '"><b>' + esc(q.who) + '</b><span>' + esc(q.snip || '…') + '</span></div>'; }
+  // the message a quote points at: the newest bubble whose words start with the piece; it flashes
+  function rqJump(box, snip) {
+    var s = String(snip || '').replace(/…$/, '').trim().toLowerCase(); if (!s) return;
+    var all = [].slice.call(box.querySelectorAll('[data-rqt]')).filter(function (b) { return String(b.getAttribute('data-rqt')).toLowerCase().indexOf(s.slice(0, 40)) === 0; });
+    var b = all[all.length - 1]; if (!b) return;
+    b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.classList.remove('rq-hit'); void b.offsetWidth; b.classList.add('rq-hit');
+  }
+  // press and hold / right-click a message: Reply · Copy (like WhatsApp)
+  function rqMenu(x, y, items) {
+    var old = document.querySelector('.rq-menu'); if (old) old.remove();
+    var m = document.createElement('div'); m.className = 'rq-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = items.map(function (it, i) { return '<button type="button" role="menuitem" data-rqi="' + i + '">' + it[0] + '<span>' + it[1] + '</span></button>'; }).join('');
+    document.body.appendChild(m);
+    var w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
+    var close = function () { m.remove(); document.removeEventListener('pointerdown', out, true); };
+    var out = function (e) { if (!m.contains(e.target)) close(); };
+    setTimeout(function () { document.addEventListener('pointerdown', out, true); }, 0);
+    m.onclick = function (e) { var b = e.target.closest('[data-rqi]'); if (!b) return; close(); items[Number(b.getAttribute('data-rqi'))][2](); };
+  }
+  var RQ_IC = { reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' };
+  // swipe a message to the right = reply (touch); long press / right-click = the menu
+  function rqGestures(box, sel, reply, copyText) {
+    if (box._rq) return; box._rq = 1;
+    var t0 = null;
+    box.addEventListener('touchstart', function (e) { var b = e.target.closest(sel); if (!b || e.target.closest('.vn,button,a,input')) return; t0 = { b: b, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, lp: setTimeout(function () { if (t0 && Math.abs(t0.dx) < 8) { t0.long = 1; var r = b.getBoundingClientRect(); menu(b, r.left + 20, r.top + 10); } }, 550) }; }, { passive: true });
+    box.addEventListener('touchmove', function (e) { if (!t0) return; var dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10) { clearTimeout(t0.lp); t0.b.style.transform = ''; t0 = null; return; }
+      t0.dx = dx; if (dx > 8) { clearTimeout(t0.lp); t0.b.style.transform = 'translateX(' + Math.min(70, dx) + 'px)'; } }, { passive: true });
+    box.addEventListener('touchend', function () { if (!t0) return; clearTimeout(t0.lp); var b = t0.b; b.style.transition = 'transform .15s'; b.style.transform = ''; setTimeout(function () { b.style.transition = ''; }, 160);
+      if (t0.dx > 60) { try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} reply(b); } t0 = null; });
+    var menu = function (b, x, y) { rqMenu(x, y, [[RQ_IC.reply, 'Reply', function () { reply(b); }], [RQ_IC.copy, 'Copy', function () { copyText(b); }]]); };
+    box.addEventListener('contextmenu', function (e) { var b = e.target.closest(sel); if (!b) return; e.preventDefault(); e.stopPropagation(); if (t0 && t0.long) return; menu(b, e.clientX, e.clientY); });
+  }
+  // the message being answered (Reply on a bubble: hover ↩, long press, right-click, or swipe right)
+  var RQ = null;
+  function rqStartCp(b) {
+    var x = find(SEL); if (!x || !b || D.open.indexOf(x) === -1) return;
+    RQ = { id: x.id, who: b.getAttribute('data-rqw') || 'Message', snip: String(b.getAttribute('data-rqt') || '').slice(0, 90) };
+    var w = $('words') ? $('words').value : ''; render(); if ($('words')) { $('words').value = w; PICK['w' + x.id] = w; $('words').focus(); micSet(); }
+  }
+  function micSet() {
+    var b = $('save'), wd = $('words'); if (!b || !wd) return;
+    var on = !!(PICK[SEL] || String(wd.value || '').trim());
+    if (on === !b.classList.contains('vr-mic')) return;
+    b.classList.toggle('vr-mic', !on); b.innerHTML = on ? SVG_SEND : SVG_MIC; b.setAttribute('aria-label', on ? 'Send' : 'Hold to record a voice message');
+  }
   function nextOpen(after) {
     var order = ORDER.filter(function (id) { var x = find(id); return x && !answered(x); });
     var i = ORDER.indexOf(after), rest = ORDER.slice(i + 1).concat(ORDER.slice(0, Math.max(i, 0)));
@@ -919,7 +1171,8 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
     if (!st && !w) { toast('Tap an answer or write one'); return; }
     ls(NK, who);
     var b = $('save'); b.disabled = true; b.classList.add('busy'); NAMEED = false;
-    post('appCpReply', [C, V, S, x.id, st || '', w, who], function (r) {
+    if (RQ && RQ.id === x.id) w = (rqMake(RQ) + w).trim();
+    post('appCpReply', [C, V, S, x.id, st || '', w, who], function (r) { RQ = null;
       if (st) x.status = st; x.reply = w; x.by = who || D.courier; x.at = r.at; x.reopen = false; delete PICK[x.id]; delete PICK['w' + x.id];
       // the message joins the chat at once (the history comes with the next refresh)
       (x.history = x.history || []).push({ k: 'you', who: (who || D.courier) + ':', what: [st, w].filter(Boolean).join(' · '), ms: Date.now(), when: r.at });
@@ -1073,6 +1326,7 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
     else if (t.dataset.fday !== undefined && t.tagName === 'BUTTON') { FDAY = ''; renderF(); }
     else if (t.dataset.per) { PER = t.dataset.per === 'm' ? 'm' : Number(t.dataset.per); renderP(); }
     else if (t.dataset.pday) { FDAY = t.dataset.pday; FCAT = 'all'; VIEW = 'f'; SEL = ''; render(); window.scrollTo(0, 0); }
+    else if (t.hasAttribute('data-rqb')) rqStartCp(t.closest('.cb2'));
     else if (t.dataset.ph) {
       var phid = t.dataset.ph; toast('Opening the photo…');
       post('appCpMsgPhoto', [C, V, S, phid], function (r) {
