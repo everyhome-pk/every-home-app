@@ -407,6 +407,15 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
 .al-no{margin-top:10px;background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:6px 10px}
 .al ol{text-align:left;margin:0 0 16px;padding-left:22px;color:var(--ink2);font-size:14.5px;line-height:1.6}
 .al small{display:block;margin-top:10px;color:var(--faint);font-size:12px}
+.ctk{padding:10px 14px 6px;border-bottom:1px solid var(--line);background:var(--card)}
+.ctk ul{position:relative;margin:0;padding:0;list-style:none;max-height:34vh;overflow-y:auto}
+.ctk li{position:relative;display:flex;align-items:center;gap:8px;height:19px;font-size:11.5px;color:var(--ink)}
+.ctk li:before{content:"";position:absolute;left:2.5px;top:-2px;bottom:-2px;width:2px;background:var(--line)}
+.ctk li.nd{margin-top:3px}.ctk li.er{cursor:pointer;color:var(--muted)}.ctk li.er:before{background:none;border-left:2px dotted var(--faint);width:0}
+.ctk .d{position:relative;z-index:1;flex:none;width:7px;height:7px;border-radius:50%;background:#B4B2A9}.ctk li.er .d{background:transparent}
+.ctk li.g .d{background:#1D9E75}.ctk li.o .d{background:#0F6E56}.ctk li.r .d{background:#E24B4A}.ctk li.a .d{background:#EF9F27}
+.ctk li.n .tx{color:var(--muted)}.ctk li.r .tx{color:#B91C1C}.ctk li.a .tx{color:#B45309}
+.ctk .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ctk .tm{color:var(--muted);font-size:11px;white-space:nowrap}.ctk .tm b{font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -711,11 +720,39 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
   // one chat line per history step: their team right, the store left, the rest centre cards; day chips; the answer just
   // saved shows at once; a line at the end says whose turn it is
   var NAMEED = false;
+  // tracking list on top of the chat (user 2026-11-29, the same as the store's NDR chat): every scan as a small dot line,
+  // today's and yesterday's in sight (else the last 2), older ones folded into "⋯ n earlier scans"; the chat keeps only
+  // the failed / return lines
+  var TRKA = {};
+  function trkItems(x) { return (x.history || []).filter(function (e) { return /^Tracking/.test(String(e.who || '')); }).slice().sort(function (a, b) { return a.ms - b.ms; }); }
+  function trkHtml(x) {
+    var t = trkItems(x); if (!t.length) return '';
+    var pk = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }); };
+    var yest = (function () { var d = new Date(D.today + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); })();
+    var rows = t.map(function (e) { var w = String(e.what || ''); return { e: e, d: pk(e.ms), w: w.replace(/^Attempt failed/, 'Failed'),
+      c: e.k === 'bad' ? (/return/i.test(w) ? 'a' : 'r') : e.k === 'ok' ? 'o' : /return/i.test(w) ? 'a' : /^(Arrived|On the way|With the courier)/.test(w) ? 'n' : 'g' }; });
+    var recent = rows.filter(function (r) { return r.d === D.today || r.d === yest; }); if (!recent.length) recent = rows.slice(-2);
+    var old = rows.length - recent.length, all = !!TRKA[x.id], list = all ? rows : recent, last = '', h = '';
+    if (old) h += '<li class="er" data-trk="' + esc(x.id) + '"><span class="d"></span><span class="tx">' + (all ? 'Hide ' : '⋯ ') + old + ' earlier scan' + (old > 1 ? 's' : '') + '</span><span class="tm">' + (all ? '▴' : '▾') + '</span></li>';
+    list.forEach(function (r, i) {
+      var first = r.d !== last; last = r.d;
+      var dl = r.d === D.today ? 'Today' : r.d === yest ? 'Yesterday' : dayName(r.d);
+      var tm = String(r.e.when || '').replace(/^.*,\s*/, '');
+      h += '<li class="' + r.c + (first && (i || old) ? ' nd' : '') + '"><span class="d"></span><span class="tx">' + esc(r.w) + '</span><span class="tm">' + (first ? '<b>' + esc(dl) + '</b> · ' : '') + esc(tm) + '</span></li>';
+    });
+    return '<div class="ctk" id="ctrk"><ul>' + h + '</ul></div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-trk]'); if (!b) return;
+    var id = b.getAttribute('data-trk'), x = D && find(id); if (!x) return;
+    TRKA[id] = !TRKA[id]; var box = $('ctrk'); if (box) box.outerHTML = trkHtml(x);
+  });
   function chatBody(x, isOpen) {
     var h = '', day = '', prev = '', pk = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }); };
     var yest = (function () { var t = new Date(D.today + 'T12:00:00'); t.setDate(t.getDate() - 1); return t.toISOString().slice(0, 10); })();
     var tm = function (e) { return String(e.when || '').replace(/^.*,\s*/, ''); };
-    var list = (x.history || []).slice(), lastYou = -1, lastUs = -1;
+    // tracking lives in the list above; the chat keeps the failed / return / no-action lines
+    var list = (x.history || []).filter(function (e) { return !/^Tracking/.test(String(e.who || '')) || e.k === 'bad' || e.k === 'noact'; }), lastYou = -1, lastUs = -1;
     list.forEach(function (e, i) { if (e.k === 'you') lastYou = i; if (e.k === 'us' && !e.m) lastUs = i; });
     // the answer saved on this page just now (the history comes with the next refresh)
     if ((x.status || x.reply) && lastYou < lastUs && !list.some(function (e) { return e.k === 'you'; })) list.push({ k: 'you', who: (x.by || D.courier) + ':', what: [x.status, x.reply].filter(Boolean).join(' · '),
@@ -779,6 +816,7 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);background:var(-
     // pinned: the store's request in its own voice (user 2026-11-19: no "Customer:" line — the customer did not write it);
     // the customer's words are joined in when the request does not already hold them; up to 3 lines, never a hover jump
     var pinTxt = x.kind === 'proof' ? x.ask : [x.ask, x.says && x.kind !== 'return' && (!x.ask || String(x.ask).indexOf(x.says) === -1) ? x.says : '', x.kind === 'return' && x.says ? 'Reason: ' + x.says : ''].filter(Boolean).join(' · ');
+    h += trkHtml(x);
     if (pinTxt) h += '<div class="cpin"><span class="cpin-i" aria-hidden="true"></span><div><b>' + esc(D.store) + (x.kind === 'claim' ? ' · Claim' : ' · Request') + (x.from ? ' by ' + esc(x.from) : '') + '</b><span>' + esc(pinTxt) + '</span></div></div>';
     // a claim: the store's photo of the returned parcel and the product's own photo (user 2026-11-15)
     if (x.kind === 'claim' && (x.ourPhoto || x.product)) h += '<div class="cph">' +
