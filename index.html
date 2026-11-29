@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#00857A">
@@ -5007,7 +5008,10 @@ function trackDraw(cn) {
   var box = el('pctrk'); if (!box) return;
   var t = ((CHATS && CHATS[cn]) || {}).track || [];
   // first open: the courier's scans come with the chats (3–4 s) — a light outline in their place, so nothing jumps (user 2026-11-29)
-  if (!t.length && !(CHATS && CHATS[cn])) { box.hidden = false; box.innerHTML = '<div class="tkl-ld" aria-live="polite"><div class="lb">Loading tracking…</div><ul class="tkl">' + [62, 48, 70].map(function (w) { return '<li class="n"><span class="d"></span><span class="tx" style="width:' + w + '%"></span></li>'; }).join('') + '</ul></div>'; return; }
+  // an older copy on the phone has no scans list at all (not the same as none): wait for the fresh one (user 2026-11-29)
+  if (!t.length && !(CHATS && CHATS[cn] && Array.isArray(CHATS[cn].track))) { box.hidden = false; box.innerHTML = '<div class="tkl-ld" aria-live="polite"><div class="lb">Loading tracking…</div><ul class="tkl">' + [62, 48, 70].map(function (w) { return '<li class="n"><span class="d"></span><span class="tx" style="width:' + w + '%"></span></li>'; }).join('') + '</ul></div>';
+    setTimeout(function () { var b2 = el('pctrk'); if (b2 && b2.querySelector('.tkl-ld') && !(CHATS && CHATS[cn] && Array.isArray(CHATS[cn].track))) { b2.innerHTML = ''; b2.hidden = true; } }, 20000); // no answer: the outline goes
+    return; }
   if (!t.length) { box.innerHTML = ''; box.hidden = true; return; }
   box.hidden = false;
   var today = pkDay(new Date()), yest = addDays(today, -1), ofd = 0;
