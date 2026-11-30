@@ -1864,6 +1864,8 @@ function openParcel(key, given) {
     card('Money', (p.adv ? row('Order total', rs(p.total)) + row('Paid in advance', rs(p.adv) + (p.advMethod ? ' · ' + esc(p.advMethod) : '')) + row('COD to collect', p.due > 0 ? rs(p.due) : 'None (prepaid)') : row('COD', rs(p.total))) + (p.charge ? row('Courier fees', rs(p.charge) + chargeParts(p.cb)) : '') + (p.cb && (p.cb[5] + p.cb[6]) ? row('Taxes (WHT + SST)', rs(p.cb[5] + p.cb[6])) : '') +
       (cash ? row('Settlement', esc(cash.note || cash.cat)) + row(cash.returned ? 'Courier fees' : 'Net payout', rs(cash.returned ? cash.charges : cash.net)) + (cash.over ? row('Above rate card', rs(cash.over)) : '') : ''),
       cash ? '<button class="pp-more" style="width:auto;padding:0" data-ppr="' + esc(p.cn) + '">Receipt ›</button>' : '') +
+    // full advance before booking gets the WhatsApp-confirmation discount (owner 2026-11-30)
+    (!p.cn && !p.done && p.stage !== 'cancelled' && can('cash.edit') && !(p.adv > 0) ? '<button class="btn pri" id="pdAdvD" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-discount"></i>Advance + discount</button>' : '') +
     (!p.done && can('cash.edit') && (p.due == null || p.due > 0) ? '<button class="btn" id="pdAdv" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-cash"></i>Record advance payment</button>' : '') +
     // any parcel to the courier's page (user 2026-11-14), also when it is not an NDR case
     (p.cn && !p.done && p.stage !== 'cancelled' && can('ndr.work') && !ndr ? '<button class="btn" id="pdAsk" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-send"></i>Ask ' + esc(p.courier || 'courier') + ' on their page</button>' : '') +
@@ -1887,6 +1889,7 @@ function openParcel(key, given) {
   if (el('pdNdr')) el('pdNdr').onclick = function () { ndrAnswer(ndr.cn); };
   if (el('pdch')) caseHistory(p.cn);
   if (el('pdAdv')) el('pdAdv').onclick = function () { openAdvance(p); };
+  if (el('pdAdvD')) el('pdAdvD').onclick = function () { openAdvDisc(p); };
   if (el('pdAsk')) el('pdAsk').onclick = function () { openPageAsk(p); };
   if (el('pdProof')) el('pdProof').onclick = function () { openProofAsk(p); };
   el('pgBody').querySelectorAll('[data-ppr]').forEach(function (b) { b.onclick = function () { openCashReceipt(b.getAttribute('data-ppr')); }; });
@@ -7579,6 +7582,48 @@ function openAdvance(p) {
       closePanel(); openParcel(p.cn || p.ref); loadParcels(true);
     }, function (e) { el('avGo').disabled = false; el('avErr').textContent = (e && e.message) || 'Not saved'; });
   };
+}
+
+// ---------- Advance + discount: full advance before booking, discount from Store Settings; W1 edits the Shopify order
+// first (total = what was paid), then writes the payment, so the parcel is booked with COD 0 ----------
+function openAdvDisc(p) {
+  var st = { method: '' };
+  el('panel').innerHTML = '<h3>Advance + discount</h3><p>' + esc(p.ref) + '</p><div class="sk" style="height:120px"></div>';
+  openPanel();
+  api('getAppAdvanceQuote', [TOKEN, p.ref], function (q) {
+    if (!el('panel') || !el('panel').querySelector('.sk')) return;
+    if (q.why) {
+      el('panel').innerHTML = '<h3>Advance + discount</h3><p>' + esc(p.ref) + ' · total ' + rs(q.total) + '</p><p class="mnote">' + esc(q.why) + '</p><div class="btns"><button class="btn" id="adNo">Close</button></div>';
+      el('adNo').onclick = closePanel; return;
+    }
+    el('panel').innerHTML = '<h3>Advance + discount</h3><p>' + esc(p.ref) + ' · full advance before booking</p>' +
+      '<div class="pp-card" style="margin:0 0 12px"><div class="acx-row"><span>Order total</span><b>' + rs(q.total) + '</b></div>' +
+      '<div class="acx-row" style="align-items:center"><span>Discount (Rs)<small>' + (q.discount ? 'suggested ' + rs(q.discount) + ' · ' + esc(q.how) + ' · you can change it' : 'no rule for this order · write it') + '</small></span>' +
+      '<input id="adDisc" type="text" inputmode="decimal" value="' + (q.discount || '') + '" style="width:96px;text-align:right;font-weight:600;color:var(--green)"></div>' +
+      '<div class="acx-row"><span><b>Customer sends</b></span><b style="font-size:18px" id="adPay">' + rs(q.pay) + '</b></div></div>' +
+      '<div class="fld"><label>Paid by</label><div class="chips wrapc" id="adM">' + ['JazzCash', 'EasyPaisa', 'Bank transfer', 'Cash', 'Other'].map(function (m) { return '<button class="chip" type="button" data-v="' + m + '">' + m + '</button>'; }).join('') + '</div></div>' +
+      '<div class="fld"><label>Transaction ID (optional)</label><input id="adRef" placeholder="e.g. TID 1234567"></div><div class="err" id="adErr"></div>' +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">Only when the customer sent the full amount. ORDI puts the discount in the Shopify order, then the payment, within 5 minutes. Book with COD 0. For a part payment use Record advance payment.</p>' +
+      '<div class="btns"><button class="btn" id="adNo">Cancel</button><button class="btn pri" id="adGo">Save · ' + rs(q.pay) + ' received</button></div>';
+    var calc = function () {
+      var d = Math.round(Number(String(el('adDisc').value).replace(/[^0-9.]/g, '')) * 100) / 100 || 0;
+      st.disc = d; st.pay = Math.round((q.total - d) * 100) / 100;
+      el('adPay').textContent = rs(st.pay); el('adGo').textContent = 'Save · ' + rs(st.pay) + ' received';
+    };
+    el('adDisc').oninput = calc; calc();
+    el('adM').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.method = b.getAttribute('data-v'); el('adM').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+    el('adNo').onclick = closePanel;
+    el('adGo').onclick = function () {
+      if (!(st.disc > 0) || st.disc >= q.total) { el('adErr').textContent = 'Discount must be more than 0 and less than ' + rs(q.total); return; }
+      if (!st.method) { el('adErr').textContent = 'Pick how it was paid'; return; }
+      el('adGo').disabled = true;
+      api('appAdvanceDiscount', [TOKEN, { ref: p.ref, amount: st.pay, discount: st.disc, method: st.method, refNo: el('adRef').value.trim() }], function (r) {
+        p.adv = r.pay; p.due = 0; p.advMethod = st.method;
+        toast('✅ Saved · discount ' + rs(r.discount) + ' · book with COD 0');
+        closePanel(); openParcel(p.cn || p.ref); loadParcels(true);
+      }, function (e) { el('adGo').disabled = false; el('adErr').textContent = (e && e.message) || 'Not saved'; });
+    };
+  }, function (e) { el('panel').innerHTML = '<h3>Advance + discount</h3><p class="mnote">' + esc((e && e.message) || 'Could not load') + '</p>'; });
 }
 
 // ---------- Finance (W3 "Transactions"): expenses with maker–checker approval, money owed to people, profit & loss ----------
