@@ -7563,12 +7563,13 @@ function stkCountNeg(list, blind) {
 // ---------- New order (WhatsApp / phone / walk-in): same form as the website, inside ORDI ----------
 // The agent fills it; ORDI records who made it + the channel, and (default) marks it already confirmed so it is
 // booking-ready without WhatFlow re-asking. Same pipeline as the website form (appCreateOrder → W1 → Shopify).
-var NEWORD = { products: null, items: [{}], channel: 'whatsapp', pay: 'cod', confirm: 'confirmed' };
+var NEWORD = { products: null, items: [{}], channel: 'whatsapp', pay: 'cod', confirm: 'confirmed', fee: { cod: 0, freeAbove: 0 }, ship: '', shipEdited: false, disc: '' };
 function openNewOrder() {
   NEWORD.items = [{}]; NEWORD.channel = 'whatsapp'; NEWORD.pay = 'cod'; NEWORD.confirm = 'confirmed';
+  NEWORD.ship = ''; NEWORD.shipEdited = false; NEWORD.disc = '';
   if (NEWORD.products) return drawNewOrder();
   el('panel').innerHTML = '<h3>New order</h3>' + skList(4); openPanel(true);
-  api('appOrderProducts', [TOKEN], function (d) { NEWORD.products = (d && d.products) || []; drawNewOrder(); },
+  api('appOrderProducts', [TOKEN], function (d) { NEWORD.products = (d && d.products) || []; NEWORD.fee = (d && d.fee) || { cod: 0, freeAbove: 0 }; drawNewOrder(); },
     function (e) { closePanel(); toast((e && e.message) || 'Products load nahi hue'); });
 }
 function newOrdOpts(sel) {
@@ -7576,11 +7577,10 @@ function newOrdOpts(sel) {
     return '<option value="' + esc(p.variant) + '"' + (p.variant === sel ? ' selected' : '') + '>' + esc(p.name) + (p.price ? ' · Rs ' + n0(p.price) : '') + '</option>';
   }).join('');
 }
-function newOrdTotal() {
-  var map = {}; (NEWORD.products || []).forEach(function (p) { map[p.variant] = p.price || 0; });
-  var t = 0; NEWORD.items.forEach(function (it) { if (it.variant) t += (map[it.variant] || 0) * (Number(it.qty) || 1); });
-  return t;
-}
+function newOrdPriceMap() { var m = {}; (NEWORD.products || []).forEach(function (p) { m[p.variant] = p.price || 0; }); return m; }
+function newOrdSubtotal() { var m = newOrdPriceMap(), t = 0; NEWORD.items.forEach(function (it) { if (it.variant) t += (m[it.variant] || 0) * (Number(it.qty) || 1); }); return t; }
+// default COD delivery fee: the store's "COD delivery fee" unless the order is at/above "Free delivery above"
+function newOrdFeeDefault(sub) { var f = NEWORD.fee || {}; return (f.cod && !(f.freeAbove && sub >= f.freeAbove)) ? f.cod : 0; }
 function newOrdReadItems() {
   var out = [];
   el('noItems').querySelectorAll('.no-item').forEach(function (row) {
@@ -7589,7 +7589,16 @@ function newOrdReadItems() {
   });
   NEWORD.items = out.length ? out : [{}];
 }
-function newOrdTotalShow() { var e = el('noTotal'); if (e) e.textContent = newOrdTotal() ? 'Rs ' + n0(newOrdTotal()) : '—'; }
+var newOrdNum = function (id) { return Number(String((el(id) || {}).value || '').replace(/[^0-9.]/g, '')) || 0; };
+// recompute: read items, fill the delivery fee default (unless the agent edited it), show products / delivery / discount / total
+function newOrdCalc() {
+  newOrdReadItems();
+  var sub = newOrdSubtotal();
+  if (!NEWORD.shipEdited) { NEWORD.ship = sub ? String(newOrdFeeDefault(sub)) : ''; if (el('noShip')) el('noShip').value = NEWORD.ship; }
+  var ship = newOrdNum('noShip'), disc = newOrdNum('noDisc');
+  if (el('noSub')) el('noSub').textContent = sub ? 'Rs ' + n0(sub) : '—';
+  var total = Math.max(0, sub + ship - disc), e = el('noTotal'); if (e) e.textContent = total ? 'Rs ' + n0(total) : '—';
+}
 function drawNewOrder() {
   var ch = function (k, l, cur, key) { return '<button class="chip' + (cur === k ? ' on' : '') + '" type="button" data-' + key + '="' + k + '">' + l + '</button>'; };
   var rows = NEWORD.items.map(function (it) {
@@ -7603,8 +7612,11 @@ function drawNewOrder() {
     '<div class="fld"><label>Order kahan se aaya</label><div class="chips" id="noCh">' +
       ch('whatsapp', 'WhatsApp', NEWORD.channel, 'ch') + ch('phone', 'Phone call', NEWORD.channel, 'ch') + ch('walkin', 'Walk-in', NEWORD.channel, 'ch') + ch('other', 'Other', NEWORD.channel, 'ch') + '</div></div>' +
     '<div class="fld"><label>Products</label><div id="noItems">' + rows + '</div>' +
-      '<button class="btn mini" id="noAdd" type="button" style="margin-top:4px"><i class="ti ti-plus"></i>Aur product</button>' +
-      '<div class="tk" style="margin:8px 0 0;display:flex;justify-content:space-between"><span>Approx total</span><b id="noTotal">—</b></div></div>' +
+      '<button class="btn mini" id="noAdd" type="button" style="margin-top:4px"><i class="ti ti-plus"></i>Aur product</button></div>' +
+    '<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label>Delivery fee (PKR)</label><input id="noShip" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.ship) + '"></div>' +
+      '<div class="fld" style="flex:1"><label>Discount (PKR)</label><input id="noDisc" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.disc) + '"></div></div>' +
+    '<small class="hint" style="display:block;margin:-4px 0 10px">Delivery fee COD par default lagti hai · dono edit ho sakti hain</small>' +
+    '<div class="tk" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between"><span>Products</span><b id="noSub">—</b></div><div style="display:flex;justify-content:space-between;margin-top:4px"><b>Total (COD)</b><b id="noTotal">—</b></div></div>' +
     '<div class="fld"><label>Mobile number (WhatsApp)</label><input id="noPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="03XX XXXXXXX" autocomplete="off"></div>' +
     '<div class="fld"><label>Full name</label><input id="noName" placeholder="Customer ka poora naam" autocapitalize="words"></div>' +
     '<div class="fld"><label>Full address</label><textarea id="noAddr" rows="3" placeholder="Ghar/dukaan #, gali, mohalla, sheher, qareebi nishaan"></textarea></div>' +
@@ -7617,17 +7629,20 @@ function drawNewOrder() {
     '<button class="btn pri" id="noGo" style="width:100%;padding:12px">Order banayein</button>';
   openPanel(true);
   var conHint = function () { el('noConHint').textContent = NEWORD.confirm === 'confirmed' ? 'Seedha confirmed — booking ke liye tayyar, WhatFlow dobara nahi poochhega.' : 'Order Pending rahega — WhatFlow customer ko WhatsApp par confirm karega.'; };
-  conHint(); newOrdTotalShow();
+  conHint(); newOrdCalc();
   el('noCh').onclick = function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; NEWORD.channel = b.getAttribute('data-ch'); el('noCh').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
   el('noPay').onclick = function (e) { var b = e.target.closest('[data-pay]'); if (!b) return; NEWORD.pay = b.getAttribute('data-pay'); el('noPay').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
   el('noCon').onclick = function (e) { var b = e.target.closest('[data-con]'); if (!b) return; NEWORD.confirm = b.getAttribute('data-con'); el('noCon').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); conHint(); };
-  el('noItems').onchange = function () { newOrdReadItems(); newOrdTotalShow(); };
-  el('noItems').oninput = function () { newOrdReadItems(); newOrdTotalShow(); };
+  el('noShip').oninput = function () { NEWORD.shipEdited = true; NEWORD.ship = el('noShip').value; newOrdCalc(); };
+  el('noDisc').oninput = function () { NEWORD.disc = el('noDisc').value; newOrdCalc(); };
+  el('noItems').onchange = newOrdCalc;
+  el('noItems').oninput = newOrdCalc;
   el('noItems').onclick = function (e) { var d = e.target.closest('.no-del'); if (!d) return; newOrdReadItems(); var i = Array.prototype.indexOf.call(el('noItems').children, d.closest('.no-item')); if (i > -1) NEWORD.items.splice(i, 1); if (!NEWORD.items.length) NEWORD.items = [{}]; drawNewOrder(); };
   el('noAdd').onclick = function () { newOrdReadItems(); NEWORD.items.push({}); drawNewOrder(); };
   el('noGo').onclick = function () {
     newOrdReadItems();
-    var items = NEWORD.items.filter(function (it) { return it.variant; });
+    var map = newOrdPriceMap();
+    var items = NEWORD.items.filter(function (it) { return it.variant; }).map(function (it) { return { variant: it.variant, qty: Number(it.qty) || 1, price: map[it.variant] || 0 }; });
     var err = el('noErr');
     if (!items.length) { err.textContent = 'Kam az kam ek product chunein'; return; }
     var phone = String(el('noPhone').value).replace(/\D/g, ''), name = el('noName').value.trim(), addr = el('noAddr').value.trim(), city = el('noCity').value.trim();
@@ -7635,8 +7650,10 @@ function drawNewOrder() {
     if (name.length < 2) { err.textContent = 'Naam likhein'; return; }
     if (addr.length < 10) { err.textContent = 'Poora address likhein'; return; }
     if (city.length < 2) { err.textContent = 'City likhein'; return; }
+    var ship = newOrdNum('noShip'), disc = newOrdNum('noDisc'), sub = newOrdSubtotal();
+    if (disc > sub + ship) { err.textContent = 'Discount total se zyada nahi ho sakta'; return; }
     err.textContent = '';
-    var payload = { channel: NEWORD.channel, items: items, phone: phone, name: name, address: addr, city: city, note: el('noNote').value.trim(), payment: NEWORD.pay, confirm: NEWORD.confirm };
+    var payload = { channel: NEWORD.channel, items: items, phone: phone, name: name, address: addr, city: city, note: el('noNote').value.trim(), payment: NEWORD.pay, confirm: NEWORD.confirm, shipping: ship, discount: disc };
     api('appCreateOrder', [TOKEN, payload], function (r) { newOrdDone(r); }, function (e) { err.textContent = (e && e.message) || 'Order nahi bana'; });
   };
 }
