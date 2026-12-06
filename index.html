@@ -7597,6 +7597,8 @@ function newOrdCalc() {
   if (!NEWORD.shipEdited) { NEWORD.ship = sub ? String(newOrdFeeDefault(sub)) : ''; if (el('noShip')) el('noShip').value = NEWORD.ship; }
   var ship = newOrdNum('noShip'), disc = newOrdNum('noDisc');
   if (el('noSub')) el('noSub').textContent = sub ? 'Rs ' + n0(sub) : '—';
+  var sr = el('noShipRow'); if (sr) { sr.style.display = ship > 0 ? 'flex' : 'none'; if (el('noShipV')) el('noShipV').textContent = '+ Rs ' + n0(ship); }
+  var dr = el('noDiscRow'); if (dr) { dr.style.display = disc > 0 ? 'flex' : 'none'; if (el('noDiscV')) el('noDiscV').textContent = '− Rs ' + n0(disc); }
   var total = Math.max(0, sub + ship - disc), e = el('noTotal'); if (e) e.textContent = total ? 'Rs ' + n0(total) : '—';
 }
 function drawNewOrder() {
@@ -7616,7 +7618,11 @@ function drawNewOrder() {
     '<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label>Delivery fee (PKR)</label><input id="noShip" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.ship) + '"></div>' +
       '<div class="fld" style="flex:1"><label>Discount (PKR)</label><input id="noDisc" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.disc) + '"></div></div>' +
     '<small class="hint" style="display:block;margin:-4px 0 10px">Delivery fee COD par default lagti hai · dono edit ho sakti hain</small>' +
-    '<div class="tk" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between"><span>Products</span><b id="noSub">—</b></div><div style="display:flex;justify-content:space-between;margin-top:4px"><b>Total (COD)</b><b id="noTotal">—</b></div></div>' +
+    '<div class="tk" style="margin:0 0 12px">' +
+      '<div style="display:flex;justify-content:space-between"><span>Products</span><b id="noSub">—</b></div>' +
+      '<div id="noShipRow" style="display:none;justify-content:space-between;margin-top:4px"><span>Delivery</span><b id="noShipV">—</b></div>' +
+      '<div id="noDiscRow" style="display:none;justify-content:space-between;margin-top:4px"><span>Discount</span><b id="noDiscV">—</b></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:4px"><b>Total (COD)</b><b id="noTotal">—</b></div></div>' +
     '<div class="fld"><label>Mobile number (WhatsApp)</label><input id="noPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="03XX XXXXXXX" autocomplete="off"></div>' +
     '<div class="fld"><label>Full name</label><input id="noName" placeholder="Customer ka poora naam" autocapitalize="words"></div>' +
     '<div class="fld"><label>Full address</label><textarea id="noAddr" rows="3" placeholder="Ghar/dukaan #, gali, mohalla, sheher, qareebi nishaan"></textarea></div>' +
