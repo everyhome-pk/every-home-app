@@ -1150,7 +1150,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-06'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-07'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -9197,7 +9197,7 @@ function drawCloseMonth(q) {
         '<small class="mnote eq-n" style="display:block;margin-top:6px">Paid from ' + esc(q.from || 'the bank') + ' · on the close day</small>' +
         photoField('mcp' + i, 'Bank screenshot (optional)') + '</div>';
       return '<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="acx-row" style="border:0;padding:0"><span><b>' + esc(p.name) + '</b><small>' + (loss ? 'capital ' + rs(Math.max(0, p.capital)) + (capSum > 0 ? ' · ' + Math.round(Math.max(0, p.capital) / capSum * 100) + '%' : '') : Math.round(p.pct) + '%') +
-        ' · holds now ' + (p.profitLeft < 0 ? '−' : '') + rs(Math.abs(p.profitLeft)) + (p.profitLeft < 0 ? ' (took before)' : '') + '</small></span><b class="num' + (sh < 0 ? '' : ' up') + '">' + (sh < 0 ? '−' : '+') + rs(Math.abs(sh)) + '</b></div>' +
+        (p.profitLeft < 0 ? ' · paid out before ' + rs(Math.abs(p.profitLeft)) + ' more than earned' : ' · retained earnings ' + rs(p.profitLeft)) + '</small></span><b class="num' + (sh < 0 ? '' : ' up') + '">' + (sh < 0 ? '−' : '+') + rs(Math.abs(sh)) + '</b></div>' +
         '<small class="mnote eq-n">After the close: ' + (after < 0 ? '−' : '') + rs(Math.abs(after)) + (after < 0 && !loss ? ' · set off against the next months' : '') + '</small>' +
         (!loss && sh > 0 ? '<div role="radiogroup" aria-label="' + esc(p.name) + '">' +
           rc(p, i, 'keep', 'Keep in business', 'Stays in your name · take it any time later') +
