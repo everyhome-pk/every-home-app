@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf7f2">
+<title>Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Customer review page (owner 2026-12-07): link from WhatFlow ?o=<order>, last 4 digits of the order phone, stars +
+   words, optional photo / voice / video; cash back for photo / voice / video after the store approves it.
+   Store colours (cream + terracotta), not ORDI's: the customer sees the store. Talks to app/AppReviews.js. */
+:root{--bg:#faf7f2;--card:#fff;--ink:#241f1b;--muted:#7a716a;--line:#ece6da;--soft:#f3ede4;--brand:#af5a3c;--ok:#2f5d34;--okbg:#eef5ef;--bad:#9b2c2c;--badbg:#fbeaea;--star:#e3a008}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:460px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.logo{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.store{font-weight:600}.ord{margin-left:auto;font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-bottom:12px}
+h1{font-size:21px;line-height:1.3;margin:0 0 6px;font-weight:700}.sub{color:var(--muted);font-size:14px;margin:0}
+label.l{display:block;font-size:13px;font-weight:600;margin:18px 0 8px}
+input.t,textarea{width:100%;border:1px solid #d9d0c2;border-radius:12px;padding:13px 14px;font:400 16px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-appearance:none}
+input.t:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
+input.pin{font-size:24px;letter-spacing:10px;text-align:center;font-weight:600}
+textarea{min-height:96px;resize:vertical}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:18px}
+.btn:disabled{opacity:.45;pointer-events:none}.btn:active{transform:scale(.98)}
+.ghost{background:#fff;color:var(--ink);border:1px solid #d9d0c2;height:46px;font-weight:600;margin-top:10px}
+.err{background:var(--badbg);color:var(--bad);border-radius:12px;padding:11px 13px;font-size:14px;margin-top:14px}
+.stars{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}.stars button{background:none;border:0;padding:2px;cursor:pointer;line-height:0}
+.stars svg{width:42px;height:42px;fill:#e9e2d6;transition:transform .1s}.stars button.on svg{fill:var(--star)}.stars button:active svg{transform:scale(.88)}
+.sw{text-align:center;font-size:13px;color:var(--muted);min-height:20px}
+.prods{display:flex;flex-direction:column;gap:8px}.prods button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #d9d0c2;background:#fff;border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.prods button i{width:18px;height:18px;border-radius:50%;border:2px solid #d9d0c2;flex:none}.prods button.on{border-color:var(--brand);background:#fdf6f2}.prods button.on i{border:6px solid var(--brand)}
+.offer{background:var(--soft);border-radius:14px;padding:14px;margin-top:4px}.offer b{display:block;font-size:14px;margin-bottom:6px}
+.offer .r{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.offer .r span:last-child{font-weight:700;color:var(--brand)}.offer small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.45}
+.media{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mb{border:1px dashed #cfc5b5;background:#fff;border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--ink)}
+.mb svg{display:block;margin:0 auto 6px;width:24px;height:24px;stroke:var(--brand)}.mb em{display:block;font-style:normal;font-weight:500;font-size:11.5px;color:var(--brand);margin-top:2px}
+.mb.on{border:1.5px solid var(--ok);background:var(--okbg)}.mb.on em{color:var(--ok)}
+.prev{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px}
+.prev img,.prev video{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#000;flex:none}.prev audio{flex:1;min-width:0;height:40px}
+.prev .x{margin-left:auto;background:none;border:0;color:var(--bad);font:600 13px Inter,sans-serif;cursor:pointer;padding:8px}.prev .m{font-size:13px;color:var(--muted);flex:1}
+.rec{margin-top:12px;border:1.5px solid var(--bad);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:var(--bad);animation:bl 1s infinite}@keyframes bl{50%{opacity:.25}}
+.rec .tm{font:600 18px Inter,sans-serif;font-variant-numeric:tabular-nums}.rec button{margin-left:auto;background:var(--bad);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:700 13px Inter,sans-serif;cursor:pointer}
+.via{display:flex;gap:8px}.via button{flex:1;border:1px solid #d9d0c2;background:#fff;border-radius:12px;padding:12px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}.via button.on{border-color:var(--brand);background:#fdf6f2;color:var(--brand)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.bar{margin-top:14px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.done{text-align:center;padding:26px 8px}.done .ic{width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo" id="logo">EH</div><div class="store" id="store">Every Home</div><div class="ord" id="ord"></div></div>
+
+  <!-- step 1: prove the order -->
+  <div class="card" id="s1">
+    <h1>Apna review dein</h1>
+    <p class="sub">Order confirm karne ke liye, jis number se order kiya tha us ke <b>aakhri 4 hindse</b> likhein.</p>
+    <label class="l" for="pin">Phone number ke aakhri 4 hindse</label>
+    <input class="t pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <div class="err" id="e1" hidden></div>
+    <button class="btn" id="go1" disabled>Aage</button>
+  </div>
+
+  <!-- step 2: the review -->
+  <div class="card" id="s2" hidden>
+    <h1 id="hi">Shukriya!</h1>
+    <p class="sub">Aap ka tajurba doosre customers ki madad karta hai. Sach likhein, achha ho ya bura.</p>
+
+    <div id="pw" hidden><label class="l">Kis cheez ka review?</label><div class="prods" id="prods"></div></div>
+
+    <label class="l" style="text-align:center">Kitne stars?</label>
+    <div class="stars" id="stars"></div><div class="sw" id="sw">Star par tap karein</div>
+
+    <label class="l" for="txt">Apne alfaz mein (zaroori nahi)</label>
+    <textarea id="txt" maxlength="600" placeholder="Product kaisa laga? Quality, fitting, delivery…"></textarea>
+
+    <label class="l">Photo, voice ya video add karein</label>
+    <div class="offer" id="offer"></div>
+    <div class="media" style="margin-top:10px">
+      <button class="mb" id="mPhoto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<em id="rPhoto"></em></button>
+      <button class="mb" id="mVoice" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice<em id="rVoice"></em></button>
+      <button class="mb" id="mVideo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Video<em id="rVideo"></em></button>
+    </div>
+    <input id="fPhoto" type="file" accept="image/*" hidden>
+    <input id="fVideo" type="file" accept="video/*" hidden>
+    <div id="recBox"></div>
+    <div id="prevs"></div>
+
+    <div id="viaW" hidden>
+      <label class="l">Cash back kis par lena hai?</label>
+      <div class="via" id="via"></div>
+      <div class="hint" id="viaH"></div>
+    </div>
+
+    <div class="err" id="e2" hidden></div>
+    <div class="bar" id="bar" hidden><i id="barI"></i></div>
+    <button class="btn" id="go2" disabled>Review bhejein</button>
+  </div>
+
+  <!-- step 3: thanks -->
+  <div class="card done" id="s3" hidden>
+    <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    <h1>Shukriya!</h1>
+    <p class="sub" id="doneT">Aap ka review hamein mil gaya.</p>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec', q = new URLSearchParams(location.search), O = (q.get('o') || location.hash || '').replace(/[^A-Za-z0-9]/g, ''), $ = function (id) { return document.getElementById(id); };
+  var D = null, PIN = '', ST = { stars: 0, item: 0, photo: '', voice: '', vmeta: '', video: '', via: '' }, VMAX = 120, VIDMAX = 60, VID_MB = 20;
+  var WORDS = ['', 'Bilkul pasand nahi aaya', 'Theek nahi tha', 'Theek tha', 'Achha tha', 'Bohat achha!'];
+  function show(id, on) { $(id).hidden = !on; }
+  function err(box, m) { $(box).textContent = m; show(box, !!m); }
+  function post(fn, args, ok, bad, prog) {
+    var x = new XMLHttpRequest();
+    x.open('POST', API); x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+    if (prog && x.upload) x.upload.onprogress = function (e) { if (e.lengthComputable) prog(e.loaded / e.total); };
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (er) {} if (j && j.ok) ok(j.data); else bad(urdu((j && j.error) || '')); };
+    x.onerror = function () { bad('Internet nahi chal raha. Connection check kar ke dobara try karein.'); };
+    x.send(JSON.stringify({ fn: fn, args: args }));
+  }
+  // the server answers in English; the customer reads Roman Urdu
+  function urdu(m) {
+    var t = [[/not match/i, 'Yeh hindse is order ke phone number se nahi milte. Dobara check karein.'], [/Too many/i, 'Bohat dafa ghalat hindse. Ek ghante baad try karein.'],
+      [/not delivered/i, 'Yeh order abhi deliver nahi hua. Parcel milne ke baad review dein.'], [/not found/i, 'Order nahi mila. Link dobara kholein.'],
+      [/not valid/i, 'Yeh link theek nahi. WhatsApp wala link dobara kholein.'], [/already has a review/i, 'Is order ka review pehle hi mil chuka hai. Shukriya!'],
+      [/stars/i, 'Pehle stars chunein.'], [/few words/i, 'Kuch alfaz likhein, ya photo / voice / video add karein.'], [/too big|too long/i, 'File bohat bari hai. Video 1 minute se chhoti rakhein.'],
+      [/not a video/i, 'Yeh video file nahi. MP4 video chunein.'], [/not a voice/i, 'Voice save nahi hui. Dobara record karein.'], [/Busy/i, 'Abhi masroof hai. Ek minute baad dobara bhejein.']];
+    for (var i = 0; i < t.length; i++) if (t[i][0].test(m)) return t[i][1];
+    return 'Kuch masla hua. Dobara try karein.';
+  }
+  var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg>';
+
+  // ---- step 1 ----
+  $('pin').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); $('go1').disabled = this.value.length !== 4; err('e1', ''); };
+  $('pin').onkeydown = function (e) { if (e.key === 'Enter' && !$('go1').disabled) $('go1').click(); };
+  $('go1').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Check ho raha hai…'; PIN = $('pin').value;
+    post('appRevInfo', [O, PIN], function (d) {
+      D = d; b.textContent = 'Aage';
+      $('store').textContent = d.store; $('logo').textContent = d.store.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+      $('foot').textContent = d.store + ' · sirf asli customers ke reviews';
+      if (d.done) { show('s1', false); show('s3', true); $('doneT').textContent = 'Is order ka review pehle hi mil chuka hai. Shukriya!'; return; }
+      step2();
+    }, function (m) { b.disabled = false; b.textContent = 'Aage'; err('e1', m); });
+  };
+
+  // ---- step 2 ----
+  function step2() {
+    show('s1', false); show('s2', true); window.scrollTo(0, 0);
+    $('hi').textContent = (D.name ? D.name + ', s' : 'S') + 'hukriya!';
+    if (D.items.length > 1) {
+      show('pw', true);
+      $('prods').innerHTML = D.items.map(function (x) { return '<button type="button" data-i="' + x.i + '"><i></i><span></span></button>'; }).join('');
+      [].forEach.call($('prods').children, function (b, k) { b.querySelector('span').textContent = D.items[k].title; b.onclick = function () { ST.item = Number(b.getAttribute('data-i')); paintProds(); }; });
+      paintProds();
+    }
+    $('stars').innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" aria-label="' + n + ' star" data-n="' + n + '">' + STAR + '</button>'; }).join('');
+    [].forEach.call($('stars').children, function (b) { b.onclick = function () { ST.stars = Number(b.getAttribute('data-n')); paintStars(); ready(); }; });
+    var R = D.reward || {};
+    $('rPhoto').textContent = 'Rs ' + R.photo; $('rVoice').textContent = 'Rs ' + R.voice; $('rVideo').textContent = 'Rs ' + R.video;
+    $('offer').innerHTML = '<b>Shukriye ke taur par cash back</b>' +
+      '<div class="r"><span>Photo ke saath</span><span>Rs ' + R.photo + '</span></div>' +
+      '<div class="r"><span>Voice ke saath</span><span>Rs ' + R.voice + '</span></div>' +
+      '<div class="r"><span>Video ke saath</span><span>Rs ' + R.video + '</span></div>' +
+      '<small>Stars jitne bhi hon, achha ya bura review — dono par. Store check karne ke baad, isi order wale number par bheja jata hai. Ek order par ek dafa (sab se bari raqam).</small>';
+    $('via').innerHTML = (D.via || []).map(function (v) { return '<button type="button"></button>'; }).join('');
+    [].forEach.call($('via').children, function (b, k) { b.textContent = D.via[k]; b.onclick = function () { ST.via = D.via[k]; paintVia(); ready(); }; });
+    $('viaH').textContent = 'Raqam usi number par aayegi jis ke aakhri hindse ' + PIN + ' hain.';
+    $('txt').oninput = ready;
+  }
+  function paintProds() { [].forEach.call($('prods').children, function (b) { b.classList.toggle('on', Number(b.getAttribute('data-i')) === ST.item); }); }
+  function paintStars() { [].forEach.call($('stars').children, function (b) { b.classList.toggle('on', Number(b.getAttribute('data-n')) <= ST.stars); }); $('sw').textContent = WORDS[ST.stars] || ''; }
+  function paintVia() { [].forEach.call($('via').children, function (b) { b.classList.toggle('on', b.textContent === ST.via); }); }
+  function kind() { return ST.video ? 'video' : ST.voice ? 'voice' : ST.photo ? 'photo' : 'text'; }
+  function ready() {
+    var cash = (D.reward || {})[kind()] || 0;
+    show('viaW', cash > 0);
+    var ok = ST.stars > 0 && ($('txt').value.trim() || ST.photo || ST.voice || ST.video) && (!cash || ST.via) && !REC;
+    $('go2').disabled = !ok;
+    $('go2').textContent = cash ? 'Review bhejein · Rs ' + cash + ' cash back' : 'Review bhejein';
+    $('mPhoto').classList.toggle('on', !!ST.photo); $('mVoice').classList.toggle('on', !!ST.voice); $('mVideo').classList.toggle('on', !!ST.video);
+  }
+  function previews() {
+    var h = '';
+    if (ST.photo) h += '<div class="prev"><img alt="" src="' + ST.photo + '"><span class="m">Photo</span><button class="x" data-x="photo">Hatayein</button></div>';
+    if (ST.voice) h += '<div class="prev"><audio controls src="' + ST.voice + '"></audio><button class="x" data-x="voice">Hatayein</button></div>';
+    if (ST.video) h += '<div class="prev"><video muted playsinline src="' + ST.video + '"></video><span class="m">Video</span><button class="x" data-x="video">Hatayein</button></div>';
+    $('prevs').innerHTML = h;
+    [].forEach.call($('prevs').querySelectorAll('[data-x]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-x'); ST[k] = ''; if (k === 'voice') ST.vmeta = ''; previews(); ready(); }; });
+    ready();
+  }
+
+  // photo: made smaller on the phone (1600 px JPEG) so it uploads fast
+  $('mPhoto').onclick = function () { $('fPhoto').value = ''; $('fPhoto').click(); };
+  $('fPhoto').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return; err('e2', '');
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ST.photo = c.toDataURL('image/jpeg', 0.82); previews();
+    };
+    img.onerror = function () { err('e2', 'Yeh photo nahi. JPG ya PNG chunein.'); };
+    img.src = url;
+  };
+
+  // video: up to 1 minute / 20 MB (checked here before sending)
+  $('mVideo').onclick = function () { $('fVideo').value = ''; $('fVideo').click(); };
+  $('fVideo').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return; err('e2', '');
+    if (f.size > VID_MB * 1024 * 1024) { err('e2', 'Video bohat bari hai (' + Math.round(f.size / 1048576) + ' MB). 1 minute se chhoti video bhejein.'); return; }
+    var v = document.createElement('video'), url = URL.createObjectURL(f);
+    v.preload = 'metadata'; v.muted = true;
+    var go = function () {
+      if (isFinite(v.duration) && v.duration > VIDMAX + 3) { URL.revokeObjectURL(url); err('e2', 'Video 1 minute se chhoti rakhein (yeh ' + Math.round(v.duration) + ' second ki hai).'); return; }
+      URL.revokeObjectURL(url);
+      var r = new FileReader();
+      r.onload = function () { var d = String(r.result); if (/^data:video\/quicktime/.test(d) || /^data:video\//.test(d)) { ST.video = d; previews(); } else err('e2', 'Yeh video file nahi. MP4 video chunein.'); };
+      r.readAsDataURL(f);
+    };
+    v.onloadedmetadata = go; v.onerror = go; v.src = url;
+  };
+
+  // voice: tap to start, tap Stop (max 2 minutes); the voice is played back before sending
+  var REC = null;
+  function recMime() { var c = ['audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm']; for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
+  $('mVoice').onclick = function () {
+    if (REC) return; err('e2', '');
+    if (!navigator.mediaDevices || !window.MediaRecorder) { err('e2', 'Is browser mein record nahi hota. Chrome mein link kholein.'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }).catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); }).then(function (st) {
+      var mt = recMime(), mr = new MediaRecorder(st, mt ? { mimeType: mt, audioBitsPerSecond: 64000 } : undefined), parts = [];
+      REC = { mr: mr, st: st, t0: Date.now() }; ready();
+      $('recBox').innerHTML = '<div class="rec"><span class="dot"></span><span class="tm" id="rt">0:00</span><span class="m" style="font-size:13px;color:var(--muted)">Bol rahe hain…</span><button type="button" id="rs">Stop</button></div>';
+      $('rs').onclick = stop;
+      REC.iv = setInterval(function () { var s = Math.floor((Date.now() - REC.t0) / 1000); $('rt').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); if (s >= VMAX) stop(); }, 250);
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      mr.onstop = function () {
+        var secs = Math.round((Date.now() - REC.t0) / 1000); st.getTracks().forEach(function (t) { t.stop(); }); clearInterval(REC.iv); REC = null; $('recBox').innerHTML = '';
+        var b = new Blob(parts, { type: (mr.mimeType || mt || 'audio/webm').split(';')[0] });
+        if (secs < 2 || b.size < 1500) { err('e2', 'Voice bohat chhoti thi. Dobara record karein.'); ready(); return; }
+        var r = new FileReader(); r.onload = function () { ST.voice = String(r.result).replace(/;codecs=[^;,]*/, ''); ST.vmeta = 'voice|' + secs; previews(); }; r.readAsDataURL(b);
+      };
+      mr.start(1000);
+    }, function () { err('e2', 'Microphone ki ijazat dein, phir dobara tap karein.'); });
+  };
+  function stop() { if (REC && REC.mr.state !== 'inactive') REC.mr.stop(); }
+
+  $('go2').onclick = function () {
+    var b = this; b.disabled = true; err('e2', ''); b.textContent = 'Bhej rahe hain…';
+    var big = ST.video || ST.voice || ST.photo;
+    if (big) { show('bar', true); $('barI').style.width = '4%'; }
+    post('appRevSubmit', [O, PIN, { item: ST.item, stars: ST.stars, text: $('txt').value, photo: ST.photo, voice: ST.voice, vmeta: ST.vmeta, video: ST.video, via: ST.via }], function (r) {
+      show('s2', false); show('s3', true); window.scrollTo(0, 0);
+      $('doneT').textContent = r.reward
+        ? 'Aap ka review mil gaya. Store check karne ke baad Rs ' + r.reward + ' cash back aap ke ' + ST.via + ' par bheja jayega.'
+        : 'Aap ka review mil gaya. Store check karne ke baad yeh website par nazar aayega.';
+    }, function (m) { show('bar', false); err('e2', m); ready(); }, function (p) { $('barI').style.width = Math.max(4, Math.round(p * 95)) + '%'; b.textContent = 'Bhej rahe hain… ' + Math.round(p * 100) + '%'; });
+  };
+
+  if (!O) { err('e1', 'Yeh link theek nahi. WhatsApp wala link dobara kholein.'); $('pin').disabled = true; }
+  else $('ord').textContent = 'Order #' + O.toUpperCase();
+})();
+</script>
+</body>
+</html>
