@@ -445,6 +445,10 @@ body.nb-on #nlist{padding-bottom:84px}
 .pk-o{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.pk-o span{flex:1;min-width:0}.pk-o b{display:block;font-size:14.5px;font-weight:500}.pk-o small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.pk-o.on b{color:var(--brand);font-weight:600}.pk-o i{color:var(--brand);font-size:18px}.pk-o:active{background:var(--bg)}
 .pk-none{padding:24px 0;text-align:center;color:var(--muted);font-size:13.5px}.pk-new{display:flex;flex-direction:column;gap:8px;padding-top:10px}.pk-new button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:1px dashed var(--brand);border-radius:14px;background:none;color:var(--brand);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 @media (min-width:1024px){.pk-ov{align-items:center}.pk-sheet{border-radius:22px;max-height:70vh}}
+.no-pick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--text);text-align:left;cursor:pointer}.no-pick span{flex:1;min-width:0}.no-pick b{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.no-pick small{display:block;font-size:12px;color:var(--muted)}.no-pick:not(.on) b{color:var(--muted)}.no-pick>i{color:var(--muted)}
+.no-pick img,.np img,.no-pick .np-ph,.np .np-ph{flex:none;border-radius:8px;object-fit:cover;background:var(--bg)}.np-ph{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--muted)}.no-pick .np-ph{width:36px;height:36px}
+.np-p,.np-v{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.np-p span,.np-v span{flex:1;min-width:0}.np-p b,.np-v b{display:block;font-size:14.5px;font-weight:500}.np-p small,.np-v small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.np-p>i,.np-v>i{color:var(--muted);font-size:18px}.np-p.on b,.np-v.on b{color:var(--brand);font-weight:600}.np-p.on>i,.np-v.on>i{color:var(--brand)}
+.np-v{min-height:48px;padding-left:62px;background:var(--bg)}.np-p[aria-expanded=true]{border-bottom-color:transparent}.np-out{color:#c0392b}.np-p:active,.np-v:active{background:var(--bg)}
 .neg-card{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;border:1px solid rgba(220,38,38,.25);border-radius:14px;background:rgba(220,38,38,.06);font:inherit;color:var(--text);text-align:left;cursor:pointer}.neg-card > i:first-child{color:var(--red);font-size:20px}.neg-card span{flex:1}.neg-card small{display:block;font-size:12.5px;color:var(--muted)}.neg-card > i:last-child{color:var(--muted)}
 .neg-box{margin:0 0 12px;padding:14px;border-radius:14px;background:rgba(220,38,38,.06);border:1px solid rgba(220,38,38,.25)}.neg-box b{color:var(--red);font-size:15px}.neg-box p{margin:4px 0 10px;font-size:13px;color:var(--text)}
 .cn-prog{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;font-size:13.5px}.cn-bar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.cn-bar u{display:block;height:100%;background:var(--brand);border-radius:3px}
@@ -7575,10 +7579,67 @@ function openNewOrder() {
   api('appOrderProducts', [TOKEN], function (d) { NEWORD.products = (d && d.products) || []; NEWORD.fee = (d && d.fee) || { cod: 0, freeAbove: 0 }; drawNewOrder(); },
     function (e) { closePanel(); toast((e && e.message) || 'Products load nahi hue'); });
 }
-function newOrdOpts(sel) {
-  return '<option value="">Product chunein…</option>' + (NEWORD.products || []).map(function (p) {
-    return '<option value="' + esc(p.variant) + '"' + (p.variant === sel ? ' selected' : '') + '>' + esc(p.name) + (p.price ? ' · Rs ' + n0(p.price) : '') + '</option>';
-  }).join('');
+// the product button in a New order line: picture, product, variant, price (or "Choose a product")
+function newOrdPickBtn(v) {
+  var p = (NEWORD.products || []).filter(function (x) { return x.variant === v; })[0];
+  return '<button type="button" class="no-pick' + (p ? ' on' : '') + '">' + (p ? npImg(p.img, 36) + '<span><b>' + esc(p.product || p.name) + '</b><small>' + (p.vname ? esc(p.vname) + ' · ' : '') + (p.price ? 'Rs ' + n0(p.price) : '') + '</small></span>' : '<span><b>Choose a product</b></span>') + '<i class="ti ti-chevron-down"></i></button>';
+}
+function npImg(u, n) { return u ? '<img src="' + esc(u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=' + n * 2) + '" alt="" width="' + n + '" height="' + n + '" loading="lazy">' : '<span class="np-ph"><i class="ti ti-photo"></i></span>'; }
+// Shopify-like product picker (owner 2026-12-08): search, product rows with picture and price; a product with
+// variants opens with its arrow and lists them; a single-variant product is picked at once. cb(variantId).
+function openProdPicker(cur, cb) {
+  var groups = [], by = {};
+  (NEWORD.products || []).forEach(function (p) {
+    var k = p.pid || p.product || p.name;
+    if (!by[k]) { by[k] = { k: k, name: p.product || p.name, img: p.img || '', vs: [] }; groups.push(by[k]); }
+    by[k].vs.push(p);
+  });
+  var open = {};
+  groups.forEach(function (g) { if (g.vs.some(function (v) { return v.variant === cur; }) && g.vs.length > 1) open[g.k] = 1; });
+  var ov = document.createElement('div'); ov.className = 'pk-ov';
+  ov.innerHTML = '<div class="pk-sheet np" role="dialog" aria-label="Choose a product"><div class="pk-h"><b>Choose a product</b><button type="button" class="pk-x" aria-label="Close"><i class="ti ti-x"></i></button></div>' +
+    '<div class="pk-s"><i class="ti ti-search"></i><input type="search" placeholder="Search products" aria-label="Search products"></div><div class="pk-list"></div></div>';
+  document.body.appendChild(ov);
+  var pushed = false;
+  try { google.script.history.push({ tab: curTab, picker: 1 }, null, curTab); pushed = true; } catch (e) {}
+  PICKER_OPEN = ov;
+  var list = ov.querySelector('.pk-list'), q = ov.querySelector('.pk-s input');
+  var pr = function (vs) { var a = vs.map(function (v) { return v.price || 0; }).filter(Boolean); if (!a.length) return ''; var lo = Math.min.apply(0, a), hi = Math.max.apply(0, a); return 'Rs ' + n0(lo) + (hi > lo ? ' – ' + n0(hi) : ''); };
+  var stk = function (v) { return v.stock == null ? '' : v.stock > 0 ? v.stock + ' in stock' : '<span class="np-out">Out of stock</span>'; };
+  var draw = function () {
+    var w = q.value.trim().toLowerCase(), h = '';
+    groups.forEach(function (g) {
+      var gm = !w || g.name.toLowerCase().indexOf(w) !== -1;
+      var vs = gm ? g.vs : g.vs.filter(function (v) { return (v.vname + ' ' + v.sku).toLowerCase().indexOf(w) !== -1; });
+      if (!vs.length) return;
+      var multi = g.vs.length > 1, isOpen = multi && (open[g.k] || (w && !gm)), on = !multi && g.vs[0].variant === cur;
+      h += '<button type="button" class="np-p' + (on ? ' on' : '') + '" ' + (multi ? 'data-g="' + esc(g.k) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"' : 'data-v="' + esc(g.vs[0].variant) + '"') + '>' + npImg(g.img, 44) +
+        '<span><b>' + esc(g.name) + '</b><small>' + pr(g.vs) + (multi ? ' · ' + g.vs.length + ' variants' : (stk(g.vs[0]) ? ' · ' + stk(g.vs[0]) : '')) + '</small></span>' +
+        (multi ? '<i class="ti ti-chevron-' + (isOpen ? 'up' : 'down') + '"></i>' : on ? '<i class="ti ti-check"></i>' : '') + '</button>';
+      if (isOpen) vs.forEach(function (v) {
+        h += '<button type="button" class="np-v' + (v.variant === cur ? ' on' : '') + '" data-v="' + esc(v.variant) + '"><span><b>' + esc(v.vname || v.name) + '</b><small>' + (v.price ? 'Rs ' + n0(v.price) : '') + (stk(v) ? ' · ' + stk(v) : '') + '</small></span>' + (v.variant === cur ? '<i class="ti ti-check"></i>' : '') + '</button>';
+      });
+    });
+    list.innerHTML = h || '<div class="pk-none">' + (groups.length ? 'Nothing found' : 'No products yet') + '</div>';
+  };
+  draw();
+  var close = function (fromBack) {
+    if (PICKER_OPEN === ov) PICKER_OPEN = null;
+    ov.classList.remove('show'); setTimeout(function () { ov.remove(); }, 180); document.removeEventListener('keydown', key);
+    if (pushed && fromBack !== true) { pushed = false; HIST_SKIP = true; try { history.go(-1); } catch (e) { HIST_SKIP = false; } }
+  };
+  ov._back = function () { pushed = false; close(true); };
+  var key = function (e) { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  ov.onclick = function (e) {
+    if (e.target === ov || e.target.closest('.pk-x')) return close();
+    var g = e.target.closest('[data-g]');
+    if (g) { var k = g.getAttribute('data-g'); if (open[k]) delete open[k]; else open[k] = 1; return draw(); }
+    var b = e.target.closest('[data-v]'); if (!b) return;
+    close(); cb(b.getAttribute('data-v'));
+  };
+  q.oninput = draw;
+  requestAnimationFrame(function () { ov.classList.add('show'); if (window.matchMedia('(min-width: 1024px)').matches) q.focus(); });
 }
 function newOrdPriceMap() { var m = {}; (NEWORD.products || []).forEach(function (p) { m[p.variant] = p.price || 0; }); return m; }
 function newOrdSubtotal() { var m = newOrdPriceMap(), t = 0; NEWORD.items.forEach(function (it) { if (it.variant) t += (m[it.variant] || 0) * (Number(it.qty) || 1); }); return t; }
@@ -7608,7 +7669,7 @@ function drawNewOrder() {
   var ch = function (k, l, cur, key) { return '<button class="chip' + (cur === k ? ' on' : '') + '" type="button" data-' + key + '="' + k + '">' + l + '</button>'; };
   var rows = NEWORD.items.map(function (it) {
     return '<div class="no-item" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
-      '<select class="no-prod" style="flex:1;min-width:0">' + newOrdOpts(it.variant) + '</select>' +
+      '<input type="hidden" class="no-prod" value="' + esc(it.variant || '') + '">' + newOrdPickBtn(it.variant) +
       '<input class="no-qty" type="text" inputmode="numeric" value="' + (Number(it.qty) || 1) + '" aria-label="Quantity" style="width:52px;text-align:center">' +
       (NEWORD.items.length > 1 ? '<button class="no-del btn mini" type="button" aria-label="Remove" style="padding:8px">&times;</button>' : '') + '</div>';
   }).join('');
@@ -7646,7 +7707,10 @@ function drawNewOrder() {
   el('noDisc').oninput = function () { NEWORD.disc = el('noDisc').value; newOrdCalc(); };
   el('noItems').onchange = newOrdCalc;
   el('noItems').oninput = newOrdCalc;
-  el('noItems').onclick = function (e) { var d = e.target.closest('.no-del'); if (!d) return; newOrdReadItems(); var i = Array.prototype.indexOf.call(el('noItems').children, d.closest('.no-item')); if (i > -1) NEWORD.items.splice(i, 1); if (!NEWORD.items.length) NEWORD.items = [{}]; drawNewOrder(); };
+  el('noItems').onclick = function (e) {
+    var pb = e.target.closest('.no-pick');
+    if (pb) { var row = pb.closest('.no-item'); return openProdPicker(row.querySelector('.no-prod').value, function (v) { newOrdReadItems(); var i = Array.prototype.indexOf.call(el('noItems').children, row); if (i > -1) NEWORD.items[i].variant = v; drawNewOrder(); }); }
+    var d = e.target.closest('.no-del'); if (!d) return; newOrdReadItems(); var i = Array.prototype.indexOf.call(el('noItems').children, d.closest('.no-item')); if (i > -1) NEWORD.items.splice(i, 1); if (!NEWORD.items.length) NEWORD.items = [{}]; drawNewOrder(); };
   el('noAdd').onclick = function () { newOrdReadItems(); NEWORD.items.push({}); drawNewOrder(); };
   el('noGo').onclick = function () {
     newOrdReadItems();
