@@ -7605,7 +7605,7 @@ function openProdPicker(cur, cb) {
   PICKER_OPEN = ov;
   var list = ov.querySelector('.pk-list'), q = ov.querySelector('.pk-s input');
   var pr = function (vs) { var a = vs.map(function (v) { return v.price || 0; }).filter(Boolean); if (!a.length) return ''; var lo = Math.min.apply(0, a), hi = Math.max.apply(0, a); return 'Rs ' + n0(lo) + (hi > lo ? ' – ' + n0(hi) : ''); };
-  var stk = function (v) { return v.stock == null ? '' : v.stock > 0 ? v.stock + ' in stock' : '<span class="np-out">Out of stock</span>'; };
+  var stk = function () { return ''; }; // Shopify stock is not tracked for this store (negative numbers): not shown (owner 2026-12-08)
   var draw = function () {
     var w = q.value.trim().toLowerCase(), h = '';
     groups.forEach(function (g) {
