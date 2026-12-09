@@ -55,6 +55,8 @@ textarea{min-height:96px;resize:vertical}
 <div class="wrap">
   <div class="top"><div class="logo" id="logo">EH</div><div class="store" id="store">Every Home</div><div class="ord" id="ord"></div></div>
 
+  <div class="card" id="wait" hidden><p class="sub">Order khul raha hai…</p></div>
+
   <!-- step 1: prove the order -->
   <div class="card" id="s1">
     <h1>Apna review dein</h1>
@@ -62,7 +64,7 @@ textarea{min-height:96px;resize:vertical}
     <label class="l" for="pin">Phone number ke aakhri 4 hindse</label>
     <input class="t pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
     <div class="err" id="e1" hidden></div>
-    <button class="btn" id="go1" disabled>Aage</button>
+    <button class="btn" id="go1" disabled>Next</button>
   </div>
 
   <!-- step 2: the review -->
@@ -112,7 +114,9 @@ textarea{min-height:96px;resize:vertical}
 </div>
 <script>
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec', q = new URLSearchParams(location.search), O = (q.get('o') || location.hash || '').replace(/[^A-Za-z0-9]/g, ''), $ = function (id) { return document.getElementById(id); };
+  // ?r=EH11649-<code> (owner 2026-12-09): the signed review code WhatFlow puts in the link opens the review at once (no digits)
+  var API = 'https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec', q = new URLSearchParams(location.search), R = (q.get('r') || '').replace(/[^A-Za-z0-9-]/g, ''),
+    O = R || (q.get('o') || location.hash || '').replace(/[^A-Za-z0-9]/g, ''), $ = function (id) { return document.getElementById(id); };
   var D = null, PIN = '', ST = { stars: 0, item: 0, photo: '', voice: '', vmeta: '', video: '', via: '' }, VMAX = 120, VIDMAX = 60, VID_MB = 20;
   var WORDS = ['', 'Bilkul pasand nahi aaya', 'Theek nahi tha', 'Theek tha', 'Achha tha', 'Bohat achha!'];
   function show(id, on) { $(id).hidden = !on; }
@@ -140,16 +144,23 @@ textarea{min-height:96px;resize:vertical}
   // ---- step 1 ----
   $('pin').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); $('go1').disabled = this.value.length !== 4; err('e1', ''); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter' && !$('go1').disabled) $('go1').click(); };
-  $('go1').onclick = function () {
-    var b = this; b.disabled = true; b.textContent = 'Check ho raha hai…'; PIN = $('pin').value;
-    post('appRevInfo', [O, PIN], function (d) {
-      D = d; b.textContent = 'Aage';
+  function opened(d) {
+      D = d;
       $('store').textContent = d.store; $('logo').textContent = d.store.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
       $('foot').textContent = d.store + ' · sirf asli customers ke reviews';
       if (d.done) { show('s1', false); show('s3', true); $('doneT').textContent = 'Is order ka review pehle hi mil chuka hai. Shukriya!'; return; }
       step2();
-    }, function (m) { b.disabled = false; b.textContent = 'Aage'; err('e1', m); });
+  }
+  $('go1').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'Check ho raha hai…'; PIN = $('pin').value;
+    post('appRevInfo', [O, PIN], function (d) { b.textContent = 'Next'; opened(d); }, function (m) { b.disabled = false; b.textContent = 'Next'; err('e1', m); });
   };
+  if (R) { // code link: straight to the stars; a bad / old code falls back to the 4 digits
+    show('s1', false); show('wait', true);
+    post('appRevInfo', [R, ''], function (d) { show('wait', false); opened(d); }, function (m) {
+      show('wait', false); show('s1', true); O = R.split('-')[0]; if (!/not delivered|already/i.test(m)) m = ''; err('e1', m);
+    });
+  }
 
   // ---- step 2 ----
   function step2() {
@@ -266,7 +277,7 @@ textarea{min-height:96px;resize:vertical}
   };
 
   if (!O) { err('e1', 'Yeh link theek nahi. WhatsApp wala link dobara kholein.'); $('pin').disabled = true; }
-  else $('ord').textContent = 'Order #' + O.toUpperCase();
+  else $('ord').textContent = 'Order #' + O.split('-')[0].toUpperCase();
 })();
 </script>
 </body>
