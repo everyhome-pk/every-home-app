@@ -1478,6 +1478,20 @@ function openConnections() {
   };
   if (SYNCD) draw();
   api('getAppSyncStatus', [TOKEN], function (d) { SYNCD = d; draw(); }, function () {});
+  // where customers come from (owner 2026-12-10): one WhatsApp link per ad platform + the door for incoming WhatsApp messages
+  api('getAppAdLinks', [TOKEN], function (d) {
+    var box = el('cnBox'); if (!box) return;
+    var c = document.createElement('div'); c.className = 'card'; c.style.padding = '12px 14px';
+    var m = d.matched30 || {}, got = Object.keys(m).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
+    c.innerHTML = '<div class="h"><b>Ad WhatsApp links</b><span>where customers come from</span></div>' +
+      '<small style="display:block;color:var(--muted)">Ads that open WhatsApp directly: put the link of that platform in the ad. Its "Ref" tells ORDI the platform, and the Purchase signal goes only to it.' + (got ? ' Last 30 days: ' + esc(got) + '.' : '') + '</small>' +
+      (d.number ? d.links.map(function (l) { return '<div style="margin-top:10px"><b style="font-size:13px">' + esc(l.platform) + '</b><div class="inrow" style="margin-top:6px"><input type="text" readonly value="' + esc(l.url) + '" style="font-size:12px"><button class="btn" type="button" data-copy="' + esc(l.url) + '">Copy</button></div></div>'; }).join('')
+        : '<small style="display:block;color:var(--amber);margin-top:6px">Write the store WhatsApp number in W1 Store Settings "Store WhatsApp number".</small>') +
+      '<div style="margin-top:14px"><b style="font-size:13px">WhatsApp messages → ORDI</b><small style="display:block;color:var(--muted)">' + (d.hookLast ? 'Last message: ' + esc(d.hookLast) : 'Nothing received yet · give this link to WhatFlow (or your WhatsApp service) to send incoming messages to') + '</small>' +
+      '<div class="inrow" style="margin-top:6px"><input type="text" readonly value="' + esc(d.hook) + '" style="font-size:12px"><button class="btn" type="button" data-copy="' + esc(d.hook) + '">Copy</button></div></div>';
+    box.appendChild(c);
+    c.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-copy')); toast('Copied'); } catch (e) {} }; });
+  }, function () {});
 }
 el('upd').onclick = function () { if (TOKEN) openSyncStatus(); };
 
@@ -7696,12 +7710,18 @@ function drawNewOrder() {
     '<div class="fld"><label>Confirmation</label><div class="chips" id="noCon">' + ch('confirmed', 'Customer confirm kar chuka', NEWORD.confirm, 'con') + ch('pending', 'WhatsApp confirm bhejo', NEWORD.confirm, 'con') + '</div>' +
       '<small class="hint" id="noConHint"></small></div>' +
     '<div class="fld"><label>Note (optional)</label><input id="noNote" placeholder="Koi hidayat (optional)"></div>' +
+    '<div class="fld" id="noFmF"><label>Customer ka pehla WhatsApp message (optional)</label><textarea id="noFm" rows="2" placeholder="Paste karein · agar us mein Ref: … ho to ORDI khud jaan lega ke customer kis ad se aaya"></textarea><small class="hint" id="noFmHint"></small></div>' +
     '<div class="err" id="noErr"></div>' +
     '<button class="btn pri" id="noGo" style="width:100%;padding:12px">Order banayein</button>';
   openPanel(true);
   var conHint = function () { el('noConHint').textContent = NEWORD.confirm === 'confirmed' ? 'Seedha confirmed — booking ke liye tayyar, WhatFlow dobara nahi poochhega.' : 'Order Pending rahega — WhatFlow customer ko WhatsApp par confirm karega.'; };
   conHint(); newOrdCalc();
-  el('noCh').onclick = function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; NEWORD.channel = b.getAttribute('data-ch'); el('noCh').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  // the customer's first message: its "Ref: …" code tells the ad platform (TT TikTok, GG Google, SC Snapchat, FB Meta, or a store-button code)
+  var fmHint = function () { var m = String(el('noFm').value).match(/\bRef\s*[:#-]?\s*([A-Z0-9]{2,6})\b/i), P = { FB: 'Meta ad', TT: 'TikTok ad', GG: 'Google ad', SC: 'Snapchat ad' };
+    el('noFmHint').textContent = !m ? (el('noFm').value.trim() ? 'Is message mein Ref code nahi · source "Pata nahi" rahega' : '') : P[m[1].toUpperCase().slice(0, 2)] && m[1].length <= 3 ? 'Mil gaya: ' + P[m[1].toUpperCase().slice(0, 2)] : 'Store ka code mila (' + m[1].toUpperCase() + ') · ORDI platform khud dhoondega'; };
+  el('noFm').oninput = fmHint;
+  el('noFmF').hidden = NEWORD.channel === 'walkin';
+  el('noCh').onclick = function (e) { var b = e.target.closest('[data-ch]'); if (!b) return; NEWORD.channel = b.getAttribute('data-ch'); el('noCh').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); el('noFmF').hidden = NEWORD.channel === 'walkin'; };
   el('noPay').onclick = function (e) { var b = e.target.closest('[data-pay]'); if (!b) return; NEWORD.pay = b.getAttribute('data-pay'); el('noPay').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
   el('noCon').onclick = function (e) { var b = e.target.closest('[data-con]'); if (!b) return; NEWORD.confirm = b.getAttribute('data-con'); el('noCon').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); conHint(); };
   el('noShip').oninput = function () { NEWORD.shipEdited = true; NEWORD.ship = el('noShip').value; newOrdCalc(); };
@@ -7727,7 +7747,8 @@ function drawNewOrder() {
     var ship = newOrdNum('noShip'), disc = newOrdNum('noDisc'), sub = newOrdSubtotal();
     if (disc > sub + ship) { err.textContent = 'Discount total se zyada nahi ho sakta'; return; }
     err.textContent = '';
-    var payload = { channel: NEWORD.channel, items: items, phone: phone, name: name, address: addr, city: city, note: el('noNote').value.trim(), payment: NEWORD.pay, confirm: NEWORD.confirm, shipping: ship, discount: disc };
+    var payload = { channel: NEWORD.channel, items: items, phone: phone, name: name, address: addr, city: city, note: el('noNote').value.trim(), payment: NEWORD.pay, confirm: NEWORD.confirm, shipping: ship, discount: disc,
+      firstMsg: NEWORD.channel === 'walkin' ? '' : el('noFm').value.trim() };
     api('appCreateOrder', [TOKEN, payload], function (r) { newOrdDone(r); }, function (e) { err.textContent = (e && e.message) || 'Order nahi bana'; });
   };
 }
@@ -7736,7 +7757,7 @@ function newOrdDone(r) {
   el('panel').innerHTML = '<div style="text-align:center;padding:28px 12px">' +
     '<i class="ti ti-circle-check-filled" style="font-size:56px;color:var(--green)"></i>' +
     '<h3 style="margin:12px 0 6px">Order ban gaya 🎉</h3>' +
-    '<p>' + (r && r.confirm ? 'Confirmed — booking ke liye tayyar.' : 'WhatsApp confirm bheja jayega.') + '<br>ORDI thodi der mein Shopify par order bana dega.</p>' +
+    '<p>' + (r && r.confirm ? 'Confirmed — booking ke liye tayyar.' : 'WhatsApp confirm bheja jayega.') + '<br>ORDI thodi der mein Shopify par order bana dega.' + (r && r.source ? '<br>Customer aaya: <b>' + esc(r.source) + '</b>' : '') + '</p>' +
     '<button class="btn pri" id="noAgain" style="width:100%;padding:12px;margin-top:14px">Aur order banayein</button>' +
     '<button class="btn" id="noClose2" style="width:100%;padding:12px;margin-top:8px">Band karein</button></div>';
   el('noAgain').onclick = function () { openNewOrder(); };
