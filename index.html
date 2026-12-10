@@ -1491,7 +1491,6 @@ function openConnections() {
       '<div style="margin-top:14px"><b style="font-size:13px">WhatsApp messages → ORDI</b><small style="display:block;color:var(--muted)">' + (d.hookLast ? 'Last message: ' + esc(d.hookLast) : 'Nothing received yet · give this link to WhatFlow (or your WhatsApp service) to send incoming messages to') + '</small>' +
       '<div class="inrow" style="margin-top:6px"><input type="text" readonly value="' + esc(d.hook) + '" style="font-size:12px"><button class="btn" type="button" data-copy="' + esc(d.hook) + '">Copy</button></div></div>';
     box.appendChild(c);
-    c.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-copy')); toast('Copied'); } catch (e) {} }; });
   }, function () {});
 }
 el('upd').onclick = function () { if (TOKEN) openSyncStatus(); };
@@ -3449,11 +3448,29 @@ el('pchips').onclick = function (e) {
 
 // ---------- NDR + Parcel Watch ----------
 var N = { data: snap('ndr'), tab: 'call', limit: 20 };
+// Copy (user 2026-12-10: a link did not copy): the clipboard API when the browser allows it, else the old copy command,
+// else the text is selected in its box with "Press and hold to copy". "Copied" only when it really was.
+function copyText(t, ok, box) {
+  var old = function () {
+    var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (done) return toast(ok);
+    if (box) { box.focus(); box.select(); try { box.setSelectionRange(0, box.value.length); } catch (e) {} }
+    toast('Could not copy · press and hold the text to copy it');
+  };
+  try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(function () { toast(ok); }, old); } catch (e) {}
+  old();
+}
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-copy]'); if (!b) return;
   e.stopPropagation(); e.preventDefault();
-  try { navigator.clipboard.writeText(b.getAttribute('data-copy')); toast(/^https?:/.test(b.getAttribute('data-copy')) ? 'Link copied' : 'Tracking ID copied'); } catch (er) {}
+  var t = b.getAttribute('data-copy'), row = b.closest('.inrow');
+  copyText(t, /^https?:/.test(t) ? 'Link copied' : 'Tracking ID copied', row && row.querySelector('input'));
 }, true);
+// a read-only link box selects all its text on tap (easy to copy by hand)
+document.addEventListener('focusin', function (e) { var i = e.target; if (i && i.matches && i.matches('.inrow input[readonly]')) setTimeout(function () { try { i.select(); i.setSelectionRange(0, i.value.length); } catch (x) {} }, 0); });
 function caseKey(c) { return c.cn + '|' + c.type.slice(0, 12); }
 function seenSet() { try { return JSON.parse(store('eh_ndr_seen') || '[]'); } catch (e) { return []; } }
 function markNdrSeen() { if (N.data) store('eh_ndr_seen', JSON.stringify(N.data.cases.map(caseKey))); updateBadge(); }
