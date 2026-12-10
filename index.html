@@ -1459,7 +1459,7 @@ function drawSyncStatus() {
 }
 // Settings → Connections (owners): what was set up once — courier webhook links, Shopify bills from Gmail
 function openConnections() {
-  el('panel').innerHTML = '<h3>Connections</h3><p>Set up once · links the couriers send updates to, and Gmail for Shopify bills</p><div id="cnBox"><div class="sk" style="height:200px"></div></div>';
+  el('panel').innerHTML = '<h3>Connections</h3><p>Set up once · links the couriers send updates to, and Gmail for Shopify bills</p><div id="cnBox"><div class="sk" style="height:200px"></div></div><div id="cnAd"></div>';
   openPanel(true);
   var draw = function () {
     if (!el('cnBox')) return;
@@ -1480,7 +1480,8 @@ function openConnections() {
   api('getAppSyncStatus', [TOKEN], function (d) { SYNCD = d; draw(); }, function () {});
   // where customers come from (owner 2026-12-10): one WhatsApp link per ad platform + the door for incoming WhatsApp messages
   api('getAppAdLinks', [TOKEN], function (d) {
-    var box = el('cnBox'); if (!box) return;
+    var box = el('cnAd'); if (!box) return; // its own box: the courier status redraws cnBox when it answers
+    box.innerHTML = '';
     var c = document.createElement('div'); c.className = 'card'; c.style.padding = '12px 14px';
     var m = d.matched30 || {}, got = Object.keys(m).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
     c.innerHTML = '<div class="h"><b>Ad WhatsApp links</b><span>where customers come from</span></div>' +
