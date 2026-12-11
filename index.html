@@ -1157,7 +1157,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-10'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-11'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -11225,7 +11225,7 @@ function rvCard(r) {
     (r.video ? '<button class="btn mini" data-rvf="video" data-id="' + esc(r.id) + '"><i class="ti ti-video"></i>Video</button>' : '');
   var st = '';
   if (r.status === 'Waiting') st = '<div class="btns" style="margin-top:10px"><button class="btn" data-rvn="' + esc(r.id) + '"><i class="ti ti-x"></i>Reject</button><button class="btn pri" data-rvy="' + esc(r.id) + '"><i class="ti ti-check"></i>Approve</button></div>';
-  else if (r.status === 'Approved' && r.cash > 0 && !r.paid) st = '<div class="rv-pay"><div><b>Send ' + rs(r.cash) + '</b> on ' + esc(r.via || 'JazzCash / Easypaisa') + '<br><span class="mono">' + esc(rvPhone(r.phone)) + '</span>' +
+  else if (r.status === 'Approved' && r.cash > 0 && !r.paid) st = '<div class="rv-pay"><div><b>Send ' + rs(r.cash) + '</b> on ' + esc(r.via || 'JazzCash / Easypaisa') + '<br><span class="mono">' + esc(rvPhone(r.phone)) + '</span>' + (r.payName ? ' · ' + esc(r.payName) : r.ownNum ? ' · <small class="mnote">order phone</small>' : '') +
     '<button class="cn-copy" type="button" data-copy="' + esc(rvPhone(r.phone).replace(/\s/g, '')) + '" aria-label="Copy number"><i class="ti ti-copy"></i></button></div>' +
     '<button class="btn pri" data-rvp="' + esc(r.id) + '"><i class="ti ti-circle-check"></i>Sent · mark paid</button></div>';
   else st = '<div class="cl-st" style="color:' + (r.status === 'Rejected' ? 'var(--muted)' : 'var(--green)') + '">' +

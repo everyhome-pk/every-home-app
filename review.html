@@ -4,121 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#faf7f2">
+<meta name="theme-color" content="#f8f6f1">
 <title>Review</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Customer review page (owner 2026-12-07): link from WhatFlow ?o=<order>, last 4 digits of the order phone, stars +
-   words, optional photo / voice / video; cash back for photo / voice / video after the store approves it.
-   Store colours (cream + terracotta), not ORDI's: the customer sees the store. Talks to app/AppReviews.js. */
-:root{--bg:#faf7f2;--card:#fff;--ink:#241f1b;--muted:#7a716a;--line:#ece6da;--soft:#f3ede4;--brand:#af5a3c;--ok:#2f5d34;--okbg:#eef5ef;--bad:#9b2c2c;--badbg:#fbeaea;--star:#e3a008}
+/* Customer review page (owner 2026-12-07): link from WhatFlow ?o=<order> / ?r=<code>, last 4 digits of the order phone,
+   stars + words, optional photo / voice / video; cash back for photo / voice / video after the store approves it.
+   Look (owner 2026-12-11, PDF "Review Form Final Design"): store logo, cream page, terracotta #B65032 buttons, pink
+   cashback box, green cashback card, Cashback Details (wallet, account number, holder name, skip), success screen.
+   Store colours, not ORDI's: the customer sees the store. Talks to app/AppReviews.js. */
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1f1b18;--muted:#7a716a;--line:#e8e1d6;--field:#ddd5c8;--brand:#b65032;--brandbg:#f7ebe5;--brandsoft:#ddb5a8;
+  --ok:#2c6a43;--okbg:#ebf3ec;--bad:#9b2c2c;--badbg:#fbeaea;--star:#e9ad3f;--starOff:#e9e3da}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:460px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.logo{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
-.store{font-weight:600}.ord{margin-left:auto;font-size:12px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-bottom:12px}
-h1{font-size:21px;line-height:1.3;margin:0 0 6px;font-weight:700}.sub{color:var(--muted);font-size:14px;margin:0}
-label.l{display:block;font-size:13px;font-weight:600;margin:18px 0 8px}
-input.t,textarea{width:100%;border:1px solid #d9d0c2;border-radius:12px;padding:13px 14px;font:400 16px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-appearance:none}
+.wrap{max-width:460px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin:2px 2px 16px;min-height:40px}
+.brandlogo{display:flex;align-items:center;height:36px}.brandlogo svg{height:36px;width:auto;display:block}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.store{font-weight:600}.ord{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;margin-bottom:14px}
+h1{font-size:25px;line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}.sub{color:var(--muted);font-size:15px;margin:0;line-height:1.45}
+label.l,.lh{display:block;font-size:15px;font-weight:600;margin:20px 0 8px}.lh small{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+input.t,textarea{width:100%;border:1px solid var(--field);border-radius:12px;padding:13px 14px;font:400 16px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-appearance:none}
+input.t::placeholder,textarea::placeholder{color:#9a918a}
 input.t:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:transparent}
-input.pin{font-size:24px;letter-spacing:10px;text-align:center;font-weight:600}
-textarea{min-height:96px;resize:vertical}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:18px}
-.btn:disabled{opacity:.45;pointer-events:none}.btn:active{transform:scale(.98)}
-.ghost{background:#fff;color:var(--ink);border:1px solid #d9d0c2;height:46px;font-weight:600;margin-top:10px}
+input.pin{font-size:26px;letter-spacing:12px;text-align:center;font-weight:600;height:62px}
+textarea{min-height:88px;resize:vertical}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:14px;border:0;background:var(--brand);color:#fff;font:700 17px Inter,system-ui,sans-serif;cursor:pointer;margin-top:18px}
+.btn svg{width:20px;height:20px}
+.btn:disabled{background:var(--brandsoft);pointer-events:none}.btn:active{transform:scale(.98)}
 .err{background:var(--badbg);color:var(--bad);border-radius:12px;padding:11px 13px;font-size:14px;margin-top:14px}
-.stars{display:flex;gap:6px;justify-content:center;margin:6px 0 2px}.stars button{background:none;border:0;padding:2px;cursor:pointer;line-height:0}
-.stars svg{width:42px;height:42px;fill:#e9e2d6;transition:transform .1s}.stars button.on svg{fill:var(--star)}.stars button:active svg{transform:scale(.88)}
-.sw{text-align:center;font-size:13px;color:var(--muted);min-height:20px}
-.prods{display:flex;flex-direction:column;gap:8px}.prods button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid #d9d0c2;background:#fff;border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
-.prods button i{width:18px;height:18px;border-radius:50%;border:2px solid #d9d0c2;flex:none}.prods button.on{border-color:var(--brand);background:#fdf6f2}.prods button.on i{border:6px solid var(--brand)}
-.offer{background:var(--soft);border-radius:14px;padding:14px;margin-top:4px}.offer b{display:block;font-size:14px;margin-bottom:6px}
-.offer .r{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.offer .r span:last-child{font-weight:700;color:var(--brand)}.offer small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.45}
-.media{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mb{border:1px dashed #cfc5b5;background:#fff;border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;font:600 13px Inter,sans-serif;color:var(--ink)}
-.mb svg{display:block;margin:0 auto 6px;width:24px;height:24px;stroke:var(--brand)}.mb em{display:block;font-style:normal;font-weight:500;font-size:11.5px;color:var(--brand);margin-top:2px}
-.mb.on{border:1.5px solid var(--ok);background:var(--okbg)}.mb.on em{color:var(--ok)}
-.prev{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px}
-.prev img,.prev video{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#000;flex:none}.prev audio{flex:1;min-width:0;height:40px}
-.prev .x{margin-left:auto;background:none;border:0;color:var(--bad);font:600 13px Inter,sans-serif;cursor:pointer;padding:8px}.prev .m{font-size:13px;color:var(--muted);flex:1}
-.rec{margin-top:12px;border:1.5px solid var(--bad);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.trust{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:14px;margin-top:16px}.trust svg{width:20px;height:20px;flex:none}
+.foot{margin:6px 0 0}
+.rate{text-align:center;font-weight:600;font-size:16px;margin:20px 0 6px}
+.stars{display:flex;gap:8px;justify-content:center}.stars button{background:none;border:0;padding:2px;cursor:pointer;line-height:0}
+.stars svg{width:46px;height:46px;fill:var(--starOff);transition:transform .1s}.stars button.on svg{fill:var(--star)}.stars button:active svg{transform:scale(.88)}
+.sw{text-align:center;font-size:14px;font-weight:700;min-height:22px;margin-top:4px}.sw.idle{font-weight:400;color:var(--muted)}
+hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0 0}
+.prods{display:flex;flex-direction:column;gap:8px}.prods button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--field);background:#fff;border-radius:12px;padding:12px 14px;font:500 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.prods button i{width:18px;height:18px;border-radius:50%;border:2px solid var(--field);flex:none}.prods button.on{border-color:var(--brand);background:#fdf6f2}.prods button.on i{border:6px solid var(--brand)}
+/* cashback box */
+.cb{background:var(--brandbg);border-radius:16px;padding:16px 10px;margin-top:18px}
+.cbh{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--brand);font-weight:700;font-size:17.5px;line-height:1.25;text-align:center}.cbh svg{width:22px;height:22px;flex:none}
+.cbs{text-align:center;color:var(--muted);font-size:13.5px;margin:4px 0 12px}
+.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media (max-width:350px){.mb .st{display:none}.card{padding:22px 14px}}
+.mb{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #e6d3ca;background:#fff;border-radius:12px;padding:4px 2px;text-align:center;cursor:pointer;font:600 13.5px Inter,sans-serif;line-height:1.2;color:var(--ink)}
+.mb>svg{display:block;margin:0 auto 4px;width:22px;height:22px;stroke:var(--brand)}
+.mb em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--brand);margin-top:1px}
+.mb .st{display:block;margin:3px auto 0;width:15px;height:15px;flex:none}.mb .st .y{display:none}
+.mb.on{border:1.5px solid var(--ok);background:#fff}.mb.on .st .y{display:inline}.mb.on .st .n{display:none}
+.mb.rec{border:1.5px solid var(--bad)}
+.items{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.it{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eadbd3;border-radius:12px;padding:9px 12px}
+.it>svg{width:20px;height:20px;flex:none;color:var(--ok)}.it b{font-size:14px;color:var(--ok);font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .th{width:40px;height:40px;object-fit:cover;border-radius:8px;background:#000;flex:none}.it audio{flex:1;min-width:0;height:34px}
+.it .x{margin-left:auto;background:none;border:0;color:var(--brand);font:700 14px Inter,sans-serif;cursor:pointer;padding:6px 2px;flex:none}
+.rec{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--bad);border-radius:12px;padding:10px 12px;margin-top:10px}
 .rec .dot{width:12px;height:12px;border-radius:50%;background:var(--bad);animation:bl 1s infinite}@keyframes bl{50%{opacity:.25}}
-.rec .tm{font:600 18px Inter,sans-serif;font-variant-numeric:tabular-nums}.rec button{margin-left:auto;background:var(--bad);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:700 13px Inter,sans-serif;cursor:pointer}
-.via{display:flex;gap:8px}.via button{flex:1;border:1px solid #d9d0c2;background:#fff;border-radius:12px;padding:12px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}.via button.on{border-color:var(--brand);background:#fdf6f2;color:var(--brand)}
-.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.rec .tm{font:600 18px Inter,sans-serif;font-variant-numeric:tabular-nums}.rec .m{font-size:13px;color:var(--muted)}
+.rec button{margin-left:auto;background:var(--bad);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:700 13px Inter,sans-serif;cursor:pointer}
+.rules{border-top:1px solid #ead7cd;margin-top:14px;padding-top:12px}
+.rules .g{display:flex;align-items:center;gap:8px;color:var(--ok);font-weight:700;font-size:14px}.rules .g svg{width:20px;height:20px;flex:none}
+.rules p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+/* your cashback */
+.yc{display:flex;align-items:center;gap:12px;background:var(--okbg);border-radius:14px;padding:14px 16px;margin-top:14px}
+.yc b{display:block;color:var(--ok);font-size:16px}.yc small{color:var(--muted);font-size:13px}.yc .amt{margin-left:auto;color:var(--ok);font-weight:700;font-size:28px;white-space:nowrap}
+/* cashback details */
+.cd h2{display:flex;align-items:center;gap:8px;font-size:21px;margin:20px 0 4px;font-weight:700}.cd h2 svg{width:22px;height:22px;stroke:var(--brand);flex:none}
+.cd .q{color:var(--muted);font-size:14px;margin:0 0 10px}
+.via{display:flex;gap:10px}.via button{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--field);background:#fff;border-radius:12px;height:52px;padding:0 14px 0 38px;font:600 15.5px Inter,sans-serif;color:var(--ink);cursor:pointer;position:relative}
+.via button i{position:absolute;left:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid #8a8079}
+.via button.on{border:1.5px solid var(--ok);background:var(--okbg)}.via button.on i{border:5px solid var(--ok)}
+.safe{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;margin-top:12px}.safe svg{width:18px;height:18px;flex:none}
+.skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font:500 13.5px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.skipped{display:flex;align-items:center;gap:10px;background:#f6f3ee;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.skipped button{margin-left:auto;background:none;border:0;color:var(--brand);font:700 13.5px Inter,sans-serif;cursor:pointer;padding:4px;white-space:nowrap}
 .bar{margin-top:14px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
-.done{text-align:center;padding:26px 8px}.done .ic{width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-.foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:10px}
+/* success */
+.done{text-align:center;padding:30px 18px}
+.done .ic{width:96px;height:96px;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.done h1{font-size:28px}.done .sub{font-size:16px}
+.ec{background:var(--okbg);border-radius:16px;padding:16px;margin-top:20px}.ec b{display:block;color:var(--ok);font-size:16px}
+.ec .amt{color:var(--ok);font-weight:700;font-size:38px;line-height:1.2;margin:2px 0 6px}.ec p{margin:0;color:var(--muted);font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="logo" id="logo">EH</div><div class="store" id="store">Every Home</div><div class="ord" id="ord"></div></div>
+  <div class="top"><div class="brandlogo" id="blogo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="116 112 1308 288" width="1308" height="288" role="img" aria-label="everyhome.pk"><title>everyhome.pk</title>
+<defs>
+  <linearGradient id="ehRoof" x1="150" y1="200" x2="410" y2="200" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#AB583A"/><stop offset="1" stop-color="#A9563A"/>
+  </linearGradient>
+  <radialGradient id="ehShineTop" cx="270" cy="140" r="70" gradientTransform="translate(270 140) scale(1.35 .8) translate(-270 -140)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#CF7651" stop-opacity=".62"/><stop offset=".55" stop-color="#C66D49" stop-opacity=".34"/><stop offset="1" stop-color="#C26A47" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ehShineTip" cx="404" cy="232" r="30" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#C46C48" stop-opacity=".45"/><stop offset="1" stop-color="#C46C48" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="ehShineCurl" cx="134" cy="262" r="34" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#BE6844" stop-opacity=".55"/><stop offset="1" stop-color="#BE6844" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ehFold" x1="280" y1="152" x2="336" y2="190" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#7E2E14" stop-opacity=".7"/><stop offset=".45" stop-color="#7E2E14" stop-opacity=".38"/><stop offset="1" stop-color="#7E2E14" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ehWall" x1="0" y1="250" x2="0" y2="340" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#6A2610" stop-opacity=".58"/><stop offset=".45" stop-color="#6A2610" stop-opacity=".2"/><stop offset="1" stop-color="#6A2610" stop-opacity=".04"/>
+  </linearGradient>
+  <linearGradient id="ehWallSide" x1="141" y1="0" x2="177" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#6A2610" stop-opacity=".56"/><stop offset=".35" stop-color="#6A2610" stop-opacity=".38"/><stop offset="1" stop-color="#6A2610" stop-opacity=".08"/>
+  </linearGradient>
+  <linearGradient id="ehCurlRim" x1="122" y1="0" x2="142" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#6A2610" stop-opacity=".16"/><stop offset="1" stop-color="#6A2610" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ehRimV" x1="0" y1="236" x2="0" y2="336" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="ehRimMask" maskUnits="userSpaceOnUse" x="100" y="230" width="60" height="120"><rect x="100" y="230" width="60" height="120" fill="url(#ehRimV)"/></mask>
+  <clipPath id="ehRoofClip"><path d="M268.0 121.6 C266.7 121.7 265.3 121.7 264.0 122.0 C261.3 122.6 258.5 123.2 256.0 124.2 C253.2 125.4 250.5 126.8 248.0 128.6 C245.1 130.7 242.6 133.3 240.0 135.7 C237.3 138.2 234.7 140.8 232.0 143.3 C229.3 145.8 226.7 148.2 224.0 150.7 C221.3 153.2 218.7 155.8 216.0 158.3 C213.4 160.8 210.7 163.2 208.0 165.6 C205.3 168.0 202.6 170.4 200.0 172.8 C197.3 175.3 194.7 178.0 192.0 180.5 C189.4 183.0 186.6 185.4 184.0 187.9 C181.3 190.4 178.7 193.1 176.0 195.6 C173.4 198.1 170.7 200.5 168.0 203.0 C165.3 205.5 162.7 208.1 160.0 210.6 C157.3 213.1 154.7 215.6 152.0 218.1 C149.3 220.6 146.6 223.1 144.0 225.7 C141.2 228.6 138.4 231.5 136.0 234.6 C133.9 237.2 132.0 240.0 130.5 243.0 C128.0 247.8 125.2 252.8 123.9 258.0 C122.6 263.1 122.3 268.7 122.7 274.0 C123.2 279.7 124.6 285.6 126.6 291.0 C128.5 296.2 131.4 301.2 134.3 306.0 C136.0 308.8 138.1 311.4 140.2 314.0 C142.4 316.8 144.8 319.4 147.2 322.0 C149.7 324.7 152.3 327.4 155.0 330.0 C156.5 331.4 158.1 332.7 159.6 334.0 C161.2 335.3 162.8 336.7 164.4 338.0 C166.2 339.4 168.2 340.6 170.0 342.0 C172.3 343.7 174.4 345.6 176.6 347.4 C176.6 347.4 176.6 347.4 176.6 347.4 C176.8 344.9 177.1 342.5 177.1 340.0 C177.3 326.7 177.1 313.3 177.2 300.0 C177.2 287.3 177.2 274.7 177.2 262.0 C177.3 260.3 177.3 258.7 177.4 257.0 C177.5 255.8 177.6 254.7 177.8 253.5 C177.9 252.3 178.1 251.2 178.3 250.0 C178.6 249.0 178.9 248.0 179.2 247.0 C179.6 246.0 180.0 245.0 180.5 244.0 C181.0 243.0 181.7 242.0 182.3 241.0 C183.0 239.9 183.6 238.6 184.4 237.6 C185.5 236.3 186.8 235.2 188.1 234.0 C189.6 232.6 191.2 231.3 192.8 229.9 C194.3 228.6 195.9 227.3 197.3 225.9 C198.3 224.9 199.0 223.8 200.0 222.8 C202.6 220.2 205.3 217.8 208.0 215.3 C210.7 212.8 213.3 210.2 216.0 207.8 C218.6 205.5 221.4 203.3 224.0 201.0 C226.7 198.6 229.3 196.0 232.0 193.6 C234.6 191.2 237.3 188.8 240.0 186.5 C242.6 184.3 245.4 182.1 248.0 179.9 C250.7 177.6 253.2 175.1 256.0 172.9 C258.5 171.0 261.2 169.0 264.0 167.6 C266.5 166.3 269.3 165.4 272.0 164.7 C274.6 164.1 277.3 163.7 280.0 163.8 C282.7 163.9 285.4 164.5 288.0 165.3 C290.7 166.1 293.5 167.2 296.0 168.5 C298.8 170.0 301.4 172.0 304.0 173.8 C306.7 175.7 309.3 177.7 312.0 179.6 C314.7 181.5 317.3 183.5 320.0 185.4 C322.7 187.4 325.3 189.3 328.0 191.3 C330.7 193.3 333.3 195.2 336.0 197.2 C338.7 199.2 341.3 201.2 344.0 203.2 C346.7 205.2 349.4 207.1 352.0 209.1 C354.7 211.1 357.3 213.3 360.0 215.3 C362.6 217.3 365.3 219.3 368.0 221.2 C370.7 223.1 373.3 225.0 376.0 226.9 C378.7 228.8 381.3 230.8 384.0 232.8 C386.7 234.8 389.4 236.8 392.0 238.8 C394.0 240.4 396.0 242.0 398.0 243.6 C400.0 245.1 401.8 247.2 404.0 248.1 C405.3 248.7 407.2 248.6 408.5 248.0 C409.8 247.4 411.1 246.0 411.8 244.6 C412.8 242.6 413.4 240.2 413.6 238.0 C413.9 235.4 413.7 232.6 413.2 230.0 C412.8 227.6 412.1 225.1 411.0 223.0 C410.0 221.2 408.5 219.7 407.0 218.2 C404.8 216.1 402.4 214.2 400.0 212.2 C397.4 210.0 394.7 207.8 392.0 205.7 C389.4 203.6 386.7 201.6 384.0 199.5 C381.3 197.4 378.7 195.3 376.0 193.3 C373.3 191.3 370.6 189.4 368.0 187.3 C365.3 185.2 362.7 182.9 360.0 180.8 C357.4 178.7 354.7 176.8 352.0 174.7 C349.3 172.6 346.7 170.5 344.0 168.4 C341.3 166.3 338.7 164.3 336.0 162.3 C333.3 160.2 330.7 158.1 328.0 156.1 C325.3 154.1 322.6 152.1 320.0 150.1 C317.3 148.0 314.7 145.8 312.0 143.7 C309.4 141.7 306.7 139.9 304.0 137.9 C301.3 135.9 298.7 133.8 296.0 131.9 C293.4 130.1 290.8 128.2 288.0 126.7 C285.5 125.4 282.7 124.5 280.0 123.6 C277.4 122.8 274.7 122.1 272.0 121.7 C270.7 121.5 269.3 121.6 268.0 121.6 Z"/></clipPath>
+  <linearGradient id="ehWave" x1="137" y1="370" x2="367" y2="380" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#BB6A4C"/><stop offset=".55" stop-color="#9E4D33"/><stop offset="1" stop-color="#AF5A3C"/>
+  </linearGradient>
+</defs>
+<path fill="url(#ehRoof)" d="M268.0 121.6 C266.7 121.7 265.3 121.7 264.0 122.0 C261.3 122.6 258.5 123.2 256.0 124.2 C253.2 125.4 250.5 126.8 248.0 128.6 C245.1 130.7 242.6 133.3 240.0 135.7 C237.3 138.2 234.7 140.8 232.0 143.3 C229.3 145.8 226.7 148.2 224.0 150.7 C221.3 153.2 218.7 155.8 216.0 158.3 C213.4 160.8 210.7 163.2 208.0 165.6 C205.3 168.0 202.6 170.4 200.0 172.8 C197.3 175.3 194.7 178.0 192.0 180.5 C189.4 183.0 186.6 185.4 184.0 187.9 C181.3 190.4 178.7 193.1 176.0 195.6 C173.4 198.1 170.7 200.5 168.0 203.0 C165.3 205.5 162.7 208.1 160.0 210.6 C157.3 213.1 154.7 215.6 152.0 218.1 C149.3 220.6 146.6 223.1 144.0 225.7 C141.2 228.6 138.4 231.5 136.0 234.6 C133.9 237.2 132.0 240.0 130.5 243.0 C128.0 247.8 125.2 252.8 123.9 258.0 C122.6 263.1 122.3 268.7 122.7 274.0 C123.2 279.7 124.6 285.6 126.6 291.0 C128.5 296.2 131.4 301.2 134.3 306.0 C136.0 308.8 138.1 311.4 140.2 314.0 C142.4 316.8 144.8 319.4 147.2 322.0 C149.7 324.7 152.3 327.4 155.0 330.0 C156.5 331.4 158.1 332.7 159.6 334.0 C161.2 335.3 162.8 336.7 164.4 338.0 C166.2 339.4 168.2 340.6 170.0 342.0 C172.3 343.7 174.4 345.6 176.6 347.4 C176.6 347.4 176.6 347.4 176.6 347.4 C176.8 344.9 177.1 342.5 177.1 340.0 C177.3 326.7 177.1 313.3 177.2 300.0 C177.2 287.3 177.2 274.7 177.2 262.0 C177.3 260.3 177.3 258.7 177.4 257.0 C177.5 255.8 177.6 254.7 177.8 253.5 C177.9 252.3 178.1 251.2 178.3 250.0 C178.6 249.0 178.9 248.0 179.2 247.0 C179.6 246.0 180.0 245.0 180.5 244.0 C181.0 243.0 181.7 242.0 182.3 241.0 C183.0 239.9 183.6 238.6 184.4 237.6 C185.5 236.3 186.8 235.2 188.1 234.0 C189.6 232.6 191.2 231.3 192.8 229.9 C194.3 228.6 195.9 227.3 197.3 225.9 C198.3 224.9 199.0 223.8 200.0 222.8 C202.6 220.2 205.3 217.8 208.0 215.3 C210.7 212.8 213.3 210.2 216.0 207.8 C218.6 205.5 221.4 203.3 224.0 201.0 C226.7 198.6 229.3 196.0 232.0 193.6 C234.6 191.2 237.3 188.8 240.0 186.5 C242.6 184.3 245.4 182.1 248.0 179.9 C250.7 177.6 253.2 175.1 256.0 172.9 C258.5 171.0 261.2 169.0 264.0 167.6 C266.5 166.3 269.3 165.4 272.0 164.7 C274.6 164.1 277.3 163.7 280.0 163.8 C282.7 163.9 285.4 164.5 288.0 165.3 C290.7 166.1 293.5 167.2 296.0 168.5 C298.8 170.0 301.4 172.0 304.0 173.8 C306.7 175.7 309.3 177.7 312.0 179.6 C314.7 181.5 317.3 183.5 320.0 185.4 C322.7 187.4 325.3 189.3 328.0 191.3 C330.7 193.3 333.3 195.2 336.0 197.2 C338.7 199.2 341.3 201.2 344.0 203.2 C346.7 205.2 349.4 207.1 352.0 209.1 C354.7 211.1 357.3 213.3 360.0 215.3 C362.6 217.3 365.3 219.3 368.0 221.2 C370.7 223.1 373.3 225.0 376.0 226.9 C378.7 228.8 381.3 230.8 384.0 232.8 C386.7 234.8 389.4 236.8 392.0 238.8 C394.0 240.4 396.0 242.0 398.0 243.6 C400.0 245.1 401.8 247.2 404.0 248.1 C405.3 248.7 407.2 248.6 408.5 248.0 C409.8 247.4 411.1 246.0 411.8 244.6 C412.8 242.6 413.4 240.2 413.6 238.0 C413.9 235.4 413.7 232.6 413.2 230.0 C412.8 227.6 412.1 225.1 411.0 223.0 C410.0 221.2 408.5 219.7 407.0 218.2 C404.8 216.1 402.4 214.2 400.0 212.2 C397.4 210.0 394.7 207.8 392.0 205.7 C389.4 203.6 386.7 201.6 384.0 199.5 C381.3 197.4 378.7 195.3 376.0 193.3 C373.3 191.3 370.6 189.4 368.0 187.3 C365.3 185.2 362.7 182.9 360.0 180.8 C357.4 178.7 354.7 176.8 352.0 174.7 C349.3 172.6 346.7 170.5 344.0 168.4 C341.3 166.3 338.7 164.3 336.0 162.3 C333.3 160.2 330.7 158.1 328.0 156.1 C325.3 154.1 322.6 152.1 320.0 150.1 C317.3 148.0 314.7 145.8 312.0 143.7 C309.4 141.7 306.7 139.9 304.0 137.9 C301.3 135.9 298.7 133.8 296.0 131.9 C293.4 130.1 290.8 128.2 288.0 126.7 C285.5 125.4 282.7 124.5 280.0 123.6 C277.4 122.8 274.7 122.1 272.0 121.7 C270.7 121.5 269.3 121.6 268.0 121.6 Z"/>
+<g clip-path="url(#ehRoofClip)"><rect x="110" y="100" width="320" height="260" fill="url(#ehShineTop)"/><rect x="110" y="100" width="320" height="260" fill="url(#ehShineTip)"/><rect x="110" y="100" width="320" height="260" fill="url(#ehShineCurl)"/><rect x="110" y="236" width="40" height="100" fill="url(#ehCurlRim)" mask="url(#ehRimMask)"/><path fill="url(#ehFold)" d="M258.0 176.0 C260.5 172.7 263.0 169.4 265.5 166.0 C267.0 163.9 268.3 161.4 270.0 159.5 C271.4 157.9 273.3 156.8 275.0 155.5 C277.0 154.0 278.9 152.4 281.0 151.2 C283.2 149.9 285.6 148.7 288.0 148.0 C290.6 147.3 293.3 147.0 296.0 146.9 C298.7 146.8 301.4 146.8 304.0 147.2 C306.7 147.7 309.4 148.6 312.0 149.6 C315.4 150.9 318.9 152.3 322.0 154.2 C326.9 157.3 331.4 161.1 336.0 164.6 C340.7 168.2 345.3 171.8 350.0 175.4 C355.3 179.5 360.7 183.5 366.0 187.6 L430 214 L430 270 L330 220 L262 182 Z"/><path fill="url(#ehWall)" d="M186.0 235.4 C184.2 236.9 182.3 238.5 180.5 240.0 C178.9 241.3 177.4 242.7 175.8 244.0 C174.3 245.3 172.7 246.7 171.2 248.0 C169.6 249.3 168.0 250.6 166.5 252.0 C165.1 253.3 163.7 254.6 162.4 256.0 C161.2 257.3 160.0 258.7 158.8 260.0 C157.6 261.3 156.3 262.6 155.2 264.0 C154.2 265.3 153.3 266.7 152.3 268.0 C151.4 269.3 150.4 270.6 149.5 272.0 C148.7 273.3 147.8 274.6 147.1 276.0 C146.4 277.3 145.9 278.7 145.3 280.0 C144.7 281.3 144.1 282.6 143.6 284.0 C143.1 285.3 142.9 286.7 142.5 288.0 C142.1 289.3 141.5 290.6 141.2 292.0 C140.9 293.3 140.6 294.7 140.5 296.0 C140.4 297.3 140.4 298.7 140.4 300.0 C140.4 301.3 140.4 302.7 140.5 304.0 C140.6 305.3 140.6 306.7 140.8 308.0 C141.0 309.3 141.2 310.7 141.6 312.0 C142.0 313.4 142.7 314.7 143.4 316.0 C144.3 317.6 145.3 319.1 146.5 320.5 C148.2 322.6 150.0 324.6 152.0 326.5 C154.5 329.0 157.3 331.2 160.0 333.5 C162.7 335.8 165.3 338.2 168.0 340.5 C171.3 343.4 174.7 346.2 178.0 349.0 L200 372 L200 252 Z"/><path fill="url(#ehWallSide)" d="M186.0 235.4 C184.2 236.9 182.3 238.5 180.5 240.0 C178.9 241.3 177.4 242.7 175.8 244.0 C174.3 245.3 172.7 246.7 171.2 248.0 C169.6 249.3 168.0 250.6 166.5 252.0 C165.1 253.3 163.7 254.6 162.4 256.0 C161.2 257.3 160.0 258.7 158.8 260.0 C157.6 261.3 156.3 262.6 155.2 264.0 C154.2 265.3 153.3 266.7 152.3 268.0 C151.4 269.3 150.4 270.6 149.5 272.0 C148.7 273.3 147.8 274.6 147.1 276.0 C146.4 277.3 145.9 278.7 145.3 280.0 C144.7 281.3 144.1 282.6 143.6 284.0 C143.1 285.3 142.9 286.7 142.5 288.0 C142.1 289.3 141.5 290.6 141.2 292.0 C140.9 293.3 140.6 294.7 140.5 296.0 C140.4 297.3 140.4 298.7 140.4 300.0 C140.4 301.3 140.4 302.7 140.5 304.0 C140.6 305.3 140.6 306.7 140.8 308.0 C141.0 309.3 141.2 310.7 141.6 312.0 C142.0 313.4 142.7 314.7 143.4 316.0 C144.3 317.6 145.3 319.1 146.5 320.5 C148.2 322.6 150.0 324.6 152.0 326.5 C154.5 329.0 157.3 331.2 160.0 333.5 C162.7 335.8 165.3 338.2 168.0 340.5 C171.3 343.4 174.7 346.2 178.0 349.0 L200 372 L200 252 Z"/></g>
+<g fill="#AF5A3C">
+  <rect x="264.25" y="198.5" width="21.3" height="21.95" rx="5.6"/><rect x="292.75" y="198.5" width="21.55" height="21.95" rx="5.6"/>
+  <rect x="264.25" y="227.2" width="21.3" height="21.55" rx="5.6"/><rect x="292.75" y="227.2" width="21.55" height="21.55" rx="5.6"/>
+</g>
+<g fill="none" stroke="#241F1B" stroke-width="14.6" transform="translate(-0.95 -0.9)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M209 253.5 H224 Q231 253.5 233.8 260 L258.6 319 Q263.6 331 275.6 331 H351.6 Q364.6 331 368.9 318.7 L382.25 280.3"/>
+</g>
+<path fill="#241F1B" d="M264 275.9 C280 273.4 300 271 320 269.1 C340 267.4 350 266.4 362 266 L377.5 265.5 Q388.9 265.5 388.8 276.5 L388.3 279.6 L373.6 279.6 L300 278.4 L270 277.4 Z"/>
+<g fill="#241F1B"><circle cx="303.6" cy="356" r="10.9"/><circle cx="344.5" cy="356" r="10.9"/></g>
+<path fill="url(#ehWave)" d="M135.0 391.0 C135.0 390.5 137.0 388.4 138.0 387.4 C139.1 386.2 140.7 384.7 142.0 383.6 C143.1 382.6 144.8 381.5 146.0 380.6 C147.8 379.4 150.2 377.8 152.0 376.7 C153.8 375.6 156.2 374.1 158.0 373.1 C159.8 372.1 162.2 370.8 164.0 369.9 C165.8 369.0 168.2 367.7 170.0 366.9 C171.8 366.1 174.2 365.1 176.0 364.4 C177.8 363.7 180.2 362.7 182.0 362.0 C183.8 361.3 186.2 360.3 188.0 359.7 C189.8 359.1 192.2 358.5 194.0 358.0 C196.4 357.3 199.6 356.3 202.0 355.6 C204.4 355.0 207.6 354.2 210.0 353.7 C212.4 353.3 215.6 352.9 218.0 352.6 C221.6 352.1 226.4 351.4 230.0 351.0 C234.2 350.6 239.8 350.2 244.0 350.0 C249.4 349.8 256.6 349.7 262.0 349.7 C264.4 349.7 267.6 349.7 270.0 349.8 C271.1 349.8 272.5 349.8 273.5 350.0 C274.3 350.1 275.5 350.3 276.2 350.7 C276.7 351.0 277.2 351.8 277.4 352.4 C277.6 353.1 277.6 354.2 277.6 355.0 C277.6 355.9 277.4 357.1 277.5 358.0 C277.6 358.9 277.8 360.1 278.0 361.0 C278.3 361.9 278.8 363.1 279.2 364.0 C279.6 364.9 280.1 366.2 280.7 367.0 C281.4 368.0 282.6 369.2 283.5 370.0 C284.7 371.0 286.4 372.2 287.8 373.0 C289.6 374.0 292.1 375.1 294.0 375.8 C295.7 376.4 298.2 377.0 300.0 377.3 C303.0 377.9 307.0 378.5 310.0 378.8 C313.6 379.2 318.4 379.4 322.0 379.5 C325.6 379.6 330.4 379.8 334.0 379.5 C337.6 379.2 342.4 378.4 346.0 377.6 C349.3 376.9 353.7 375.4 357.0 374.4 C359.4 373.7 362.6 372.6 365.0 372.0 C366.5 371.6 370.3 370.5 370.0 371.0 C369.4 371.9 364.5 375.3 362.0 376.8 C358.5 378.9 353.7 381.5 350.0 383.2 C346.5 384.8 341.7 386.6 338.0 387.5 C333.9 388.5 328.2 389.2 324.0 389.5 C319.2 389.9 312.8 389.9 308.0 389.7 C303.8 389.5 298.2 388.9 294.0 388.4 C291.0 388.0 287.0 387.3 284.0 386.8 C280.4 386.1 275.6 385.1 272.0 384.4 C268.4 383.7 263.6 382.7 260.0 382.0 C256.4 381.3 251.6 380.2 248.0 379.6 C243.8 378.9 238.2 377.9 234.0 377.4 C229.2 376.8 222.8 376.2 218.0 375.8 C215.6 375.6 212.4 375.5 210.0 375.5 C207.6 375.5 204.4 375.5 202.0 375.6 C199.6 375.7 196.4 376.1 194.0 376.3 C192.2 376.4 189.8 376.5 188.0 376.7 C186.2 376.9 183.8 377.3 182.0 377.6 C180.2 377.9 177.8 378.2 176.0 378.5 C174.2 378.8 171.8 379.2 170.0 379.6 C168.2 380.0 165.8 380.7 164.0 381.1 C162.2 381.6 159.8 382.1 158.0 382.6 C156.2 383.1 153.8 384.1 152.0 384.7 C150.2 385.3 147.8 386.1 146.0 386.8 C144.8 387.3 143.2 388.1 142.0 388.6 C140.8 389.1 139.2 389.8 138.0 390.2 C137.1 390.5 135.0 391.3 135.0 391.0 Z"/>
+<rect x="442" y="186" width="4" height="140" rx="2" fill="#241F1B"/><g transform="translate(0 22)"><path fill="#241F1B" fill-rule="evenodd" d="M793.9 305.7c-2.4 .3-4.8 .4-7.1 .2c-2.2-.1-4.3-.4-6.3-1c-1.1-.4-2.3-1.1-3.1-1.9c-.7-.7-1.3-1.8-1.5-2.8c-.4-1.8-.5-3.8-.4-5.6c0-1.3 .3-2.6 .7-3.7c.3-.9 .7-1.8 1.4-2.5c.7-.7 1.9-1.5 2.9-1.5c2.3-.1 4.7 1 7 1.3c.9 .1 1.9-.1 2.8-.3c.7-.1 1.4-.4 2-.7c.8-.5 1.6-1.1 2.3-1.7c.7-.6 1.2-1.3 1.7-2.1c.8-1.4 1.5-2.9 2.1-4.4c.4-1 1.1-2.2 .7-3.2c-9-23-19.6-45.7-29.1-68.6c-.4-.8-.5-1.6-.6-2.5c0-.6 .2-1.4 .5-1.9c.4-.7 1.1-1.4 1.8-1.7c.9-.5 2-.7 3.1-.7c3.6-.2 7.2-.1 10.8 .1c.8 0 1.6 .3 2.3 .7c.7 .4 1.5 .8 1.8 1.5c6.4 15.5 12.1 31.5 18.3 47.1c.2 .5 .7 1.1 1 1.2c.3 0 .7-.4 .9-.8c.7-1.5 1.3-3.2 1.9-4.8c5.2-14.1 10-28.4 15.5-42.3c.3-.8 1.2-1.3 1.9-1.7c.8-.5 1.7-.8 2.5-.9c3.6-.2 7.2-.2 10.8-.1c.9 .1 1.8 .3 2.6 .6c.5 .2 1 .7 1.4 1.1c.4 .6 .8 1.3 .8 1.9c0 1.5-.3 3.1-.9 4.6c-10.6 27.3-21.6 54.6-32.6 81.8c-.6 1.4-1.3 2.8-2.2 4c-1.6 2.1-3.2 4.3-5.2 5.8c-2.3 1.8-5 3.2-7.7 4.4c-1.5 .7-3.2 1-4.8 1.1Z M1186.1 278.7c-2 .2-4.1 .2-6.2 0c-2.4-.2-4.9-.6-7.3-1.2c-2.2-.5-4.4-1.1-6.4-2.1c-2.8-1.2-5.4-2.8-7.9-4.6c-2.1-1.5-4.1-3.2-5.9-5.1c-1.5-1.6-2.9-3.4-3.9-5.3c-1.7-3-3.2-6.2-4.3-9.4c-.7-2-1-4.1-1.2-6.2c-.3-2.6-.4-5.4-.3-8c.1-2.9 .4-5.9 1.1-8.7c.7-2.7 1.9-5.4 3.2-8c1.1-2.3 2.5-4.6 4.1-6.6c1.9-2.4 4.2-4.6 6.6-6.4c2.3-1.8 4.9-3.4 7.6-4.7c2.2-1.1 4.6-1.9 7-2.5c2.2-.6 4.6-1 7-1.1c3.2-.1 6.5-.1 9.7 .3c2.7 .4 5.3 1.2 7.9 2.1c2.3 .9 4.6 1.9 6.6 3.2c2.2 1.3 4.2 3.1 6.2 4.8c1.2 1.1 2.4 2.3 3.3 3.6c1.8 2.5 3.4 5.1 4.7 7.8c1.1 2.2 1.9 4.6 2.4 6.9c.6 2.8 .8 5.7 1 8.5c.1 1.2 .2 2.4 0 3.5c-.1 .9-.3 1.8-.6 2.6c-.4 .7-.9 1.3-1.5 1.8c-.6 .4-1.3 .9-2 .9c-17 .4-34 0-51 .3c-.8 0-1.7 .2-2.2 .5c-.3 .3-.3 .9-.3 1.3c.1 .8 .4 1.7 .7 2.6c.3 1 .7 2 1.3 2.9c.5 .9 1.1 1.7 1.8 2.4c1.6 1.5 3.2 3.1 5 4.3c1.5 .9 3.2 1.6 4.9 2.1c2.1 .5 4.4 .8 6.6 .8c2.3-.1 4.8-.4 7.1-1c1.6-.5 3.3-1.2 4.8-2.2c2.1-1.3 3.8-3.2 5.9-4.5c.8-.5 1.8-.9 2.7-.8c1.5 .2 3.1 .8 4.4 1.6c2.4 1.5 4.8 3.3 6.6 5.2c.5 .5 .6 1.5 .5 2.2c0 .7-.1 1.5-.6 2.1c-2.1 2.4-4.4 4.9-7 6.7c-2.7 2-5.9 3.5-9 4.8c-2.3 1-4.9 1.5-7.4 2c-1.9 .4-3.8 .6-5.7 .6Z M977.1 278.7c-2.3 .2-4.6 .3-6.8 .1c-2.6-.1-5.2-.5-7.7-1.1c-2.2-.5-4.3-1.1-6.4-2.1c-2.9-1.4-5.9-3-8.6-4.9c-2.1-1.4-4-3.3-5.7-5.2c-1.8-2-3.4-4.2-4.8-6.5c-1.3-2.2-2.3-4.7-3.1-7.1c-.8-2.4-1.5-5-1.8-7.5c-.3-3.2-.3-6.5-.1-9.6c.1-2.3 .6-4.5 1.2-6.7c.7-2.4 1.6-4.9 2.7-7.2c.8-1.8 1.8-3.5 3-5.1c1.5-2 3.2-4 5.1-5.8c1.9-1.9 4-3.6 6.2-5c1.9-1.3 3.9-2.3 5.9-3.1c2.9-1.1 5.9-2.1 9-2.6c2.9-.5 6-.6 9-.6c2.5 0 4.9 .2 7.3 .7c2.8 .6 5.5 1.5 8.2 2.5c1.9 .8 3.8 1.8 5.6 3c1.8 1.2 3.7 2.4 5.2 4c2.5 2.4 4.9 5.1 7 8c1.1 1.5 1.9 3.3 2.6 5.1c1.1 2.7 2.2 5.4 2.7 8.3c.6 3 .8 6.1 .8 9.2c0 2.8-.3 5.6-.9 8.4c-.5 2.6-1.3 5.1-2.4 7.6c-.9 2.2-2.1 4.4-3.5 6.4c-1.8 2.4-3.8 4.6-5.9 6.6c-2.1 1.9-4.4 3.5-6.8 5c-1.5 .9-3.1 1.6-4.7 2.3c-2 .7-4 1.4-6 1.9c-2.1 .5-4.2 .9-6.3 1Z M676.1 278.7c-2.6 .2-5.2 .2-7.9 0c-1.9-.2-3.8-.4-5.6-.9c-2.3-.5-4.5-1.2-6.6-2.2c-3.1-1.4-6.2-3-9-5c-2.1-1.5-3.9-3.4-5.6-5.3c-1.7-1.9-3.2-4-4.4-6.1c-1.2-2-2.1-4.1-2.9-6.2c-.8-2.6-1.5-5.4-1.9-8.1c-.4-2.7-.6-5.4-.4-8.1c.2-3.2 .9-6.4 1.7-9.4c.7-2.6 1.7-5.1 2.8-7.5c.8-1.6 1.8-3.2 2.8-4.6c1.5-2 3.1-4 4.9-5.7c1.8-1.7 3.8-3.3 5.9-4.6c1.9-1.3 3.9-2.3 6-3.2c2.7-1 5.5-2 8.3-2.5c3.2-.5 6.5-.5 9.8-.5c2 0 4.1 .1 6 .6c2.9 .6 5.8 1.5 8.6 2.6c1.9 .7 3.7 1.7 5.4 2.9c2.5 1.8 4.9 3.9 7.1 6.1c1.7 1.6 3.1 3.5 4.3 5.5c1.3 2.1 2.4 4.4 3.2 6.8c.9 2.4 1.5 4.9 1.8 7.4c.4 3.4 .6 6.9 .4 10.2c-.1 .9-.7 1.8-1.3 2.5c-.5 .6-1.2 1.4-2.1 1.4c-17.1 .5-34.6-.1-51.9 .2c-.8 0-1.9 .3-2.4 .7c-.3 .4-.2 1.3-.1 1.9c.1 .9 .4 1.9 .8 2.7c1 1.9 2.1 3.7 3.5 5.3c1.2 1.3 2.6 2.4 4.2 3.3c2 1.1 4.1 2.2 6.3 2.6c2.4 .6 5 .6 7.4 .4c1.9-.1 3.8-.4 5.6-1c1.7-.5 3.4-1.3 4.9-2.3c2-1.2 3.5-3.2 5.4-4.4c.8-.5 1.8-.9 2.7-.8c1.6 .2 3.3 1 4.8 1.8c2.3 1.3 4.7 2.7 6.4 4.4c.6 .6 .6 1.8 .5 2.6c-.1 1-.5 2.2-1.1 3c-.9 1.3-2.1 2.4-3.3 3.5c-1.5 1.3-3.1 2.7-4.8 3.7c-2.3 1.4-4.8 2.7-7.4 3.7c-2 .8-4.1 1.3-6.2 1.7c-2.1 .5-4.4 .8-6.6 .9Z M519.6 278.7c-2.7 .2-5.4 .2-8.1 0c-2.1-.2-4.2-.6-6.2-1.1c-2.3-.5-4.6-1.1-6.7-2.1c-3-1.3-5.9-2.9-8.5-4.7c-1.9-1.4-3.7-3-5.2-4.8c-1.8-2-3.5-4.1-4.9-6.4c-1.1-1.7-2-3.6-2.7-5.6c-1-2.8-1.9-5.8-2.4-8.8c-.5-2.7-.5-5.6-.4-8.4c0-2 .3-4 .7-6c.6-2.7 1.5-5.4 2.6-7.9c1.1-2.6 2.4-5.2 4-7.5c1.5-2.2 3.4-4.2 5.4-6.1c2-1.8 4.1-3.4 6.4-4.9c1.7-1.1 3.7-2.1 5.6-2.8c2.8-1 5.7-1.9 8.6-2.4c2.8-.4 5.6-.6 8.4-.5c2.4 0 4.7 .3 7 .8c2.6 .6 5.2 1.4 7.8 2.4c2 .8 3.9 1.8 5.7 3c1.8 1.2 3.5 2.6 5.1 4.2c1.8 1.7 3.6 3.4 5 5.5c1.6 2.3 3.1 4.9 4.1 7.6c1 2.8 1.7 5.7 2.2 8.6c.4 3.2 .7 6.5 .5 9.7c-.1 .9-.7 1.9-1.3 2.7c-.5 .7-1.3 1.5-2.2 1.5c-17.3 .6-34.9 0-52.3 .3c-.7 0-1.6 .3-2 .7c-.3 .3-.2 1-.1 1.5c.2 1.1 .4 2.3 1 3.3c.9 1.7 1.9 3.5 3.2 4.9c1.4 1.5 3.2 2.9 4.9 3.9c1.8 1 3.8 1.7 5.8 2.2c2 .4 4.1 .6 6.2 .5c2.1-.1 4.3-.4 6.4-1c1.6-.4 3.3-1.2 4.8-2.2c2-1.2 3.8-3 5.8-4.3c.8-.5 1.8-1.1 2.7-1.1c1.6 .2 3.3 .9 4.7 1.7c2.2 1.3 4.5 2.8 6.3 4.5c.6 .6 .8 1.6 .8 2.4c0 .9-.3 1.9-.8 2.6c-.9 1.4-2.2 2.7-3.4 3.8c-1.3 1.2-2.6 2.4-4 3.3c-2.6 1.6-5.3 3-8.1 4.2c-2.2 .9-4.5 1.6-6.9 2.1c-1.8 .4-3.6 .6-5.5 .7Z M1129.9 277c-3.7 .3-7.6 0-11.2-.3c-.7-.1-1.4-.5-1.8-.9c-.7-.6-1.2-1.5-1.5-2.3c-.4-.8-.5-1.8-.5-2.7c-.2-12.9 .1-25.7 0-38.6c-.1-2-.1-4.1-.6-6.1c-.4-1.3-1.1-2.5-1.9-3.6c-.8-1.2-1.8-2.3-2.9-3.1c-.9-.7-2-1.1-3-1.5c-1.5-.5-3-.9-4.5-1c-1.3-.1-2.7 .2-4 .5c-1.6 .5-3.3 1-4.8 2c-1.1 .7-2.2 1.8-3 3c-.8 1.3-1.4 2.8-1.9 4.3c-.3 1.2-.5 2.5-.5 3.8c-.2 13.7 .2 27.5-.1 41.1c0 .9-.2 1.8-.6 2.6c-.4 .7-.9 1.4-1.5 1.8c-.8 .5-1.9 .9-2.9 1c-3.2 .2-6.6 .1-9.9-.1c-.8-.1-1.7-.3-2.3-.7c-.7-.4-1.3-1.1-1.6-1.7c-.5-1-.8-2.1-.8-3.3c-.4-14.4 .3-28.9-.4-43.3c-.1-1.7-.9-3.3-1.8-4.7c-.7-1.3-1.8-2.4-2.9-3.3c-.9-.8-2-1.5-3.2-1.9c-1.5-.5-3.2-1-4.8-1.1c-1.3-.1-2.6 .1-3.8 .4c-1.5 .4-3.2 .9-4.5 1.8c-1.4 1-2.7 2.4-3.7 3.8c-.7 1-1.1 2.2-1.4 3.4c-.4 1.8-.6 3.6-.6 5.5c-.2 13 .2 26.1 0 39.1c0 1.1-.3 2.2-.7 3.2c-.3 .7-.9 1.4-1.5 1.9c-.6 .5-1.5 .8-2.3 .9c-3.2 .3-6.5 .2-9.7 .1c-1.1-.1-2.2-.3-3.1-.8c-.7-.4-1.3-1.1-1.7-1.8c-.5-.9-.8-1.9-.8-2.9c-.3-13.5-.2-27-.1-40.5c0-2.1 .1-4.2 .3-6.2c.1-1.5 .3-3.1 .8-4.5c.8-2.4 1.7-5 3-7.2c1.4-2.2 3.3-4.2 5.2-6c1.7-1.6 3.6-2.9 5.6-4c2.2-1.2 4.5-2.1 6.8-2.9c1.9-.6 3.9-1 5.8-1.2c2.7-.3 5.3-.4 8-.2c2.4 .1 4.9 .4 7.2 1c2.6 .8 5.2 2 7.6 3.4c2.5 1.4 4.6 4.9 6.9 5.1c1.8 .1 3.5-2.9 5.4-4.2c1.3-.9 2.6-1.6 4-2.3c1.6-.7 3.3-1.5 5-1.9c2.2-.6 4.4-.9 6.5-1.1c2-.1 4-.2 5.9-.1c2.2 .2 4.3 .4 6.4 .9c2 .5 4 1.3 5.9 2.2c1.5 .6 3 1.4 4.4 2.3c1.3 .9 2.7 1.9 3.9 3.1c1.9 2 3.8 4.2 5.2 6.5c1.1 1.7 1.8 3.7 2.4 5.6c.7 2.3 1.4 4.7 1.4 7.1c.5 15.1 .6 30.3 .1 45.3c0 1.4-.7 2.9-1.6 3.9c-.8 .8-2.2 1.3-3.3 1.4Z M913.6 277c-2.1-.1-4.3 .1-6.3-.4c-.8-.2-1.5-1.1-2-1.8c-.5-.6-.9-1.5-1-2.3c-.3-13.4 .1-27-.1-40.5c-.1-1.8-.3-3.6-.8-5.3c-.4-1.5-1.1-3-2-4.2c-.7-1.1-1.7-2-2.7-2.8c-1-.7-2.1-1.3-3.3-1.7c-1.5-.6-3.1-1-4.7-1.1c-1.5-.2-3.2-.1-4.7 .2c-1.8 .4-3.6 1-5.1 1.9c-1.7 1-3.3 2.4-4.6 3.9c-1.1 1.3-1.9 2.9-2.5 4.5c-.5 1.6-.8 3.3-.8 4.9c-.2 13 .3 26 0 38.9c0 1.2-.4 2.3-.9 3.3c-.3 .6-.9 1.1-1.4 1.5c-.6 .4-1.3 .8-2 .8c-3.3 .3-6.6 .3-9.9 .2c-1 0-2.1-.1-2.9-.5c-.8-.5-1.6-1.3-1.9-2.1c-.6-1.3-.8-2.9-.9-4.4c-.2-31.5-.2-63 .1-94.5c0-1.3 .2-2.6 .7-3.7c.5-.9 1.4-1.7 2.3-2.2c1-.5 2.2-.7 3.3-.8c2.6-.2 5.4-.2 8 .1c1 .1 2.1 .5 2.9 1.1c.7 .5 1.3 1.2 1.7 2c.5 1 .8 2.1 .8 3.3c.3 9.4-.1 18.9 .1 28.4c0 .6 .1 1.4 .4 1.8c.2 .2 .8 .1 1.2-.1c2-1.1 3.8-2.8 5.8-3.8c1.8-.9 3.7-1.6 5.5-2c2.2-.6 4.4-.9 6.6-.9c2.9-.1 5.8 0 8.7 .5c2.2 .4 4.3 1.2 6.3 2.1c1.9 .8 3.7 1.8 5.3 3c1.9 1.5 3.6 3.3 5.2 5.1c1 1.2 1.8 2.5 2.6 3.9c.9 1.9 1.8 3.8 2.4 5.8c.6 2.1 .9 4.3 1 6.4c.3 15.5 .3 31 0 46.5c0 .9-.3 1.8-.8 2.6c-.4 .7-1.1 1.3-1.8 1.7c-.7 .3-1.6 .5-2.4 .6c-1.8 .2-3.6 .2-5.4 .1Z M597.9 277c-3.9 .1-8 .2-11.8-.2c-1-.1-1.9-.7-2.7-1.3c-.8-.6-1.7-1.4-2.1-2.4c-9.5-21.8-18.9-43.9-27.8-66c-.4-1.1-.5-2.4-.2-3.5c.2-.9 1.1-1.9 2-2.5c.9-.5 2.1-.6 3.2-.6c3.3-.2 6.7-.3 10-.1c1 .1 2 .4 2.9 .8c.7 .4 1.4 .9 1.8 1.5c.9 1.5 1.7 3.2 2.4 4.9c5.6 14.2 10.8 28.6 16.4 42.7c.2 .5 .7 1.3 1 1.2c.5-.1 1.3-1.1 1.6-1.8c5.6-14.2 10.6-28.7 16.1-42.9c.5-1.4 1.1-2.8 1.9-4.1c.5-.6 1.2-1 1.9-1.4c.6-.3 1.3-.7 2-.7c3.6-.3 7.4-.4 11-.2c1 0 2.2 .2 3.1 .7c.7 .3 1.3 1 1.7 1.7c.4 .8 .6 1.9 .4 2.8c-.3 1.8-1.1 3.5-1.8 5.2c-8 19.4-16 38.9-24.3 58.2c-.9 2.1-2 4.3-3.4 6c-.6 .8-1.6 1.2-2.5 1.5c-.9 .3-1.9 .5-2.8 .5Z M735.1 276.8c-4 .4-8.4 .3-12.5-.1c-.8 0-1.6-.7-2.1-1.3c-.7-.7-1.4-1.6-1.5-2.5c-.5-15.1-.2-30.5-.2-45.7c0-1.4 .1-2.9 .4-4.4c.4-1.9 .8-3.9 1.5-5.7c.7-1.9 1.6-3.7 2.7-5.3c.7-1.2 1.7-2.2 2.6-3.2c1.4-1.3 2.8-2.7 4.4-3.8c1.6-1.2 3.4-2.2 5.2-3c1.9-.9 4-1.6 6-2.1c1.9-.4 3.9-.7 5.9-.8c2.8-.1 5.6-.1 8.3 .1c1.7 .1 3.5 .4 5.2 .9c.9 .3 1.9 .9 2.6 1.6c.6 .7 1 1.6 1 2.5c.3 3 .4 6.1 .1 9c-.1 1.1-.4 2.3-1 3c-.9 .9-2.2 1.8-3.5 1.8c-2.5 .3-5.3-.9-7.9-.8c-1.8 0-3.5 .4-5.1 1c-1.5 .6-2.9 1.4-4.1 2.5c-1.2 1.2-2.4 2.6-3 4.2c-.8 1.8-1 3.9-1.1 5.9c-.3 13.6 .3 27.3-.1 40.9c0 1.2-.6 2.6-1.3 3.5c-.5 .8-1.5 1.6-2.5 1.8Z M975.7 260.5c2.4-.5 4.8-1.1 7-2.2c1.9-.9 3.6-2.4 5.1-3.8c1-.9 1.8-2 2.5-3.1c.8-1.3 1.5-2.8 2.1-4.3c.5-1.1 .7-2.2 1-3.4c.2-1.4 .4-2.8 .5-4.2c0-1.4-.1-2.8-.3-4.2c-.2-1.3-.4-2.5-.8-3.7c-.4-1.3-.9-2.5-1.6-3.7c-.8-1.4-1.7-2.7-2.8-4c-.7-.9-1.6-1.7-2.5-2.4c-1.1-.9-2.4-1.7-3.6-2.4c-.9-.4-1.8-.7-2.8-1c-1.3-.4-2.6-.8-4-1c-1.7-.2-3.4-.3-5.1-.1c-1.7 .2-3.3 .8-4.9 1.3c-1.2 .5-2.4 1.1-3.5 1.8c-1.3 .8-2.6 1.7-3.7 2.8c-1 .9-1.8 1.9-2.5 3c-.9 1.5-1.8 3-2.4 4.6c-.5 1.3-1 2.6-1.1 4c-.3 2.8-.3 5.7-.1 8.5c.1 1.3 .5 2.7 1 3.9c.5 1.4 1.2 2.8 2 4.1c.7 1.1 1.5 2.2 2.4 3.3c.8 .8 1.6 1.6 2.6 2.2c2 1.2 4.1 2.3 6.3 3.1c1.7 .6 3.5 .9 5.3 1.1c1.2 .1 2.6 .1 3.9-.2Z M1193.7 230.8c1.8-.1 3.7 0 5.5-.1c.5 0 1.2-.2 1.3-.5c.3-.6 .2-1.5 .1-2.1c-.4-1.4-1.1-2.8-1.8-4c-.8-1.1-1.7-2.2-2.7-3.1c-1-1.1-2.1-2.1-3.4-2.8c-1.3-.8-2.7-1.5-4.1-1.9c-1.5-.4-3.1-.7-4.6-.7c-2.5 0-5 0-7.4 .6c-2 .5-4 1.5-5.6 2.7c-1.9 1.3-3.6 3.1-4.9 5c-1.1 1.6-1.9 3.6-2.4 5.4c-.1 .4 .2 .9 .5 1.1c.3 .3 .9 .3 1.4 .4c9.4 .1 18.7 0 28.1 0Z M680.9 230.8c3-.1 6.2 .1 8.9-.4c.4-.1 .5-.9 .4-1.3c-.1-1.2-.6-2.6-1.2-3.7c-.6-1.3-1.5-2.5-2.5-3.6c-1-1.1-2.1-2.2-3.4-3c-1.5-1-3.1-1.9-4.8-2.5c-1.6-.5-3.4-.8-5.1-.8c-2.4-.1-4.8 .1-7.1 .7c-2 .5-4 1.4-5.7 2.6c-1.7 1.2-3.3 2.7-4.5 4.5c-1.3 1.7-2.1 3.9-2.8 6c-.1 .3 .1 .9 .4 1.1c.3 .3 .8 .4 1.3 .4c8.7 .1 17.4 0 26.1 0Z M520.4 230.8c3.9-.1 7.8 .1 11.6-.2c.4 0 .9-.4 1-.7c.2-.5 .1-1.3-.2-1.9c-.6-1.6-1.3-3.4-2.3-4.8c-1.1-1.5-2.5-2.9-4-4.1c-1.4-1-3-2-4.7-2.6c-1.7-.6-3.6-.9-5.5-1c-2.5 0-5.1 .1-7.5 .7c-2 .5-4 1.5-5.7 2.7c-1.6 1.1-2.9 2.7-4.2 4.2c-.8 1-1.5 2.1-2.1 3.3c-.4 .8-.7 1.7-.9 2.6c0 .4 0 1 .2 1.2c.3 .4 1 .5 1.5 .6c7.6 .1 15.2 0 22.8 0Z"/><path fill="#AF5A3C" fill-rule="evenodd" d="M1272.4 305.5c-3.8 .4-8 .3-11.8-.2c-.9-.1-1.8-1-2.3-1.7c-.6-.7-1-1.8-1-2.7c-.4-30.4-.3-60.9-.2-91.4c0-2 0-4 .4-5.8c.2-.7 .8-1.3 1.3-1.8c.6-.5 1.4-1.1 2.3-1.2c3.6-.3 7.4-.6 11-.2c1.2 .2 2.5 .9 3.2 1.8c.9 1.2 .9 3.1 1.5 4.6c.1 .2 .5 .6 .7 .5c2.4-1.4 4.6-3.7 7.2-5.1c2.4-1.2 4.9-2.4 7.6-2.9c3.4-.7 7.1-.9 10.7-.7c2.9 .2 5.9 .8 8.8 1.7c2.3 .7 4.5 1.8 6.7 3c1.9 1.1 3.8 2.3 5.4 3.8c2.5 2.3 4.9 4.9 6.9 7.6c1.3 1.7 2.3 3.6 3.2 5.6c1.1 2.6 2.1 5.3 2.8 8c.6 2.7 1 5.5 1.2 8.4c.1 2.9 0 5.8-.4 8.7c-.3 2.8-1 5.6-1.9 8.3c-1.1 2.9-2.6 5.8-4.3 8.5c-1.6 2.4-3.6 4.8-5.7 6.8c-2.1 1.9-4.6 3.7-7.1 5.1c-2.7 1.5-5.6 2.7-8.5 3.5c-2.5 .7-5.2 1.1-7.9 1.2c-3.2 0-6.6-.3-9.8-.9c-2.2-.5-4.4-1.4-6.4-2.4c-2.7-1.4-5.1-3.5-7.7-5c-.3-.1-1-.3-1 0c-.6 9.8-.1 20.4-.6 30.4c-.1 1-.6 2.1-1.2 2.8c-.8 .8-2 1.6-3.1 1.7Z M1237.1 278c-1.3 .1-2.7-.1-4-.5c-1.3-.4-2.8-1-3.9-1.8c-1.2-1-2.2-2.3-2.9-3.6c-.7-1.2-1-2.7-1.2-4.1c-.1-1.6-.1-3.4 .3-5c.2-1.3 .8-2.6 1.6-3.6c1-1.2 2.3-2.4 3.6-3.1c1.4-.8 3-1.3 4.5-1.5c1.7-.3 3.5-.2 5.1 .2c1.5 .3 3 1 4.3 1.9c1.1 .8 2.3 2 3 3.2c.8 1.5 1.3 3.2 1.5 4.9c.1 1.5 0 3.2-.4 4.7c-.3 1.4-1 2.8-1.9 3.9c-1 1.3-2.4 2.4-3.9 3.1c-1.7 .8-3.8 1.1-5.7 1.3Z M1412.1 277c-4.6 .1-9.3 .3-13.8-.1c-1.3-.1-2.8-.3-3.6-1.2c-7.1-7.9-13.4-17-20.3-25.2c-1-1.3-2.2-2.8-3.4-3.3c-.6-.3-1.6 .5-2.2 1c-1.1 1-2.7 1.9-2.9 3.4c-.8 6.1 0 12.9-.2 19.4c-.1 .9-.2 1.8-.5 2.6c-.2 .6-.4 1.2-.9 1.6c-.9 .7-2.1 1.6-3.3 1.7c-2.9 .5-6 .3-9 .2c-1.1-.1-2.3-.2-3.3-.7c-.8-.3-1.6-1-2-1.7c-.6-1.2-1-2.6-1-4c-.4-31-.2-62.1 0-93.2c0-1.4 .1-3 .7-4.3c.4-1 1.4-2 2.3-2.6c.8-.5 1.8-.7 2.8-.7c3.3-.2 6.7-.3 9.8 .1c.9 .1 1.8 .7 2.5 1.4c.7 .7 1.6 1.7 1.6 2.8c.7 16.5 .1 33.4 .4 50c0 1 .1 2.8 .6 3c.6 .2 1.9-1 2.6-1.8c6.9-6.9 13.3-14.2 20.2-21.1c1-1.1 2.2-2.2 3.5-3c1-.5 2.2-.8 3.3-.9c4.4-.2 8.9-.2 13.2-.1c.9 0 1.8 .2 2.6 .6c.6 .2 1.3 .7 1.6 1.3c.4 .6 .5 1.6 .4 2.3c-.1 .7-.5 1.4-1 2c-8.2 8.7-16.8 17.1-25.1 25.8c-.5 .6-1.2 1.3-1.2 2c.1 .9 .9 1.9 1.6 2.7c8.9 11.5 18.3 22.7 27.1 34.1c.4 .6 .6 1.3 .6 1.9c0 .7-.2 1.6-.5 2.2c-.2 .5-.7 .9-1.2 1.2c-.6 .3-1.3 .6-2 .6Z M1298.7 260.8c1.5-.2 3.1-.4 4.6-.8c1.2-.3 2.3-.7 3.3-1.3c1.4-.8 2.8-1.7 4-2.7c1.2-1 2.4-2.2 3.3-3.5c.9-1.2 1.7-2.5 2.3-3.9c.5-1 .8-2.1 1.1-3.2c.4-1.5 .7-3.1 .8-4.7c.1-1.5 0-3.1-.2-4.7c-.1-1.5-.4-3-.8-4.5c-.3-1.1-.8-2.1-1.4-3.1c-.5-1.1-1.1-2.2-1.8-3.1c-1-1.2-2.1-2.4-3.2-3.4c-1.1-.9-2.4-1.8-3.6-2.6c-.9-.5-1.9-1-3-1.3c-1.5-.5-3-.9-4.6-1.1c-1.5-.1-3-.3-4.5 0c-2.6 .5-5.3 1.2-7.7 2.3c-1.3 .6-2.4 1.6-3.4 2.5c-1.3 1.1-2.5 2.3-3.5 3.6c-.8 .9-1.3 2-1.8 3.1c-.7 1.5-1.4 2.9-1.6 4.4c-.5 2.8-.6 5.7-.6 8.4c0 1.2 .2 2.4 .5 3.5c.5 1.6 1.1 3.2 1.8 4.7c.8 1.5 1.7 2.9 2.8 4.3c.7 .9 1.5 1.8 2.4 2.5c1.9 1.3 3.9 2.4 6 3.3c1.6 .6 3.4 .9 5.1 1.2c1.2 .2 2.5 .2 3.7 .1Z"/></g></svg></div><div class="ord" id="ord"></div></div>
 
   <div class="card" id="wait" hidden><p class="sub">Order khul raha hai…</p></div>
 
-  <!-- step 1: prove the order -->
+  <!-- 01 order verification -->
   <div class="card" id="s1">
-    <h1>Apna review dein</h1>
-    <p class="sub">Order confirm karne ke liye, jis number se order kiya tha us ke <b>aakhri 4 hindse</b> likhein.</p>
-    <label class="l" for="pin">Phone number ke aakhri 4 hindse</label>
+    <h1>Apna Review Dein</h1>
+    <p class="sub">Jis mobile number se order kiya tha, us ke aakhri 4 digits likhein.</p>
+    <label class="l" for="pin">Last 4 Digits</label>
     <input class="t pin" id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
     <div class="err" id="e1" hidden></div>
-    <button class="btn" id="go1" disabled>Next</button>
+    <button class="btn" id="go1" disabled><span>Continue</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <div class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="#2c6a43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>For verified customers only</div>
   </div>
 
-  <!-- step 2: the review -->
+  <!-- 02 the review -->
   <div class="card" id="s2" hidden>
-    <h1 id="hi">Shukriya!</h1>
-    <p class="sub">Aap ka tajurba doosre customers ki madad karta hai. Sach likhein, achha ho ya bura.</p>
+    <h1 id="hi">Product kaisa laga?</h1>
+    <p class="sub">Apna experience share karein. Aap ka review doosre customers ki madad karega.</p>
 
-    <div id="pw" hidden><label class="l">Kis cheez ka review?</label><div class="prods" id="prods"></div></div>
+    <div id="pw" hidden><label class="l">Kis product ka review?</label><div class="prods" id="prods"></div></div>
 
-    <label class="l" style="text-align:center">Kitne stars?</label>
-    <div class="stars" id="stars"></div><div class="sw" id="sw">Star par tap karein</div>
+    <div class="rate">Rate Your Experience</div>
+    <div class="stars" id="stars"></div><div class="sw idle" id="sw">Star par tap karein</div>
+    <hr class="sep">
 
-    <label class="l" for="txt">Apne alfaz mein (zaroori nahi)</label>
-    <textarea id="txt" maxlength="600" placeholder="Product kaisa laga? Quality, fitting, delivery…"></textarea>
+    <label class="lh" for="txt">Your Review<small>(Optional)</small></label>
+    <textarea id="txt" maxlength="600" placeholder="Product aur delivery ke baare mein apni raaye dein..."></textarea>
 
-    <label class="l">Photo, voice ya video add karein</label>
-    <div class="offer" id="offer"></div>
-    <div class="media" style="margin-top:10px">
-      <button class="mb" id="mPhoto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<em id="rPhoto"></em></button>
-      <button class="mb" id="mVoice" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice<em id="rVoice"></em></button>
-      <button class="mb" id="mVideo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Video<em id="rVideo"></em></button>
+    <div class="cb">
+      <div class="cbh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span id="cbT">Cashback Payein</span></div>
+      <div class="cbs">Photo, voice ya video review add karein.</div>
+      <div class="media">
+        <button class="mb" id="mPhoto" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<em id="rPhoto"></em><svg class="st" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><g class="n" stroke="#b65032"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g><g class="y" stroke="#2c6a43"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></g></svg></button>
+        <button class="mb" id="mVoice" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice<em id="rVoice"></em><svg class="st" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><g class="n" stroke="#b65032"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g><g class="y" stroke="#2c6a43"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></g></svg></button>
+        <button class="mb" id="mVideo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Video<em id="rVideo"></em><svg class="st" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><g class="n" stroke="#b65032"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></g><g class="y" stroke="#2c6a43"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></g></svg></button>
+      </div>
+      <input id="fPhoto" type="file" accept="image/*" hidden>
+      <input id="fVideo" type="file" accept="video/*" hidden>
+      <div id="recBox"></div>
+      <div class="items" id="prevs"></div>
+      <div class="rules">
+        <div class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></svg>Rating koi bhi ho, cashback milega.</div>
+        <p>Review verify hone ke baad cashback aap ke diye gaye account par bheja jayega.</p>
+        <p>Har order par sirf sab se zyada wali cashback amount milegi.</p>
+      </div>
     </div>
-    <input id="fPhoto" type="file" accept="image/*" hidden>
-    <input id="fVideo" type="file" accept="video/*" hidden>
-    <div id="recBox"></div>
-    <div id="prevs"></div>
 
-    <div id="viaW" hidden>
-      <label class="l">Cash back kis par lena hai?</label>
+    <div class="yc" id="yc" hidden><div><b>Your Cashback</b><small>After review verification</small></div><div class="amt" id="ycA"></div></div>
+
+    <div class="cd" id="cd" hidden>
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1V7z"/><path d="M4 7l11-3v3M16 13.5h4"/></svg>Cashback Details</h2>
+      <p class="q">Cashback kis account par lena chahte hain?</p>
       <div class="via" id="via"></div>
-      <div class="hint" id="viaH"></div>
+      <div id="acct" hidden>
+        <label class="l" for="pNum" id="pNumL">Account Number</label>
+        <input class="t" id="pNum" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="03XX XXXXXXX">
+        <label class="l" for="pName">Account Holder Name</label>
+        <input class="t" id="pName" autocomplete="off" maxlength="60" placeholder="Account par registered naam likhein">
+      </div>
+      <div class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="#2c6a43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>Yeh details sirf cashback bhejne ke liye hain.</div>
+      <button class="skip" type="button" id="skip">Cashback nahi chahiye</button>
     </div>
+    <div class="skipped" id="skipped" hidden><span>Aap ne cashback nahi liya. Review phir bhi bhej sakte hain.</span><button type="button" id="unskip">Cashback lein</button></div>
 
     <div class="err" id="e2" hidden></div>
     <div class="bar" id="bar" hidden><i id="barI"></i></div>
-    <button class="btn" id="go2" disabled>Review bhejein</button>
+    <button class="btn" id="go2" disabled><span id="go2T">Submit Review</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 
-  <!-- step 3: thanks -->
+  <!-- 03 success -->
   <div class="card done" id="s3" hidden>
-    <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
-    <h1>Shukriya!</h1>
-    <p class="sub" id="doneT">Aap ka review hamein mil gaya.</p>
+    <div class="ic"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg></div>
+    <h1 id="doneH">Shukriya!</h1>
+    <p class="sub" id="doneT">Aap ka review receive ho gaya hai.</p>
+    <div class="ec" id="ec" hidden><b>Expected Cashback</b><div class="amt" id="ecA"></div><p>Review verify hone ke baad aap ke diye gaye account par cashback bheja jayega.</p></div>
   </div>
 
-  <div class="foot" id="foot"></div>
+  <div class="trust foot" id="foot" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#2c6a43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>Genuine Reviews from Verified Customers</div>
 </div>
 <script>
 (function () {
   // ?r=EH11649-<code> (owner 2026-12-09): the signed review code WhatFlow puts in the link opens the review at once (no digits)
   var API = 'https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec', q = new URLSearchParams(location.search), R = (q.get('r') || '').replace(/[^A-Za-z0-9-]/g, ''),
     O = R || (q.get('o') || location.hash || '').replace(/[^A-Za-z0-9]/g, ''), $ = function (id) { return document.getElementById(id); };
-  var D = null, PIN = '', ST = { stars: 0, item: 0, photo: '', voice: '', vmeta: '', video: '', via: '' }, VMAX = 120, VIDMAX = 60, VID_MB = 20;
-  var WORDS = ['', 'Bilkul pasand nahi aaya', 'Theek nahi tha', 'Theek tha', 'Achha tha', 'Bohat achha!'];
+  var D = null, PIN = '', ST = { stars: 0, item: 0, photo: '', voice: '', vmeta: '', video: '', via: '', skip: false }, VMAX = 120, VIDMAX = 60, VID_MB = 20;
+  var WORDS = ['', 'Very Poor', 'Poor', 'Average', 'Good', 'Excellent'];
   function show(id, on) { $(id).hidden = !on; }
   function err(box, m) { $(box).textContent = m; show(box, !!m); }
   function post(fn, args, ok, bad, prog) {
@@ -131,7 +237,8 @@ textarea{min-height:96px;resize:vertical}
   }
   // the server answers in English; the customer reads Roman Urdu
   function urdu(m) {
-    var t = [[/not match/i, 'Yeh hindse is order ke phone number se nahi milte. Dobara check karein.'], [/Too many/i, 'Bohat dafa ghalat hindse. Ek ghante baad try karein.'],
+    var t = [[/Wallet number/i, 'Account number theek nahi. 03XX XXXXXXX likhein.'], [/holder name/i, 'Account holder ka naam likhein.'], [/JazzCash or Easypaisa/i, 'JazzCash ya Easypaisa chunein.'],
+      [/not match/i, 'Yeh digits is order ke phone number se nahi milte. Dobara check karein.'], [/Too many/i, 'Bohat dafa ghalat digits. Ek ghante baad try karein.'],
       [/not delivered/i, 'Yeh order abhi deliver nahi hua. Parcel milne ke baad review dein.'], [/not found/i, 'Order nahi mila. Link dobara kholein.'],
       [/not valid/i, 'Yeh link theek nahi. WhatsApp wala link dobara kholein.'], [/already has a review/i, 'Is order ka review pehle hi mil chuka hai. Shukriya!'],
       [/stars/i, 'Pehle stars chunein.'], [/few words/i, 'Kuch alfaz likhein, ya photo / voice / video add karein.'], [/too big|too long/i, 'File bohat bari hai. Video 1 minute se chhoti rakhein.'],
@@ -140,20 +247,27 @@ textarea{min-height:96px;resize:vertical}
     return 'Kuch masla hua. Dobara try karein.';
   }
   var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg>';
+  var OKI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></svg>';
+  function rs(n) { return 'Rs ' + Number(n || 0).toLocaleString('en-PK'); }
+  function firstName() { return D && D.name ? D.name : ''; }
 
-  // ---- step 1 ----
+  // store logo comes with the page build; none → the store's initials (set when the order opens)
+  if (!$('blogo').querySelector('svg')) $('blogo').innerHTML = '<div class="logo" id="logo">··</div>';
+
+  // ---- 01 ----
   $('pin').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); $('go1').disabled = this.value.length !== 4; err('e1', ''); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter' && !$('go1').disabled) $('go1').click(); };
   function opened(d) {
-      D = d;
-      $('store').textContent = d.store; $('logo').textContent = d.store.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
-      $('foot').textContent = d.store + ' · sirf asli customers ke reviews';
-      if (d.done) { show('s1', false); show('s3', true); $('doneT').textContent = 'Is order ka review pehle hi mil chuka hai. Shukriya!'; return; }
-      step2();
+    D = d;
+    if ($('logo')) $('logo').textContent = d.store.split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+    if (d.order) $('ord').textContent = 'Order #' + d.order;
+    if (d.done) { show('s1', false); finished(0, 'Is order ka review pehle hi mil chuka hai.'); return; }
+    step2();
   }
+  function goLabel(b, t) { b.querySelector('span').textContent = t; }
   $('go1').onclick = function () {
-    var b = this; b.disabled = true; b.textContent = 'Check ho raha hai…'; PIN = $('pin').value;
-    post('appRevInfo', [O, PIN], function (d) { b.textContent = 'Next'; opened(d); }, function (m) { b.disabled = false; b.textContent = 'Next'; err('e1', m); });
+    var b = this; b.disabled = true; goLabel(b, 'Check ho raha hai…'); PIN = $('pin').value;
+    post('appRevInfo', [O, PIN], function (d) { goLabel(b, 'Continue'); opened(d); }, function (m) { b.disabled = false; goLabel(b, 'Continue'); err('e1', m); });
   };
   if (R) { // code link: straight to the stars; a bad / old code falls back to the 4 digits
     show('s1', false); show('wait', true);
@@ -162,10 +276,10 @@ textarea{min-height:96px;resize:vertical}
     });
   }
 
-  // ---- step 2 ----
+  // ---- 02 ----
   function step2() {
-    show('s1', false); show('s2', true); window.scrollTo(0, 0);
-    $('hi').textContent = (D.name ? D.name + ', s' : 'S') + 'hukriya!';
+    show('s1', false); show('s2', true); show('foot', true); window.scrollTo(0, 0);
+    $('hi').textContent = (firstName() ? firstName() + ', p' : 'P') + 'roduct kaisa laga?';
     if (D.items.length > 1) {
       show('pw', true);
       $('prods').innerHTML = D.items.map(function (x) { return '<button type="button" data-i="' + x.i + '"><i></i><span></span></button>'; }).join('');
@@ -174,37 +288,45 @@ textarea{min-height:96px;resize:vertical}
     }
     $('stars').innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" aria-label="' + n + ' star" data-n="' + n + '">' + STAR + '</button>'; }).join('');
     [].forEach.call($('stars').children, function (b) { b.onclick = function () { ST.stars = Number(b.getAttribute('data-n')); paintStars(); ready(); }; });
-    var R = D.reward || {};
-    $('rPhoto').textContent = 'Rs ' + R.photo; $('rVoice').textContent = 'Rs ' + R.voice; $('rVideo').textContent = 'Rs ' + R.video;
-    $('offer').innerHTML = '<b>Shukriye ke taur par cash back</b>' +
-      '<div class="r"><span>Photo ke saath</span><span>Rs ' + R.photo + '</span></div>' +
-      '<div class="r"><span>Voice ke saath</span><span>Rs ' + R.voice + '</span></div>' +
-      '<div class="r"><span>Video ke saath</span><span>Rs ' + R.video + '</span></div>' +
-      '<small>Stars jitne bhi hon, achha ya bura review — dono par. Store check karne ke baad, isi order wale number par bheja jata hai. Ek order par ek dafa (sab se bari raqam).</small>';
-    $('via').innerHTML = (D.via || []).map(function (v) { return '<button type="button"></button>'; }).join('');
-    [].forEach.call($('via').children, function (b, k) { b.textContent = D.via[k]; b.onclick = function () { ST.via = D.via[k]; paintVia(); ready(); }; });
-    $('viaH').textContent = 'Raqam usi number par aayegi jis ke aakhri hindse ' + PIN + ' hain.';
+    var W = D.reward || {}, top = Math.max(W.photo || 0, W.voice || 0, W.video || 0);
+    $('rPhoto').textContent = rs(W.photo); $('rVoice').textContent = rs(W.voice); $('rVideo').textContent = rs(W.video);
+    $('cbT').textContent = rs(top) + ' Tak Cashback Payein';
+    $('via').innerHTML = (D.via || []).map(function () { return '<button type="button"><i></i><span></span></button>'; }).join('');
+    [].forEach.call($('via').children, function (b, k) { b.querySelector('span').textContent = D.via[k]; b.onclick = function () { ST.via = D.via[k]; paintVia(); ready(); }; });
     $('txt').oninput = ready;
+    $('pNum').oninput = function () { this.value = this.value.replace(/[^\d\s]/g, ''); ready(); };
+    $('pName').oninput = ready;
+    $('skip').onclick = function () { ST.skip = true; ready(); };
+    $('unskip').onclick = function () { ST.skip = false; ready(); };
   }
   function paintProds() { [].forEach.call($('prods').children, function (b) { b.classList.toggle('on', Number(b.getAttribute('data-i')) === ST.item); }); }
-  function paintStars() { [].forEach.call($('stars').children, function (b) { b.classList.toggle('on', Number(b.getAttribute('data-n')) <= ST.stars); }); $('sw').textContent = WORDS[ST.stars] || ''; }
-  function paintVia() { [].forEach.call($('via').children, function (b) { b.classList.toggle('on', b.textContent === ST.via); }); }
+  function paintStars() {
+    [].forEach.call($('stars').children, function (b) { b.classList.toggle('on', Number(b.getAttribute('data-n')) <= ST.stars); });
+    $('sw').textContent = WORDS[ST.stars] || 'Star par tap karein'; $('sw').classList.toggle('idle', !ST.stars);
+  }
+  function paintVia() {
+    [].forEach.call($('via').children, function (b) { b.classList.toggle('on', b.querySelector('span').textContent === ST.via); });
+    show('acct', !!ST.via); $('pNumL').textContent = (ST.via || 'Account') + ' Number';
+  }
   function kind() { return ST.video ? 'video' : ST.voice ? 'voice' : ST.photo ? 'photo' : 'text'; }
+  function payNum() { var n = $('pNum').value.replace(/\D/g, ''); if (/^92\d{10}$/.test(n)) n = '0' + n.slice(2); return n; }
+  function payOk() { return !!ST.via && /^03\d{9}$/.test(payNum()) && $('pName').value.replace(/[^A-Za-z؀-ۿ]/g, '').length >= 3; }
   function ready() {
-    var cash = (D.reward || {})[kind()] || 0;
-    show('viaW', cash > 0);
-    var ok = ST.stars > 0 && ($('txt').value.trim() || ST.photo || ST.voice || ST.video) && (!cash || ST.via) && !REC;
+    var media = kind() !== 'text', cash = media && !ST.skip ? ((D.reward || {})[kind()] || 0) : 0;
+    show('yc', cash > 0); $('ycA').textContent = rs(cash);
+    show('cd', cash > 0); show('skipped', media && ST.skip);
+    var ok = ST.stars > 0 && ($('txt').value.trim() || media) && (!cash || payOk()) && !REC;
     $('go2').disabled = !ok;
-    $('go2').textContent = cash ? 'Review bhejein · Rs ' + cash + ' cash back' : 'Review bhejein';
     $('mPhoto').classList.toggle('on', !!ST.photo); $('mVoice').classList.toggle('on', !!ST.voice); $('mVideo').classList.toggle('on', !!ST.video);
+    $('mVoice').classList.toggle('rec', !!REC);
   }
   function previews() {
     var h = '';
-    if (ST.photo) h += '<div class="prev"><img alt="" src="' + ST.photo + '"><span class="m">Photo</span><button class="x" data-x="photo">Hatayein</button></div>';
-    if (ST.voice) h += '<div class="prev"><audio controls src="' + ST.voice + '"></audio><button class="x" data-x="voice">Hatayein</button></div>';
-    if (ST.video) h += '<div class="prev"><video muted playsinline src="' + ST.video + '"></video><span class="m">Video</span><button class="x" data-x="video">Hatayein</button></div>';
+    if (ST.photo) h += '<div class="it">' + OKI + '<img class="th" alt="" src="' + ST.photo + '"><b>Photo uploaded</b><button class="x" type="button" data-x="photo">Remove</button></div>';
+    if (ST.voice) h += '<div class="it">' + OKI + '<audio controls src="' + ST.voice + '"></audio><button class="x" type="button" data-x="voice">Remove</button></div>';
+    if (ST.video) h += '<div class="it">' + OKI + '<video class="th" muted playsinline src="' + ST.video + '"></video><b>Video uploaded</b><button class="x" type="button" data-x="video">Remove</button></div>';
     $('prevs').innerHTML = h;
-    [].forEach.call($('prevs').querySelectorAll('[data-x]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-x'); ST[k] = ''; if (k === 'voice') ST.vmeta = ''; previews(); ready(); }; });
+    [].forEach.call($('prevs').querySelectorAll('[data-x]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-x'); ST[k] = ''; if (k === 'voice') ST.vmeta = ''; previews(); }; });
     ready();
   }
 
@@ -234,7 +356,7 @@ textarea{min-height:96px;resize:vertical}
       if (isFinite(v.duration) && v.duration > VIDMAX + 3) { URL.revokeObjectURL(url); err('e2', 'Video 1 minute se chhoti rakhein (yeh ' + Math.round(v.duration) + ' second ki hai).'); return; }
       URL.revokeObjectURL(url);
       var r = new FileReader();
-      r.onload = function () { var d = String(r.result); if (/^data:video\/quicktime/.test(d) || /^data:video\//.test(d)) { ST.video = d; previews(); } else err('e2', 'Yeh video file nahi. MP4 video chunein.'); };
+      r.onload = function () { var d = String(r.result); if (/^data:video\//.test(d)) { ST.video = d; previews(); } else err('e2', 'Yeh video file nahi. MP4 video chunein.'); };
       r.readAsDataURL(f);
     };
     v.onloadedmetadata = go; v.onerror = go; v.src = url;
@@ -249,7 +371,7 @@ textarea{min-height:96px;resize:vertical}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }).catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); }).then(function (st) {
       var mt = recMime(), mr = new MediaRecorder(st, mt ? { mimeType: mt, audioBitsPerSecond: 64000 } : undefined), parts = [];
       REC = { mr: mr, st: st, t0: Date.now() }; ready();
-      $('recBox').innerHTML = '<div class="rec"><span class="dot"></span><span class="tm" id="rt">0:00</span><span class="m" style="font-size:13px;color:var(--muted)">Bol rahe hain…</span><button type="button" id="rs">Stop</button></div>';
+      $('recBox').innerHTML = '<div class="rec"><span class="dot"></span><span class="tm" id="rt">0:00</span><span class="m">Bol rahe hain…</span><button type="button" id="rs">Stop</button></div>';
       $('rs').onclick = stop;
       REC.iv = setInterval(function () { var s = Math.floor((Date.now() - REC.t0) / 1000); $('rt').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); if (s >= VMAX) stop(); }, 250);
       mr.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
@@ -265,16 +387,22 @@ textarea{min-height:96px;resize:vertical}
   function stop() { if (REC && REC.mr.state !== 'inactive') REC.mr.stop(); }
 
   $('go2').onclick = function () {
-    var b = this; b.disabled = true; err('e2', ''); b.textContent = 'Bhej rahe hain…';
-    var big = ST.video || ST.voice || ST.photo;
+    var b = this; b.disabled = true; err('e2', ''); $('go2T').textContent = 'Bhej rahe hain…';
+    var big = ST.video || ST.voice || ST.photo, claim = big && !ST.skip;
     if (big) { show('bar', true); $('barI').style.width = '4%'; }
-    post('appRevSubmit', [O, PIN, { item: ST.item, stars: ST.stars, text: $('txt').value, photo: ST.photo, voice: ST.voice, vmeta: ST.vmeta, video: ST.video, via: ST.via }], function (r) {
-      show('s2', false); show('s3', true); window.scrollTo(0, 0);
-      $('doneT').textContent = r.reward
-        ? 'Aap ka review mil gaya. Store check karne ke baad Rs ' + r.reward + ' cash back aap ke ' + ST.via + ' par bheja jayega.'
-        : 'Aap ka review mil gaya. Store check karne ke baad yeh website par nazar aayega.';
-    }, function (m) { show('bar', false); err('e2', m); ready(); }, function (p) { $('barI').style.width = Math.max(4, Math.round(p * 95)) + '%'; b.textContent = 'Bhej rahe hain… ' + Math.round(p * 100) + '%'; });
+    post('appRevSubmit', [O, PIN, { item: ST.item, stars: ST.stars, text: $('txt').value, photo: ST.photo, voice: ST.voice, vmeta: ST.vmeta, video: ST.video,
+      via: claim ? ST.via : '', skip: !!(big && ST.skip), payNumber: claim ? payNum() : '', payName: claim ? $('pName').value.trim() : '' }], function (r) {
+      finished(r && r.reward || 0, 'Aap ka review receive ho gaya hai.');
+    }, function (m) { show('bar', false); $('go2T').textContent = 'Submit Review'; err('e2', m); ready(); },
+    function (p) { $('barI').style.width = Math.max(4, Math.round(p * 95)) + '%'; $('go2T').textContent = 'Bhej rahe hain… ' + Math.round(p * 100) + '%'; });
   };
+  // ---- 03: only after the server saved the review (or it was already there) ----
+  function finished(cash, text) {
+    show('s2', false); show('s3', true); show('foot', true); window.scrollTo(0, 0);
+    $('doneH').textContent = 'Shukriya' + (firstName() ? ', ' + firstName() : '') + '!';
+    $('doneT').textContent = text;
+    show('ec', cash > 0); $('ecA').textContent = rs(cash);
+  }
 
   if (!O) { err('e1', 'Yeh link theek nahi. WhatsApp wala link dobara kholein.'); $('pin').disabled = true; }
   else $('ord').textContent = 'Order #' + O.split('-')[0].toUpperCase();
