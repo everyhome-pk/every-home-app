@@ -1157,7 +1157,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-12'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-13'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -7786,23 +7786,43 @@ el('btnNewOrder').onclick = fromMenu(function () { openNewOrder(); });
 el('btnStock').onclick = fromMenu(function () { openStock(''); });
 
 // ---------- Advance payment (paid before delivery, not entered in Shopify): W1 writes it to Shopify within 5 minutes ----------
+// "Received in" account chips for the advance forms (owner 2026-12-13): the store's advance account pre-selected
+function advAcctHtml(id, a) {
+  var list = (a && a.accounts) || [];
+  if (list.length < 2) return '';
+  return '<div class="fld"><label>Received in (account)</label><div class="chips wrapc" id="' + id + '">' + list.map(function (x) { return '<button class="chip' + (x === a.account ? ' on' : '') + '" type="button" data-a="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
+}
+function advAcctWire(id, st) {
+  var box = el(id); if (!box) return;
+  box.onclick = function (e) { var b = e.target.closest('[data-a]'); if (!b) return; st.account = b.getAttribute('data-a'); box.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+}
+// paid in cash → the Cash account, if the store has one
+function advAcctCash(id, st, method) {
+  var box = el(id); if (!box || method !== 'Cash') return;
+  var b = box.querySelector('[data-a="Cash"]'); if (b) b.click();
+}
 function openAdvance(p) {
-  var st = { method: '' };
+  var st = { method: '', account: '' };
   el('panel').innerHTML = '<h3>Advance payment</h3><p>' + esc(p.ref) + ' · total ' + rs(p.total) + (p.adv ? ' · ' + rs(p.adv) + ' already paid' : '') + '</p>' +
     '<div class="fld"><label>Amount received (PKR)</label><input id="avAmt" type="text" inputmode="decimal" placeholder="e.g. 500 or ' + Math.round(p.due != null ? p.due : p.total) + '"></div>' +
     '<div class="fld"><label>Paid by</label><div class="chips wrapc" id="avM">' + ['JazzCash', 'EasyPaisa', 'Bank transfer', 'Cash', 'Other'].map(function (m) { return '<button class="chip" type="button" data-v="' + m + '">' + m + '</button>'; }).join('') + '</div></div>' +
+    '<div id="avAcW"></div>' +
     '<div class="fld"><label>Transaction ID (optional)</label><input id="avRef" placeholder="e.g. TID 1234567"></div><div class="err" id="avErr"></div>' +
     '<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">Also written into Shopify (as a payment) and into Finance. COD on delivery becomes the rest.</p>' +
     '<div class="btns"><button class="btn" id="avNo">Cancel</button><button class="btn pri" id="avGo">Save</button></div>';
   openPanel();
-  el('avM').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.method = b.getAttribute('data-v'); el('avM').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  api('getAppAdvanceAccounts', [TOKEN], function (a) {
+    if (!el('avAcW')) return;
+    st.account = a.account || ''; el('avAcW').innerHTML = advAcctHtml('avAc', a); advAcctWire('avAc', st); advAcctCash('avAc', st, st.method);
+  }, function () {});
+  el('avM').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.method = b.getAttribute('data-v'); el('avM').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); advAcctCash('avAc', st, st.method); };
   el('avNo').onclick = closePanel;
   el('avGo').onclick = function () {
     var a = Number(String(el('avAmt').value).replace(/[^0-9.]/g, ''));
     if (!(a > 0)) { el('avErr').textContent = 'Enter the amount'; return; }
     if (!st.method) { el('avErr').textContent = 'Pick how it was paid'; return; }
     el('avGo').disabled = true;
-    api('appRecordAdvance', [TOKEN, { ref: p.ref, amount: a, method: st.method, refNo: el('avRef').value.trim() }], function () {
+    api('appRecordAdvance', [TOKEN, { ref: p.ref, amount: a, method: st.method, account: st.account, refNo: el('avRef').value.trim() }], function () {
       p.adv = (p.adv || 0) + a; p.due = Math.max(0, (Number(p.total) || 0) - p.adv); p.advMethod = st.method;
       toast('✅ Advance saved · COD now ' + (p.due > 0 ? rs(p.due) : 'none'));
       closePanel(); openParcel(p.cn || p.ref); loadParcels(true);
@@ -7813,7 +7833,7 @@ function openAdvance(p) {
 // ---------- Advance + discount: full advance before booking, discount from Store Settings; W1 edits the Shopify order
 // first (total = what was paid), then writes the payment, so the parcel is booked with COD 0 ----------
 function openAdvDisc(p) {
-  var st = { method: '' };
+  var st = { method: '', account: '' };
   el('panel').innerHTML = '<h3>Advance + discount</h3><p>' + esc(p.ref) + '</p><div class="sk" style="height:120px"></div>';
   openPanel();
   api('getAppAdvanceQuote', [TOKEN, p.ref], function (q) {
@@ -7824,12 +7844,13 @@ function openAdvDisc(p) {
     }
     el('panel').innerHTML = '<h3>Advance + discount</h3><p>' + esc(p.ref) + ' · full advance before booking</p>' +
       '<div class="pp-card" style="margin:0 0 12px"><div class="acx-row"><span>Order total</span><b>' + rs(q.total) + '</b></div>' +
-      '<div class="acx-row" style="align-items:center"><span>Discount (Rs)<small>' + (q.discount ? 'suggested ' + rs(q.discount) + ' · ' + esc(q.how) + ' · you can change it' : 'no rule for this order · write it') + '</small></span>' +
-      '<input id="adDisc" type="text" inputmode="decimal" value="' + (q.discount || '') + '" style="width:96px;text-align:right;font-weight:600;color:var(--green)"></div>' +
+      '<div class="acx-row" style="align-items:center"><span>Extra discount (Rs) · optional<small>Checkout discount pehle lag chuka · 0 rakhein, extra dena ho to likhein</small></span>' +
+      '<input id="adDisc" type="text" inputmode="decimal" value="0" style="width:96px;text-align:right;font-weight:600;color:var(--green)"></div>' +
       '<div class="acx-row"><span><b>Customer sends</b></span><b style="font-size:18px" id="adPay">' + rs(q.pay) + '</b></div></div>' +
       '<div class="fld"><label>Paid by</label><div class="chips wrapc" id="adM">' + ['JazzCash', 'EasyPaisa', 'Bank transfer', 'Cash', 'Other'].map(function (m) { return '<button class="chip" type="button" data-v="' + m + '">' + m + '</button>'; }).join('') + '</div></div>' +
+      advAcctHtml('adAc', q) +
       '<div class="fld"><label>Transaction ID (optional)</label><input id="adRef" placeholder="e.g. TID 1234567"></div><div class="err" id="adErr"></div>' +
-      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">Only when the customer sent the full amount. ORDI puts the discount in the Shopify order, then the payment, within 5 minutes. Book with COD 0. For a part payment use Record advance payment.</p>' +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">Only when the customer sent the full amount. ORDI writes the payment into Shopify within 5 minutes (an extra discount goes into the order first). Book with COD 0. For a part payment use Record advance payment.</p>' +
       '<div class="btns"><button class="btn" id="adNo">Cancel</button><button class="btn pri" id="adGo">Save · ' + rs(q.pay) + ' received</button></div>';
     var calc = function () {
       var d = Math.round(Number(String(el('adDisc').value).replace(/[^0-9.]/g, '')) * 100) / 100 || 0;
@@ -7837,15 +7858,16 @@ function openAdvDisc(p) {
       el('adPay').textContent = rs(st.pay); el('adGo').textContent = 'Save · ' + rs(st.pay) + ' received';
     };
     el('adDisc').oninput = calc; calc();
-    el('adM').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.method = b.getAttribute('data-v'); el('adM').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+    st.account = q.account || ''; advAcctWire('adAc', st);
+    el('adM').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.method = b.getAttribute('data-v'); el('adM').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); advAcctCash('adAc', st, st.method); };
     el('adNo').onclick = closePanel;
     el('adGo').onclick = function () {
-      if (!(st.disc > 0) || st.disc >= q.total) { el('adErr').textContent = 'Discount must be more than 0 and less than ' + rs(q.total); return; }
+      if (!(st.disc >= 0) || st.disc >= q.total) { el('adErr').textContent = 'Discount must be less than ' + rs(q.total); return; }
       if (!st.method) { el('adErr').textContent = 'Pick how it was paid'; return; }
       el('adGo').disabled = true;
-      api('appAdvanceDiscount', [TOKEN, { ref: p.ref, amount: st.pay, discount: st.disc, method: st.method, refNo: el('adRef').value.trim() }], function (r) {
+      api('appAdvanceDiscount', [TOKEN, { ref: p.ref, amount: st.pay, discount: st.disc, method: st.method, account: st.account, refNo: el('adRef').value.trim() }], function (r) {
         p.adv = r.pay; p.due = 0; p.advMethod = st.method;
-        toast('✅ Saved · discount ' + rs(r.discount) + ' · book with COD 0');
+        toast('✅ Saved' + (r.discount ? ' · extra discount ' + rs(r.discount) : '') + ' · book with COD 0');
         closePanel(); openParcel(p.cn || p.ref); loadParcels(true);
       }, function (e) { el('adGo').disabled = false; el('adErr').textContent = (e && e.message) || 'Not saved'; });
     };
