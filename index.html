@@ -1157,7 +1157,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-13'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-15'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -6794,6 +6794,24 @@ function findReturn(code) {
   api('lookupAppReturn', [{ token: TOKEN, code: code }], function (p) { R.found = p; renderFound(); },
     function (e) { el('rfound').innerHTML = '<div class="card" style="color:var(--red)"><i class="ti ti-alert-circle"></i> ' + esc(e && e.message) + '</div>'; try { navigator.vibrate && navigator.vibrate(300); } catch (x) {} });
 }
+// udhaar (owner 2026-12-15): our purchase of a product borrowed per order has arrived → give those pieces back now?
+function askUdhaar(list, po) {
+  el('panel').innerHTML = '<h3>Give back the udhaar?</h3><p>Our purchase has arrived · these pieces were borrowed per order</p>' +
+    list.map(function (u) { return '<div class="acx-row" style="cursor:default"><div class="acx-t"><b>' + esc(u.name) + '</b><small>To ' + esc(u.store) + (u.owed > u.qty ? ' · ' + u.owed + ' owed in all' : '') + '</small></div><b class="num">' + u.qty + '</b></div>'; }).join('') +
+    '<div class="err" id="udErr"></div><div class="btns"><button class="btn" id="udLater">Later</button><button class="btn pri" id="udYes"><i class="ti ti-arrow-back-up"></i>Given back</button></div>';
+  openPanel();
+  el('udLater').onclick = function () { closePanel(); toast('A notification will remind you'); };
+  el('udYes').onclick = function () {
+    var by = {}; list.forEach(function (u) { (by[u.store] = by[u.store] || []).push({ sku: u.sku, qty: u.qty }); });
+    var shops = Object.keys(by), go = function (i) {
+      if (i >= shops.length) { closePanel(); toast('↩️ Udhaar given back · stock updated'); STK.at = 0; return; }
+      api('appPartnerMove', [TOKEN, { store: shops[i], kind: 'Given', lines: by[shops[i]], note: 'Udhaar given back · ' + po }], function () { go(i + 1); },
+        function (e) { el('udErr').textContent = (e && e.message) || 'Not saved'; });
+    };
+    go(0);
+  };
+}
+
 function renderFound() {
   var p = R.found, conds = (R.data && R.data.conditions) || ['Good – back to stock', 'Damaged', 'Item missing', 'Wrong parcel'];
   var h = '<div class="card found fade"><div class="pd-top"><div><h3>' + esc(p.name || p.order) + ' · ' + esc(p.order) + '</h3><p>' + esc(p.courier) + ' · ' + esc(p.cn) + ' · ' + esc(p.city) + '</p></div>' +
@@ -6809,6 +6827,9 @@ function renderFound() {
     else if (!p.isReturn) h += '<div class="tk">Note: courier status does not indicate a return (' + esc(p.status) + ')</div>';
     h += '<div class="fld" style="margin-top:10px"><label>Condition</label><div class="opts" id="rcond">' +
       conds.map(function (c, i) { return '<div class="opt' + (i === 0 ? ' on' : '') + '" data-v="' + esc(c) + '">' + esc(c) + '</div>'; }).join('') + '</div></div>' +
+      ((p.parts || []).length ? '<div class="fld" id="rpartsW"><label>Kit check · tick what can be used again</label><div id="rparts">' +
+        p.parts.map(function (x) { return '<label style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)"><input type="checkbox" style="width:20px;height:20px" data-sku="' + esc(x.sku) + '" data-q="' + x.qty + '"' + (x.pack ? '' : ' checked') + '><span style="flex:1">' + esc(x.name) + ' <b>×' + x.qty + '</b>' + (x.pack ? '<small class="mnote"> · usually spoiled</small>' : '') + '</span></label>'; }).join('') +
+        '</div><small class="mnote">Not ticked = not usable · it leaves stock as damaged and shows in the stock loss</small></div>' : '') +
       '<div class="fld"><input id="rnotes" placeholder="Note (anything missing or damaged)"></div>' +
       '<div id="rphW" hidden>' + photoField('rph', 'Take a photo of the item (needed)') + '<small class="mnote">The owner decides the courier claim from this photo</small></div><div class="err" id="rErr"></div>' +
       '<div class="btns"><button class="btn" id="rclear">Cancel</button><button class="btn pri" id="rsave"><i class="ti ti-check"></i>Received</button></div>';
@@ -6817,14 +6838,15 @@ function renderFound() {
   if (p.already) return;
   var cond = conds[0], rph = '';
   photoWire('rph', function (d) { rph = d; });
-  el('rcond').onclick = function (e) { var t = e.target.closest('.opt'); if (!t) return; cond = t.getAttribute('data-v'); el('rcond').querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === t); }); el('rphW').hidden = /^Good/.test(cond); };
+  el('rcond').onclick = function (e) { var t = e.target.closest('.opt'); if (!t) return; cond = t.getAttribute('data-v'); el('rcond').querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === t); }); el('rphW').hidden = /^Good/.test(cond); if (el('rpartsW')) el('rpartsW').hidden = !/^Good/.test(cond); };
   el('rclear').onclick = function () { el('rfound').innerHTML = ''; el('rcode').value = ''; scanFocus(); };
   if (el('rswapc')) el('rswapc').onclick = function (e) { var c = e.target.closest('[data-o]'); if (!c) return; el('rswap').value = c.getAttribute('data-o'); el('rswapc').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === c); }); };
   el('rsave').onclick = function () {
     el('rsave').disabled = true;
     if (p.swap && !el('rswap').value.trim()) { el('rsave').disabled = false; el('rErr').textContent = 'Which order did this old item come from?'; return; }
     if (!/^Good/.test(cond) && !rph) { el('rsave').disabled = false; el('rErr').textContent = 'Take a photo of the ' + cond.toLowerCase() + ' item'; return; }
-    api('saveAppReturnScan', [{ token: TOKEN, cn: p.cn, condition: cond, notes: el('rnotes').value, swapOf: p.swap ? el('rswap').value.trim() : '', photo: /^Good/.test(cond) ? '' : rph }], function (r) {
+    var bad = {}; if (el('rparts') && /^Good/.test(cond)) el('rparts').querySelectorAll('input').forEach(function (i) { if (!i.checked) bad[i.getAttribute('data-sku')] = Number(i.getAttribute('data-q')) || 0; });
+    api('saveAppReturnScan', [{ token: TOKEN, cn: p.cn, condition: cond, notes: el('rnotes').value, swapOf: p.swap ? el('rswap').value.trim() : '', photo: /^Good/.test(cond) ? '' : rph, partsBad: bad }], function (r) {
       toast(r && r.claim ? '✅ Return received · the owner decides the claim' : '✅ Return received'); CLD = null; try { navigator.vibrate && navigator.vibrate(80); } catch (x) {}
       el('rfound').innerHTML = ''; el('rcode').value = ''; scanFocus(); loadReturns(true);
     }, function (e) { el('rsave').disabled = false; el('rErr').textContent = (e && e.message) || 'Not saved'; });
@@ -7228,6 +7250,26 @@ function openNameEdit(i) {
     }, function (e) { el('neGo').disabled = false; el('neErr').textContent = (e && e.message) || 'Not saved'; });
   };
 }
+// Cost per piece of one product (owner; parts sold before they were bought get it on their earlier sales too)
+function openCostEdit(i) {
+  var u = i.unit === 'ft' ? 'foot' : 'piece';
+  el('panel').innerHTML = '<button class="btn mini" id="ceBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(i.name) + '</button><h3>Cost per ' + u + '</h3>' +
+    '<p>What one ' + u + ' costs us' + (i.cost ? ' · now ' + rs(i.cost) : '') + '</p>' +
+    '<div class="fld"><label>Cost (Rs)</label><input id="ceAmt" type="text" inputmode="decimal" value="' + (i.cost || '') + '"></div>' +
+    '<small class="mnote" style="display:block;margin:-6px 0 10px">Purchases keep averaging from this. Sales made before it was bought get this cost too. For a kit, set the cost of each part.</small>' +
+    '<div class="err" id="ceErr"></div><button class="btn pri" id="ceGo" style="width:100%;padding:12px">Save</button>';
+  openPanel(true);
+  el('ceBack').onclick = function () { openStockItem(i.sku); };
+  el('ceGo').onclick = function () {
+    var n = Number(String(el('ceAmt').value).replace(/[^0-9.]/g, ''));
+    if (!(n > 0)) { el('ceErr').textContent = 'Write the cost of one ' + u; return; }
+    el('ceGo').disabled = true;
+    api('appSetProductCost', [TOKEN, i.sku, n], function (r) {
+      i.cost = r.cost; i.value = Math.round(Math.max(0, i.onHand || 0) * r.cost);
+      toast('✅ Cost ' + rs(r.cost) + ' per ' + u); openStockItem(i.sku);
+    }, function (e) { el('ceGo').disabled = false; el('ceErr').textContent = (e && e.message) || 'Not saved'; });
+  };
+}
 // Low stock alert level of one product (W1 sends the Low alert when Available falls to it)
 function openReorderEdit(i) {
   el('panel').innerHTML = '<button class="btn mini" id="reBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(i.name) + '</button><h3>Low stock alert</h3>' +
@@ -7327,7 +7369,7 @@ function openStockItem(sku) {
       (i.lastCount ? row('Last counted', esc(i.lastCount) + ' · every ' + (i.countEvery === 7 ? 'week' : i.countEvery === 30 ? 'month' : '3 months') + (i.countDue ? ' · <b style="color:var(--amber)">due</b>' : '')) : '') +
       (edit ? '<div class="prow" id="siListed"><div class="prow-m"><div class="prow-1"><span>' + (i.status === 'Listed only' ? 'Listed only · no stock alerts' : 'Selling · stock alerts on') + '</span><b class="num" style="color:var(--brand)">' + (i.status === 'Listed only' ? 'Track stock' : 'Listed only') + '</b></div><div class="prow-2"><span>Listed only = on the store to be seen, no ads, no sales</span></div></div></div>' : '') +
       (edit ? '<div class="prow" id="siRe"><div class="prow-m"><div class="prow-1"><span>Low stock alert at</span><b class="num">' + stkQty(i.reorder, i.unit) + ' <i class="ti ti-pencil" style="color:var(--muted)"></i></b></div></div></div>' : row('Low stock alert at', stkQty(i.reorder, i.unit))) +
-      (i.cost != null ? row('Average cost', rs(i.cost)) + row('Stock value', rs(i.value)) : '') : '') + '</div>' +
+      (i.cost != null ? (edit ? '<div class="prow" id="siCost"><div class="prow-m"><div class="prow-1"><span>Cost per ' + (i.unit === 'ft' ? 'foot' : 'piece') + '</span><b class="num">' + (i.cost ? rs(i.cost) : '<span style="color:var(--amber)">not set</span>') + ' <i class="ti ti-pencil" style="color:var(--muted)"></i></b></div></div></div>' : row('Average cost', rs(i.cost))) + row('Stock value', rs(i.value)) : '') : '') + '</div>' +
     (edit && d.started && stkNeg(i) ? '<div class="neg-box"><b>' + stkQty(i.onHand, i.unit) + ' · below zero</b><p>Booked ' + stkQty(-i.onHand, i.unit) + ' more than the app had. Usually goods came but were not received in the app, or orders are linked to the wrong product.</p>' +
       '<div class="btns"><button class="btn pri" type="button" id="siNegIn"><i class="ti ti-truck-loading"></i>Goods came · Stock in</button><button class="btn" type="button" id="siNegLink"><i class="ti ti-link"></i>Check order links</button></div></div>' : '') +
     (edit ? '<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="siIn"><i class="ti ti-truck-loading"></i>Stock in</button><button class="btn" id="siAdj"><i class="ti ti-adjustments"></i>Adjust</button>' + (i.kind === 'Item' ? '<button class="btn" id="siCnt"><i class="ti ti-list-numbers"></i>Count</button>' : '') + '</div>'
@@ -7349,6 +7391,7 @@ function openStockItem(sku) {
   if (el('siCnt')) el('siCnt').onclick = function () { CNT.v = {}; CNT.all = true; CNT.q = sku; openStockCount(); }; // only this product (the search finds it by SKU)
   if (el('siDmg')) el('siDmg').onclick = function () { whReportDamaged(i); };
   if (el('siRe')) el('siRe').onclick = function () { openReorderEdit(i); };
+  if (el('siCost')) el('siCost').onclick = function () { openCostEdit(i); };
   if (el('siName')) el('siName').onclick = function () { openNameEdit(i); };
   if (el('siListed')) el('siListed').onclick = function () {
     var on = i.status !== 'Listed only';
@@ -10010,7 +10053,7 @@ function openReceive(p) {
     var lines = p.lines.map(function (l, k) { return { sku: l.sku, received: Number(el('panel').querySelector('[data-rq="' + k + '"]').value) || 0, rejected: Number(el('panel').querySelector('[data-rj="' + k + '"]').value) || 0 }; }).filter(function (x) { return x.received > 0; });
     if (!lines.length) { el('rvErr').textContent = 'Write how many arrived'; return; }
     el('rvGo').disabled = true;
-    api('appReceivePurchase', [TOKEN, { po: p.po, lines: lines, cargo: el('rvCargo').value, cargoPaid: true }], function (r) { toast('✅ Received · stock updates within 15 minutes'); STK.at = 0; purReload(function () { openPurchase(p.po); }, r); },
+    api('appReceivePurchase', [TOKEN, { po: p.po, lines: lines, cargo: el('rvCargo').value, cargoPaid: true }], function (r) { toast('✅ Received · stock updates within 15 minutes'); STK.at = 0; purReload(function () { openPurchase(p.po); if (r && (r.udhaar || []).length) askUdhaar(r.udhaar, p.po); }, r); },
       function (e) { el('rvGo').disabled = false; el('rvErr').textContent = (e && e.message) || 'Not saved'; });
   };
 }
