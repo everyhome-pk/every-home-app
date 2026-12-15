@@ -7038,13 +7038,18 @@ function openKitForm(sku) {
   var cur = sku ? by[sku] : null, curName = cur ? String(cur.name).split(' · ') : [];
   var st = { mode: 'one', name: cur ? curName[0] : '', variant: cur ? curName.slice(1).join(' · ') : '', parts: cur ? (d.kits[sku] || []).map(function (c) { return { sku: c[0], qty: c[1] }; }) : [],
     newParts: [], o1: { name: '', vals: [] }, o2: { name: '', vals: [] }, common: [], base: '', pend: null };
-  var items = function () { return d.items.filter(function (i) { return i.kind === 'Item'; }).map(function (i) { return { sku: i.sku, name: i.name }; }).concat(st.newParts.map(function (p, k) { return { sku: 'new:' + k, name: p.name + ' (new)' }; })); };
+  var pack = d.pack || {};
+  var items = function () { return d.items.filter(function (i) { return i.kind === 'Item'; }).map(function (i) { return { sku: i.sku, name: i.name }; })
+    .concat((d.spare || []).filter(function (i) { return !by[i.sku]; }).map(function (i) { return { sku: i.sku, name: i.name + ' (not in use yet)' }; }))
+    .concat(st.newParts.map(function (p, k) { return { sku: 'new:' + k, name: p.name + ' (new)' }; })); };
   var sel = function (attr, val) { return '<select ' + attr + '><option value="">Choose a part…</option>' + items().map(function (i) { return '<option value="' + esc(i.sku) + '"' + (i.sku === val ? ' selected' : '') + '>' + esc(i.name) + '</option>'; }).join('') + '<option value="__newpart">+ New part</option></select>'; };
   var partRows = function (list, tag) {
     return list.map(function (p, k) {
       return '<div class="btns" style="align-items:flex-end;margin-bottom:6px"><div class="fld" style="flex:3;margin:0">' + sel('data-' + tag + 's="' + k + '"', p.sku) + '</div>' +
-        '<div class="fld" style="flex:1;margin:0"><input data-' + tag + 'q="' + k + '" type="text" inputmode="decimal" value="' + (p.qty || 1) + '" aria-label="Quantity"></div>' +
-        '<button class="btn mini" type="button" data-' + tag + 'x="' + k + '" aria-label="Remove"><i class="ti ti-x"></i></button></div>';
+        (pack[p.sku] ? '<div class="fld" style="flex:1;margin:0"><input value="Auto" disabled aria-label="Quantity set by itself"></div>'
+          : '<div class="fld" style="flex:1;margin:0"><input data-' + tag + 'q="' + k + '" type="text" inputmode="decimal" value="' + (p.qty || 1) + '" aria-label="Quantity"></div>') +
+        '<button class="btn mini" type="button" data-' + tag + 'x="' + k + '" aria-label="Remove"><i class="ti ti-x"></i></button></div>' +
+        (pack[p.sku] ? '<small class="mnote" style="display:block;margin:-2px 0 8px">1 box holds ' + pack[p.sku] + ' sets · ORDI takes 1 box for every ' + pack[p.sku] + ' sets in an order (rounded up) by itself</small>' : '');
     }).join('') + '<button class="btn mini" type="button" data-' + tag + 'add><i class="ti ti-plus"></i>Add part</button>';
   };
   var combos = function () {
