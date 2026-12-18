@@ -11280,7 +11280,7 @@ el('btnClaim').onclick = fromMenu(function () { openClaims(); });
 var RVD = null;
 function fmtDate(ms) { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' }) : ''; }
 function rvBadge() { if (!can('users.manage')) return; api('getAppReviews', [TOKEN], function (d) { RVD = d; rvCount(); }, function () {}); }
-function rvCount() { var n = RVD ? RVD.waiting + RVD.toPay : 0; el('drNrev').textContent = n || ''; el('drNrev').hidden = !n; }
+function rvCount() { var n = RVD ? RVD.waiting + RVD.toPay + (RVD.refToSend || 0) : 0; el('drNrev').textContent = n || ''; el('drNrev').hidden = !n; }
 function openReviews(focus) {
   if (!RVD) { el('panel').innerHTML = '<h3>Reviews</h3>' + skList(3); openPanel(true); } else drawReviews(focus);
   api('getAppReviews', [TOKEN], function (d) { RVD = d; rvCount(); var h = el('panel').querySelector('h3'); if (h && h.textContent === 'Reviews') drawReviews(focus); },
@@ -11316,6 +11316,49 @@ function rvRef(r) {
     '<br><small class="mnote">' + state + (f.sent ? ' · sent ' + esc(fmtDate(f.sent)) + (f.by ? ' by ' + esc(f.by) : '') : '') + '</small></div>' +
     (f.wa && !fail ? '<a class="btn ' + (f.sent ? '' : 'pri') + '" target="_blank" data-rvw="' + esc(r.id) + '" href="' + esc(waLink(f.wa, f.text)) + '"><i class="ti ti-brand-whatsapp"></i>' + (f.sent ? 'Send again' : 'WhatsApp bhejein') + '</a>' : '') + '</div>';
 }
+// Referral Phase 2 (owner 2026-12-19): friends' orders with a referral code, and the referrer's reward when delivered
+function rfCard(x) {
+  var st = { Placed: 'On the way', Delivered: 'Delivered', Cancelled: 'Cancelled', Returned: 'Returned' }[x.status] || x.status;
+  var rw = '';
+  if (x.reward === 'Credit' && x.live) rw = '<div class="rv-ref"><div><i class="ti ti-gift"></i> Reward code <b class="mono">' + esc(x.rcode) + '</b>' +
+    '<button class="cn-copy" type="button" data-copy="' + esc(x.rcode) + '" aria-label="Copy code"><i class="ti ti-copy"></i></button>' +
+    '<br><small class="mnote">for ' + esc(x.ref) + (x.sent ? ' · sent ' + esc(fmtDate(x.sent)) + (x.by ? ' by ' + esc(x.by) : '') : ' · not sent yet') + '</small></div>' +
+    (x.wa ? '<a class="btn ' + (x.sent ? '' : 'pri') + '" target="_blank" data-rfw="' + esc(x.id) + '" href="' + esc(waLink(x.wa, x.text)) + '"><i class="ti ti-brand-whatsapp"></i>' + (x.sent ? 'Send again' : 'WhatsApp bhejein') + '</a>' : '') + '</div>';
+  else if (x.reward === 'Credit') rw = '<small class="mnote">Reward code for ' + esc(x.ref) + ' is being made in Shopify</small>';
+  else if (x.reward === 'Cash') rw = '<small class="mnote">' + esc(x.ref) + ' got ' + rs(RVD.refCash) + ' cash · ' + esc(fmtDate(x.paid)) + (x.paidBy ? ' by ' + esc(x.paidBy) : '') + '</small>';
+  else if (/^None/.test(x.reward)) rw = '<small class="mnote">No reward · ' + esc(x.reward.replace(/^None · /, '')) + '</small>';
+  else rw = '<small class="mnote">' + (x.isNew ? esc(x.ref) + ' gets the reward when this parcel is delivered' : esc(x.note || 'Not a new customer: no reward')) + '</small>';
+  var cash = x.reward === 'Credit' ? '<div class="btns" style="margin-top:8px"><button class="btn" type="button" data-rfc="' + esc(x.id) + '"><i class="ti ti-cash"></i>Wanted cash · JazzCash ' + rs(RVD.refCash) + ' sent</button></div>' : '';
+  return '<div class="card rv-c" id="rf_' + esc(x.id) + '"><div><b>#' + esc(x.order) + '</b> · ' + esc(x.friend) + (x.city ? ' · ' + esc(x.city) : '') + ' · ' + rs(x.total) +
+    '<br><small class="mnote">' + esc(st) + ' · code of ' + esc(x.ref) + ' (' + esc(x.code) + ')' + (x.isNew ? ' · new customer' : '') + '</small></div>' +
+    '<div style="margin-top:8px">' + rw + '</div>' + cash + '</div>';
+}
+function rfSection(d) {
+  var L = d.refs || []; if (!L.length) return '';
+  var send = L.filter(function (x) { return x.reward === 'Credit' && x.live && !x.sent; });
+  var rest = L.filter(function (x) { return send.indexOf(x) < 0; }).slice(0, 40);
+  return '<div id="rvRefs"></div>' + (send.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral rewards to send · ' + send.length + '</div>' + send.map(rfCard).join('') : '') +
+    (rest.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral orders · ' + rest.length + '</div>' + rest.map(rfCard).join('') : '');
+}
+// customer wanted cash: which account + wallet fee, then Finance Expense · Referral reward (W1 switches the code off)
+function rfCashForm(b) {
+  var id = b.getAttribute('data-rfc'), card = b.closest('.rv-c');
+  var old = card.querySelector('.rv-form'); if (old) { old.remove(); return; }
+  var accts = RVD.accounts || [], from = localStorage.getItem('eh_rvfrom'); if (accts.indexOf(from) < 0) from = RVD.from || accts[0];
+  var cash = RVD.refCash || 0, f = document.createElement('div'); f.className = 'rv-form';
+  f.innerHTML = '<div class="lb">Sent from which account?</div><div class="rv-acs">' + accts.map(function (a) { return '<button type="button" data-a="' + esc(a) + '"' + (a === from ? ' class="on"' : '') + '>' + esc(a) + '</button>'; }).join('') + '</div>' +
+    '<div class="lb">Wallet fee (if any)</div><div class="rv-fee"><span>Rs</span><input type="text" inputmode="numeric" placeholder="0" maxlength="3"><small class="mnote">from the same account</small></div>' +
+    '<small class="mnote" data-sum></small><div class="btns" style="margin-top:8px"><button class="btn" type="button" data-x>Cancel</button><button class="btn pri" type="button" data-ok><i class="ti ti-circle-check"></i>Save · paid</button></div>';
+  card.appendChild(f);
+  var inp = f.querySelector('input');
+  function fee() { return Number(inp.value.replace(/\D/g, '')) || 0; }
+  function sum() { var x = fee(); f.querySelector('[data-sum]').textContent = rs(cash + x) + ' leaves ' + from + ' · Finance: Referral reward' + (x ? ' + Bank & fees' : '') + ' · the reward code is switched off'; }
+  f.querySelectorAll('[data-a]').forEach(function (x) { x.onclick = function () { from = x.getAttribute('data-a'); f.querySelectorAll('[data-a]').forEach(function (y) { y.classList.toggle('on', y === x); }); sum(); }; });
+  inp.oninput = sum; sum();
+  f.querySelector('[data-x]').onclick = function () { f.remove(); };
+  f.querySelector('[data-ok]').onclick = function () { localStorage.setItem('eh_rvfrom', from); rvDo('appRefRewardCash', [TOKEN, id, from, fee()], 'Paid · ' + rs(cash) + ' from ' + from); };
+  f.scrollIntoView({ block: 'nearest' });
+}
 function drawReviews(focus) {
   var d = RVD, L = d.list, wait = L.filter(function (r) { return r.status === 'Waiting'; }), pay = L.filter(function (r) { return r.status === 'Approved' && r.cash > 0 && !r.paid; });
   var rest = L.filter(function (r) { return wait.indexOf(r) < 0 && pay.indexOf(r) < 0; });
@@ -11323,7 +11366,8 @@ function drawReviews(focus) {
   el('panel').innerHTML = '<h3>Reviews</h3><p>Customers review from the WhatsApp link. Approve real ones, good or bad; only approved reviews go on the store. Cash back: photo ' + rs(R.photo) + ' · voice ' + rs(R.voice) + ' · video ' + rs(R.video) + ', after approval.</p>' + rvReport(d) +
     (wait.length ? '<div class="sl-h" style="margin:12px 0 6px">To approve · ' + wait.length + '</div>' + wait.map(rvCard).join('') : '') +
     (pay.length ? '<div class="sl-h" style="margin:16px 0 6px">Cash back to send · ' + pay.length + '</div>' + pay.map(rvCard).join('') : '') +
-    (!wait.length && !pay.length ? '<div class="card empty"><i class="ti ti-circle-check"></i>Nothing to approve or pay</div>' : '') +
+    (!wait.length && !pay.length && !d.refToSend ? '<div class="card empty"><i class="ti ti-circle-check"></i>Nothing to approve or pay</div>' : '') +
+    rfSection(d) +
     (rest.length ? '<div class="sl-h" style="margin:16px 0 6px">All reviews · ' + rest.length + '</div>' + rest.slice(0, 60).map(rvCard).join('') : '') +
     '<div class="btns" style="margin-top:10px"><button class="btn" id="rvClose">Close</button><button class="btn" id="rvAdd"><i class="ti ti-plus"></i>Add old review</button></div>';
   if (!el('overlay').classList.contains('show')) openPanel(true);
@@ -11339,9 +11383,12 @@ function drawReviews(focus) {
   }; });
   P.querySelectorAll('[data-rvp]').forEach(function (b) { b.onclick = function () { rvPayForm(b); }; });
   P.querySelectorAll('[data-rvw]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-rvw'); setTimeout(function () { api('appReviewRefSent', [TOKEN, id], function (d) { RVD = d; }, function () {}); }, 300); }); });
+  P.querySelectorAll('[data-rfw]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-rfw'); setTimeout(function () { api('appRefRewardSent', [TOKEN, id], function (d) { RVD = d; rvCount(); }, function () {}); }, 300); }); });
+  P.querySelectorAll('[data-rfc]').forEach(function (b) { b.onclick = function () { rfCashForm(b); }; });
   P.querySelectorAll('[data-rrm]').forEach(function (b) { b.onclick = function () { RV_M = Math.max(0, Math.min(d.months.length - 1, RV_M + Number(b.getAttribute('data-rrm')))); drawReviews(); }; });
   // a waiting review's photo opens by itself (decide from what the customer sent)
   wait.slice(0, 3).forEach(function (r) { var b = P.querySelector('#rv_' + r.id + ' [data-rvf="photo"]'); if (b) rvMedia(b); });
+  if (focus === 'ref') focus = '', setTimeout(function () { var g = el('rvRefs'); if (g) g.scrollIntoView({ block: 'start' }); }, 50);
   if (focus) { var f = el('rv_' + focus); if (f) { f.scrollIntoView({ block: 'center' }); f.classList.add('flash'); } }
 }
 // cash back sent: which account it left (the bank or a partner's own account) + the wallet's sending fee (owner 2026-12-08)
