@@ -1039,6 +1039,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
   <button class="dr-user" id="drUser"><svg class="omark" aria-hidden="true"><use href="#ordiMark"/></svg><div><b id="drName">Every Home</b><small id="drStore">My profile · PIN</small></div><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--faint)"></i></button>
   <!-- WhatsApp / phone order: the agent fills the same form here, ORDI makes the Shopify order (orders.book) -->
   <button class="dr-i" id="btnNewOrder" hidden><i class="ti ti-shopping-cart-plus"></i>New order</button>
+  <button class="dr-i" id="btnLeads" hidden><i class="ti ti-shopping-cart-question"></i>Adhoore orders</button>
   <!-- 6 lines; a group opens in place (one at a time, remembered on this phone); the items inside keep their own handlers -->
   <button class="dr-i dr-g" data-g="rep" aria-expanded="false"><i class="ti ti-chart-histogram"></i><span>Reports</span><i class="ti ti-chevron-down dr-c"></i></button>
   <div class="dr-sub" data-gsub="rep" hidden>
@@ -1157,7 +1158,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-18'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-19'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -1521,6 +1522,7 @@ function applyPerms() {
   });
   el('btnDispatch').hidden = !can('parcels.view');
   el('btnNewOrder').hidden = !can('orders.book');
+  el('btnLeads').hidden = !can('orders.book');
   el('btnStock').hidden = !can('inventory.view');
   el('btnPack').hidden = !(can('parcels.view') || can('inventory.count') || can('inventory.edit'));
   el('btnMatch').hidden = !can('orders.book');
@@ -7830,6 +7832,44 @@ function newOrdDone(r) {
   el('noClose2').onclick = closePanel;
 }
 el('btnNewOrder').onclick = fromMenu(function () { openNewOrder(); });
+el('btnLeads').onclick = fromMenu(function () { openLeads(); });
+// ☰ Adhoore orders (2026-12-19): customers who filled the product-page form (phone at least) but did not order.
+// ORDI closes one by itself when that phone orders; the team calls / WhatsApps the rest and marks the result.
+var LEADS = null;
+function openLeads() {
+  if (!LEADS) { el('panel').innerHTML = '<h3>Adhoore orders</h3>' + skList(3); openPanel(true); } else drawLeads();
+  api('getAppCodLeads', [TOKEN], function (d) { LEADS = d; drawLeads(); },
+    function (e) { el('panel').innerHTML = '<h3>Adhoore orders</h3><div class="card empty">' + esc((e && e.message) || 'Could not load') + '</div>'; });
+}
+function drawLeads() {
+  var d = LEADS || { list: [] }, live = /^(Open|No answer|Call later)$/;
+  var todo = d.list.filter(function (x) { return live.test(x.state); }), done = d.list.filter(function (x) { return !live.test(x.state); });
+  var card = function (x) {
+    var wa = x.phone.replace(/\D/g, ''), open = live.test(x.state);
+    var msg = 'Assalam o Alaikum' + (x.name ? ' ' + x.name : '') + '! Aap ne ' + (d.store ? d.store + ' par ' : '') + 'order form bhara tha' + (x.items ? ' (' + x.items + ')' : '') + '. Kya hum aap ka order laga dein?';
+    return '<div class="card"><div class="h"><b>' + esc(x.name || 'No name yet') + (x.city ? ' · ' + esc(x.city) : '') + '</b><small>' + esc(ago(x.upd)) + '</small></div>' +
+      '<p class="mnote">' + esc([x.items, x.total ? rs(x.total) : ''].filter(Boolean).join(' · ') || 'No product yet') + '</p>' +
+      (x.address ? '<p class="mnote">' + esc(x.address) + '</p>' : '') +
+      (open ? (d.contact ? '<div class="btns"><a class="btn ton grow" href="tel:+' + esc(wa) + '"><i class="ti ti-phone"></i>Call</a><a class="btn ton grow" target="_blank" href="' + esc(waLink(wa, msg)) + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a></div>' : '<p class="mnote">' + esc(x.phone) + '</p>') +
+        '<div class="seg">' + (d.states || []).filter(function (k) { return k !== 'Ordered'; }).map(function (k) { return '<button type="button" data-ld="' + x.row + '" data-lt="' + esc(x.phone.slice(-2)) + '" data-ls="' + esc(k) + '" class="' + (x.state === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div>' +
+        (x.state !== 'Open' ? '<p class="mnote">' + esc(x.state + (x.by ? ' · ' + x.by : '') + (x.note ? ' · ' + x.note : '')) + '</p>' : '')
+      : '<p class="mnote">' + esc(x.state + (x.order ? ' · ' + x.order : '') + (x.by ? ' · ' + x.by : '')) + '</p>') + '</div>';
+  };
+  el('panel').innerHTML = '<h3>Adhoore orders</h3><p>Form bhara, order nahi diya. Order aate hi ORDI khud band kar deta hai.</p>' +
+    (todo.length ? todo.map(card).join('') : '<div class="card empty"><i class="ti ti-circle-check"></i>Koi adhoora order nahi</div>') +
+    (done.length ? '<div class="pday"><span>LAST 7 DAYS · ' + done.length + '</span></div>' + done.map(card).join('') : '') +
+    '<div class="btns"><button class="btn" id="ldX">Close</button></div>';
+  openPanel(true);
+  el('ldX').onclick = closePanel;
+  el('panel').querySelectorAll('[data-ld]').forEach(function (b) {
+    b.onclick = function () {
+      var st = b.getAttribute('data-ls'), note = st === 'Call later' ? (prompt('Kab call karein? (optional)') || '') : '';
+      b.disabled = true;
+      api('appCodLeadSet', [TOKEN, Number(b.getAttribute('data-ld')), b.getAttribute('data-lt'), st, note], function (d) { LEADS = d; drawLeads(); toast('Saved'); },
+        function (e) { b.disabled = false; toast((e && e.message) || 'Save nahi hua'); });
+    };
+  });
+}
 
 el('btnStock').onclick = fromMenu(function () { openStock(''); });
 
@@ -10215,6 +10255,7 @@ function drawAlerts() {
       if (q('wh')) { openWarehouse(); return; }
       if (q('pack')) { openPacking(); return; }
       if (q('match')) { openMatch(); return; }
+      if (q('leads')) { openLeads(); return; }
       if (q('claim')) { openClaims(q('claim')); return; }
       if (q('rev')) { openReviews(q('rev')); return; }
       if (q('repl')) { openReplace(q('repl')); return; }
@@ -11333,11 +11374,31 @@ function rfCard(x) {
     '<br><small class="mnote">' + esc(st) + ' · code of ' + esc(x.ref) + ' (' + esc(x.code) + ')' + (x.isNew ? ' · new customer' : '') + '</small></div>' +
     '<div style="margin-top:8px">' + rw + '</div>' + cash + '</div>';
 }
+// codes for customers without a review (Phase 3): WhatsApp the own code once
+function rfInvite(x) {
+  return '<div class="card rv-c"><div><b>' + esc(x.name) + '</b>' + (x.order ? ' · #' + esc(x.order) : '') + '<br><small class="mnote">Parcel delivered · no review · own code</small></div>' +
+    '<div class="rv-ref"><div><i class="ti ti-gift"></i> <b class="mono">' + esc(x.code) + '</b><button class="cn-copy" type="button" data-copy="' + esc(x.code) + '" aria-label="Copy code"><i class="ti ti-copy"></i></button></div>' +
+    (x.wa ? '<a class="btn pri" target="_blank" data-rfi="' + esc(x.code) + '" href="' + esc(waLink(x.wa, x.text)) + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp bhejein</a>' : '') + '</div></div>';
+}
+// referral numbers: this month / all time
+function rfReport(d) {
+  var R = d.refRep; if (!R || !(R.all.codes || R.all.orders)) return '';
+  function col(o, t) { return '<div><small class="mnote">' + t + '</small>' +
+    '<div class="rr-l"><span>Codes given · sent</span><b>' + o.codes + ' · ' + o.sent + '</b></div>' +
+    '<div class="rr-l"><span>Friend orders · new</span><b>' + o.orders + ' · ' + o.fresh + '</b></div>' +
+    '<div class="rr-l"><span>Delivered · sales</span><b>' + o.delivered + ' · ' + rs(o.sales) + '</b></div>' +
+    '<div class="rr-l"><span>Friend discount</span><b>' + rs(o.discount) + '</b></div>' +
+    '<div class="rr-l"><span>Rewards (code · cash)</span><b>' + o.credit + ' · ' + o.cash + ' = ' + rs(o.cost) + '</b></div></div>'; }
+  return '<div class="card rv-rep" style="margin-top:16px"><div class="rr-h"><b><i class="ti ti-gift"></i> Referral</b></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">' + col(R.month, 'This month') + col(R.all, 'All time') + '</div></div>';
+}
 function rfSection(d) {
-  var L = d.refs || []; if (!L.length) return '';
+  var L = d.refs || [], I = d.invites || [];
+  var head = rfReport(d) + (I.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral codes to send · ' + I.length + '</div>' + I.slice(0, 30).map(rfInvite).join('') : '');
+  if (!L.length) return '<div id="rvRefs"></div>' + head;
   var send = L.filter(function (x) { return x.reward === 'Credit' && x.live && !x.sent; });
   var rest = L.filter(function (x) { return send.indexOf(x) < 0; }).slice(0, 40);
-  return '<div id="rvRefs"></div>' + (send.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral rewards to send · ' + send.length + '</div>' + send.map(rfCard).join('') : '') +
+  return '<div id="rvRefs"></div>' + head + (send.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral rewards to send · ' + send.length + '</div>' + send.map(rfCard).join('') : '') +
     (rest.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral orders · ' + rest.length + '</div>' + rest.map(rfCard).join('') : '');
 }
 // customer wanted cash: which account + wallet fee, then Finance Expense · Referral reward (W1 switches the code off)
@@ -11384,6 +11445,7 @@ function drawReviews(focus) {
   P.querySelectorAll('[data-rvp]').forEach(function (b) { b.onclick = function () { rvPayForm(b); }; });
   P.querySelectorAll('[data-rvw]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-rvw'); setTimeout(function () { api('appReviewRefSent', [TOKEN, id], function (d) { RVD = d; }, function () {}); }, 300); }); });
   P.querySelectorAll('[data-rfw]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-rfw'); setTimeout(function () { api('appRefRewardSent', [TOKEN, id], function (d) { RVD = d; rvCount(); }, function () {}); }, 300); }); });
+  P.querySelectorAll('[data-rfi]').forEach(function (b) { b.addEventListener('click', function () { var c = b.getAttribute('data-rfi'); setTimeout(function () { api('appRefCodeSent', [TOKEN, c], function (d) { RVD = d; rvCount(); drawReviews(); }, function () {}); }, 300); }); });
   P.querySelectorAll('[data-rfc]').forEach(function (b) { b.onclick = function () { rfCashForm(b); }; });
   P.querySelectorAll('[data-rrm]').forEach(function (b) { b.onclick = function () { RV_M = Math.max(0, Math.min(d.months.length - 1, RV_M + Number(b.getAttribute('data-rrm')))); drawReviews(); }; });
   // a waiting review's photo opens by itself (decide from what the customer sent)
@@ -12159,6 +12221,7 @@ function start() {
   var qwh = qs.get('wh'), qpk = qs.get('pack') || qs.get('partner') || qs.get('match') || qs.get('repl') || qs.get('claim');
   if (qwh && (can('inventory.count') || can('users.manage'))) setTimeout(openWarehouse, 600);
   if (qs.get('match') && can('orders.book')) setTimeout(openMatch, 900);
+  if (qs.get('leads') && can('orders.book')) setTimeout(openLeads, 900);
   if (qs.get('claim') && can('claims.decide')) setTimeout(function () { openClaims(qs.get('claim')); }, 900);
   if (qs.get('rev') && can('users.manage')) setTimeout(function () { openReviews(qs.get('rev')); }, 900);
   if (qs.get('repl') && (can('orders.tag') || can('orders.book'))) setTimeout(function () { openReplace(qs.get('repl')); }, 900);
