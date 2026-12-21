@@ -387,6 +387,41 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
 .cpin-i{flex:none}
 @media (min-width:901px) and (max-width:1249px){.mdl .mh1{gap:5px}.mdl .mh .big{font-size:13px}.mdl .mcity2{min-width:36px;font-size:12.5px}.mdl .mpos{gap:3px;font-size:12px}.mdl .mpos button{width:24px}.mdl .cp{width:22px}.mdl .mx{padding:2px 3px}}
 @media (max-width:900px){.n-tb td.n-id{display:flex;align-items:center;overflow:visible}.n-id .unr{margin:0}}
+/* ---- 2026-12-22 (owner): the part above the messages is light and small (header, latest scan, request in one line each), so
+   more of the chat is in sight ---- */
+.mdl{--h-bg:#fff;--h-ink:#1F2937;--h-sub:#5B6872;--h-line:#E3E8EB;--h-teal:#007D74;--h-tint:#E8F3F0;--h-hov:#EEF2F3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mdl{--h-bg:#182126;--h-ink:#E4E9EA;--h-sub:#9AA8AD;--h-line:#27333A;--h-teal:#3CC7B5;--h-tint:#16332F;--h-hov:#22303A}}
+:root[data-theme=dark] .mdl{--h-bg:#182126;--h-ink:#E4E9EA;--h-sub:#9AA8AD;--h-line:#27333A;--h-teal:#3CC7B5;--h-tint:#16332F;--h-hov:#22303A}
+:root .mdl .mh,:root:not([data-theme=light]) .mdl .mh,:root[data-theme=dark] .mdl .mh{background:var(--h-bg)!important;color:var(--h-ink);box-shadow:inset 0 2px 0 var(--h-teal)!important;border-bottom:1px solid var(--h-line);padding:6px 10px 5px;gap:3px}
+.mdl .mh1{gap:4px}.mdl .mh2{gap:4px}.mcity2 span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mdl .mh .big{color:var(--h-ink);font-size:13px;font-weight:600}.mdl .mcity2{color:var(--h-ink);font-size:12.5px;gap:3px;min-width:36px}.mdl .mcity2 svg{color:var(--h-teal);width:12px;height:12px}
+.mdl .mpos{gap:3px;font-size:12px;color:var(--h-sub)}.mdl .mpos b{color:var(--h-sub);font-weight:500}
+.mdl .mpos button{width:21px;height:22px;border-radius:5px;font-size:13px;background:var(--h-hov)!important;color:var(--h-ink)!important}.mdl .mpos button:hover{background:var(--h-tint)!important;color:var(--h-teal)!important}
+.mdl .mx,.mdl .back{color:var(--h-sub)}.mdl .mx{font-size:14px;padding:2px 5px}.mdl .mx:hover{background:var(--h-hov);color:var(--h-ink)}
+.mdl .cp{width:24px;height:22px;border-radius:5px;color:var(--h-sub)}.mdl .cp svg{width:14px;height:14px}.mdl .cp:hover{background:var(--h-hov);color:var(--h-teal)}
+.mdl .hc{height:18px;padding:0 7px;font-size:11px;background:var(--h-hov);color:var(--h-sub)}.mdl .hc::before{width:5px;height:5px;margin-right:5px}
+:root .mdl .hc.kind,:root:not([data-theme=light]) .mdl .hc.kind,:root[data-theme=dark] .mdl .hc.kind{background:var(--h-tint);color:var(--h-teal);font-weight:600}
+.mdl .ctk{padding:0 10px;background:var(--h-bg);border-bottom:1px solid var(--h-line)}
+.ck1{display:flex;align-items:center;gap:7px;height:25px;font-size:12px;color:var(--ink)}.ck1 .tx{font-weight:500}
+.ck1 .d{width:7px;height:7px;border-radius:50%;background:#B4B2A9;flex:none}.ck1.g .d{background:#1D9E75}.ck1.o .d{background:#0F6E56}.ck1.r .d{background:#E24B4A}.ck1.a .d{background:#EF9F27}
+.ck1.r .tx{color:#B91C1C}.ck1.a .tx{color:#B45309}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ctk .r .tx{color:#F08A80}:root:not([data-theme=light]) .ctk .a .tx{color:#E0A84C}}:root[data-theme=dark] .ctk .r .tx{color:#F08A80}:root[data-theme=dark] .ctk .a .tx{color:#E0A84C}
+.ckh{position:relative;flex:none;display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 4px 0 7px;border:0;border-radius:5px;background:var(--h-tint);color:var(--h-teal);font:600 11px Inter,sans-serif;cursor:pointer}.ckh i{font-style:normal;font-weight:500}
+.chv{width:12px;height:12px;flex:none}[aria-expanded=true]>.chv{transform:rotate(180deg)}
+.mdl .ctk ul,.mdl .ctk:has([aria-expanded=true]) ul{max-height:120px;padding:2px 0 4px;border-top:1px solid var(--h-line)}
+.mdl .cpin{padding:4px 6px 4px 10px;gap:7px;align-items:flex-start;font-size:12px;line-height:18px}.mdl .cpin-i::before{width:13px;height:13px;margin-top:2px}
+.cpt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mdl .cpin .cpt b,.mdl .cpin .cpt span,.mdl .cpin:hover .cpt span,.mdl .cpin:active .cpt span{display:inline;overflow:visible}.cpt b::after{content:': '}.cpt em{font-style:normal}.cpin:not(.open) .cpt em{display:none}
+.cpin.mo{cursor:pointer}.cpin.open .cpt{white-space:normal;overflow-wrap:anywhere;max-height:126px;overflow-y:auto}
+.cpx{display:none;position:relative;flex:none;width:20px;height:18px;padding:0;border:0;background:none;color:var(--h-sub);cursor:pointer;align-items:center;justify-content:center}.cpin.mo .cpx{display:inline-flex}
+@media (min-width:901px) and (max-width:1249px){.mdl .mh1{gap:3px}.mdl .mh .big{font-size:12px}.mdl .mpos{gap:2px;font-size:11px}.mdl .mpos button{width:20px}.mdl .cp{width:20px}.mdl .mx{padding:2px}.mdl .mcity2{font-size:12px}}
+.ckh:focus-visible,.cpx:focus-visible,.mdl .mh button:focus-visible{outline:2px solid var(--h-teal);outline-offset:-1px}
+@media (max-width:900px){
+  .mdl .mh{padding:4px 10px 5px}.mdl .mh1{height:32px}.mdl .mh .big{font-size:14.5px}.mdl .mcity2{font-size:13.5px}
+  .mdl .back,.mdl .cp{position:relative;height:32px}.mdl .back{font-size:24px;min-width:32px}.mdl .cp{width:32px}.mdl .cp svg{width:16px;height:16px}
+  .mdl .back::after,.mdl .cp::after,.ckh::after,.cpx::after{content:'';position:absolute;inset:-6px -4px}
+  .mdl .hc{height:19px;font-size:11.5px}.ck1{height:28px;font-size:12.5px}.ckh{height:22px;font-size:11.5px;padding:0 5px 0 8px}
+  .mdl .ctk ul,.mdl .ctk:has([aria-expanded=true]) ul{max-height:150px}.mdl .cpin{font-size:12.5px;padding-top:5px;padding-bottom:5px}
+}
 </style>
 </head>
 <body>
@@ -566,7 +601,7 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
     $('wrap').innerHTML = html; $('wrap').style.setProperty('--cw', chatW() + '%'); DRAWN = { key: key, sel: SEL };
     tw = $('tblw'); if (tw) { tw.scrollTop = top; if (!same && desk()) { var s = tw.querySelector('tr.sel'); if (s) showRow(tw, s); } }
     wireQ();
-    var tk = document.querySelector('.ctk ul'); if (tk) tk.scrollTop = tk.scrollHeight; // the newest scan is the last one
+    pinFit();
     if (foc && $(foc[0]) && (same || !/^(words|who)$/.test(foc[0]))) { var f = $(foc[0]); f.focus({ preventScroll: true }); try { f.setSelectionRange(foc[1], foc[2]); } catch (e) {} }
   }
   function showRow(tw, r) { var t = r.offsetTop - 27, b = r.offsetTop + r.offsetHeight; if (t < tw.scrollTop) tw.scrollTop = t; else if (b > tw.scrollTop + tw.clientHeight) tw.scrollTop = b - tw.clientHeight; }
@@ -656,10 +691,9 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
   // one chat line per history step: their team right, the store left, the rest centre cards; day chips; the answer just
   // saved shows at once; a line at the end says whose turn it is
   var NAMEED = false;
-  // tracking list on top of the chat (user 2026-11-29, the same as the store's NDR chat): every scan as a small dot line,
-  // today's and yesterday's in sight (else the last 2), older ones folded into "⋯ n earlier scans"; the chat keeps only
-  // the failed / return lines
-  var TRKA = {};
+  // the parcel's tracking above the chat (owner 2026-12-22): only the latest scan in one line; the older ones open under it
+  // with History, newest first; the chat keeps only the failed / return lines
+  var TRKA = {}, PINX = {}, CHEV = '<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function trkItems(x) { return (x.history || []).filter(function (e) { return /^Tracking/.test(String(e.who || '')); }).slice().sort(function (a, b) { return a.ms - b.ms; }); }
   function trkHtml(x) {
     var t = trkItems(x); if (!t.length) return '';
@@ -667,25 +701,29 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
     var yest = (function () { var d = new Date(D.today + 'T12:00:00'); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); })();
     var rows = t.map(function (e) { var w = String(e.what || ''); return { e: e, d: pk(e.ms), w: w.replace(/^Attempt failed/, 'Failed'),
       c: e.k === 'bad' ? (/return/i.test(w) ? 'a' : 'r') : e.k === 'ok' ? 'o' : /return/i.test(w) ? 'a' : /^(Arrived|On the way|With the courier)/.test(w) ? 'n' : 'g' }; });
-    var recent = rows.filter(function (r) { return r.d === D.today || r.d === yest; }); if (!recent.length) recent = rows.slice(-2);
-    var old = rows.length - recent.length, all = !!TRKA[x.id], list = all ? rows : recent, last = '', h = '';
-    if (old) h += '<li class="er" role="button" tabindex="0" aria-expanded="' + all + '" data-trk="' + esc(x.id) + '"><span class="d"></span><span class="tx">' + (all ? '▴ Hide ' + old + ' earlier scan' : '▾ Show ' + old + ' earlier scan') + (old > 1 ? 's' : '') + '</span></li>';
-    list.forEach(function (r, i) {
-      var first = r.d !== last; last = r.d;
-      var dl = r.d === D.today ? 'Today' : r.d === yest ? 'Yesterday' : dayName(r.d);
-      var tm = String(r.e.when || '').replace(/^.*,\s*/, '');
-      h += '<li class="' + r.c + (first && (i || old) ? ' nd' : '') + '"><span class="d"></span><span class="tx">' + esc(r.w) + '</span><span class="tm">' + (first ? '<b>' + esc(dl) + '</b> · ' : '') + esc(tm) + '</span></li>';
-    });
-    return '<div class="ctk" id="ctrk"><ul>' + h + '</ul></div>';
+    var dl = function (r) { return r.d === D.today ? 'Today' : r.d === yest ? 'Yesterday' : dayName(r.d); }, tm = function (r) { return String(r.e.when || '').replace(/^.*,\s*/, ''); };
+    var li = function (r, i, a) { return '<li class="' + r.c + '"><span class="d"></span><span class="tx" title="' + esc(r.w) + '">' + esc(r.w) + '</span><span class="tm">' + (!i || a[i - 1].d !== r.d ? '<b>' + esc(dl(r)) + '</b> · ' : '') + esc(tm(r)) + '</span></li>'; };
+    var now = rows.pop(), old = rows.reverse(), all = !!TRKA[x.id] && old.length > 0;
+    // closed: only the day (today: the time), so the status itself has room; the full time is there once History is open
+    var day = '<b>' + esc(dl(now).replace(/^[A-Z][a-z]{2} (?=\d)/, '')) + '</b>', when = all || !old.length ? day + ', ' + esc(tm(now)) : now.d === D.today ? esc(tm(now)) : day;
+    return '<div class="ctk" id="ctrk"><div class="ck1 ' + now.c + '"><span class="d"></span><span class="tx" title="' + esc(now.w) + '">' + esc(now.w) + '</span><span class="tm" title="' + esc(dl(now) + ', ' + tm(now)) + '">' + when + '</span>' +
+      (old.length ? '<button type="button" class="ckh" data-trk="' + esc(x.id) + '" aria-expanded="' + all + '" title="' + (all ? 'Hide' : 'Show') + ' ' + old.length + ' older scan' + (old.length > 1 ? 's' : '') + '">History <i>' + old.length + '</i>' + CHEV + '</button>' : '') + '</div>' +
+      (all ? '<ul>' + old.map(li).join('') + '</ul>' : '') + '</div>';
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-trk]'); if (!b) return;
     var id = b.getAttribute('data-trk'), x = D && find(id); if (!x) return;
     TRKA[id] = !TRKA[id]; var box = $('ctrk'); if (box) box.outerHTML = trkHtml(x);
+    var nb = document.querySelector('[data-trk]'); if (nb) nb.focus({ preventScroll: true });
   });
-  document.addEventListener('keydown', function (ev) {
-    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest && ev.target.closest('[data-trk]')) { ev.preventDefault(); ev.target.click(); }
+  // the pinned request is one line; when it does not fit, a tap opens the whole text (and closes it again)
+  function pinFit() { var p = document.querySelector('.cpin'), t = p && p.querySelector('.cpt'); if (t && !p.classList.contains('open')) p.classList.toggle('mo', t.scrollWidth > t.clientWidth + 1); }
+  document.addEventListener('click', function (ev) {
+    var p = ev.target.closest && ev.target.closest('.cpin.mo'); if (!p || String(window.getSelection() || '')) return;
+    var on = PINX[SEL] = !PINX[SEL]; p.classList.toggle('open', on); p.querySelector('.cpx').setAttribute('aria-expanded', on); pinFit();
   });
+  window.addEventListener('resize', pinFit);
+  document.addEventListener('pointerup', function () { setTimeout(pinFit, 0); });
   function chatBody(x, isOpen) {
     var h = '', day = '', prev = '', pk = function (ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }); };
     var yest = (function () { var t = new Date(D.today + 'T12:00:00'); t.setDate(t.getDate() - 1); return t.toISOString().slice(0, 10); })();
@@ -749,8 +787,8 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
     var maxA = D.maxAttempts || 3, wait = isOpen ? pendCls(x.hours, x.kind).trim() : '';
     var h = '<div class="mdl-bg" data-close></div><div class="mdl k-' + esc(x.kind) + '" role="dialog" aria-label="' + esc(x.cn) + '"><div class="mh">' +
       '<div class="mh1"><button class="back" data-close aria-label="Back">‹</button><div class="big">' + esc(x.cn) + '</div><button class="cp" data-copy="' + esc(x.cn) + '" aria-label="Copy tracking ID" title="Copy tracking ID"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>' +
-      '<span class="mcity2" dir="auto" title="' + esc(x.city) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' + esc(x.city || 'City not given') + '</span>' +
-      '<div class="sp"></div>' + (i >= 0 ? '<span class="mpos"><b>' + (i + 1) + ' of ' + ORDER.length + '</b><button data-step="-1" aria-label="Previous" title="Previous (↑ key)">↑</button><button data-step="1" aria-label="Next" title="Next (↓ key)">↓</button></span>' : '') +
+      '<span class="mcity2" dir="auto" title="' + esc(x.city) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>' + esc(x.city || 'City not given') + '</span></span>' +
+      '<div class="sp"></div>' + (i >= 0 ? '<span class="mpos"><b title="' + (i + 1) + ' of ' + ORDER.length + '">' + (i + 1) + '/' + ORDER.length + '</b><button data-step="-1" aria-label="Previous" title="Previous (↑ key)">↑</button><button data-step="1" aria-label="Next" title="Next (↓ key)">↓</button></span>' : '') +
       '<button class="mx" data-close aria-label="Close">✕</button></div>' +
       '<div class="mh2"><span class="hc kind">' + esc(k.label) + '</span>' +
       (x.attempts ? '<span class="hc' + (x.attempts >= maxA ? ' r' : '') + '">Attempts ' + x.attempts + ' of ' + maxA + '</span>' : '') +
@@ -765,7 +803,7 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
     // the customer's words are joined in when the request does not already hold them; up to 3 lines, never a hover jump
     var pinTxt = x.kind === 'proof' ? x.ask : [x.ask, x.says && x.kind !== 'return' && (!x.ask || String(x.ask).indexOf(x.says) === -1) ? x.says : '', x.kind === 'return' && x.says ? 'Reason: ' + x.says : ''].filter(Boolean).join(' · ');
     h += trkHtml(x);
-    if (pinTxt) h += '<div class="cpin"><span class="cpin-i" aria-hidden="true"></span><div><b>' + esc(D.store) + (x.kind === 'claim' ? ' · Claim' : ' · Request') + (x.from ? ' by ' + esc(x.from) : '') + '</b><span>' + esc(pinTxt) + '</span></div></div>';
+    if (pinTxt) h += '<div class="cpin' + (PINX[x.id] ? ' mo open' : '') + '"><span class="cpin-i" aria-hidden="true"></span><div class="cpt"><b><em>' + esc(D.store) + ' · </em>' + (x.kind === 'claim' ? 'Claim' : 'Request') + (x.from ? '<em> by ' + esc(x.from) + '</em>' : '') + '</b><span>' + esc(pinTxt) + '</span></div><button type="button" class="cpx" aria-label="Whole request" aria-expanded="' + !!PINX[x.id] + '">' + CHEV + '</button></div>';
     // a claim: the store's photo of the returned parcel and the product's own photo (user 2026-11-15)
     if (x.kind === 'claim' && (x.ourPhoto || x.product)) h += '<div class="cph">' +
       (x.ourPhoto ? '<a class="cph-i" id="cpOur" data-id="' + esc(x.id) + '" target="_blank" rel="noopener"><span class="cph-l">Loading…</span><b>As it came back</b></a>' : '') +
