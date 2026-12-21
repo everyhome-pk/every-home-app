@@ -348,9 +348,9 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
   .n-tools.open select{display:block;max-width:none;width:100%;height:44px;font-size:16px}
   .n-sub{padding:0 6px;overflow-x:auto;scrollbar-width:none}.n-sub::-webkit-scrollbar{display:none}.n-sub button{min-height:44px;font-size:13.5px;padding:0 10px}.n-sub button.on{background:none;box-shadow:inset 0 -2px 0 var(--n-teal);border-radius:0}
   .n-tb,.n-tb tbody{display:block}.n-tb thead,.n-tb colgroup{display:none}
-  .n-tb tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 12px 8px;border-bottom:1px solid var(--n-line);font-size:13px}
-  .n-tb td{display:block;height:auto;padding:0;border:0;line-height:1.35}.n-tb .n-no{display:none}
-  .n-id{font-size:14.5px}.n-id b{font-weight:600}.n-cp{width:36px;height:28px;vertical-align:-8px}
+  .n-tb tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:5px 12px 6px;border-bottom:1px solid var(--n-line);font-size:13px}
+  .n-tb td{display:block;height:auto;padding:0;border:0;line-height:1.3}.n-tb .n-no{display:none}
+  .n-id{font-size:14.5px}.n-id b{font-weight:600}.n-cp{width:36px;height:22px;position:relative}.n-cp::after{content:'';position:absolute;inset:-6px 0 -6px} /* 70 px rows (owner 2026-12-22): the button is lower, its touch area is not */
   .n-tb td.n-rs{grid-column:2;grid-row:1;align-self:center;text-align:right}.n-tb td.n-id{grid-column:1;grid-row:1}
   .n-tb td.n-ct{grid-column:1;grid-row:2}.n-tb td.n-kd{grid-column:2;grid-row:2;text-align:right;color:var(--n-sub)}.n-tb td.n-st{grid-column:1/-1;grid-row:3;color:var(--n-sub)}.n-tb td.n-dt{display:none}
   .n-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom));font-size:12px;border-top:0}.n-foot button{min-height:44px;font-size:13px}.n-foot button.n-rst{display:none}
@@ -386,7 +386,7 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
 .mdl{color:var(--ink)}
 .cpin-i{flex:none}
 @media (min-width:901px) and (max-width:1249px){.mdl .mh1{gap:5px}.mdl .mh .big{font-size:13px}.mdl .mcity2{min-width:36px;font-size:12.5px}.mdl .mpos{gap:3px;font-size:12px}.mdl .mpos button{width:24px}.mdl .cp{width:22px}.mdl .mx{padding:2px 3px}}
-@media (max-width:900px){.n-tb td.n-id{display:flex;align-items:center}.n-id .unr{margin:0}}
+@media (max-width:900px){.n-tb td.n-id{display:flex;align-items:center;overflow:visible}.n-id .unr{margin:0}}
 </style>
 </head>
 <body>
@@ -570,7 +570,7 @@ body.n-drag{cursor:col-resize;user-select:none;-webkit-user-select:none}
     if (foc && $(foc[0]) && (same || !/^(words|who)$/.test(foc[0]))) { var f = $(foc[0]); f.focus({ preventScroll: true }); try { f.setSelectionRange(foc[1], foc[2]); } catch (e) {} }
   }
   function showRow(tw, r) { var t = r.offsetTop - 27, b = r.offsetTop + r.offsetHeight; if (t < tw.scrollTop) tw.scrollTop = t; else if (b > tw.scrollTop + tw.clientHeight) tw.scrollTop = b - tw.clientHeight; }
-  function chatW() { var n = Number(ls('cp2_chat')) || 35; return Math.min(55, Math.max(26, n)); }
+  function chatW() { var n = Number(ls('cp3_chat')) || 35; return Math.min(55, Math.max(26, n)); }
   // waiting lines first; sort (user 2026-11-14): oldest first (sent again first, then the longest waiting) or by city
   function sorted(list) {
     return list.slice().sort(function (a, b) {
@@ -1426,7 +1426,7 @@ function vnFile(id, fetchFn, ok, fail) {
     w[i] += d; w[i + 1] -= d; w = w.map(function (n) { return Number(n.toFixed(2)); }); ls(colKey(k), w.join(','));
     [].forEach.call(document.querySelectorAll('.n-tb[data-tb=' + k + '] col'), function (c, j) { c.style.width = w[j] + '%'; });
   }
-  function setChat(p) { ls('cp2_chat', p.toFixed(1)); $('wrap').style.setProperty('--cw', chatW() + '%'); }
+  function setChat(p) { ls('cp3_chat', p.toFixed(1)); $('wrap').style.setProperty('--cw', chatW() + '%'); }
   var DRG = null;
   document.addEventListener('pointerdown', function (e) {
     var r = e.target.closest && e.target.closest('[data-rz],[data-spl]'); if (!r || e.button) return;
@@ -1441,7 +1441,7 @@ function vnFile(id, fetchFn, ok, fail) {
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { if (DRG) { DRG = null; document.body.classList.remove('n-drag'); } }); });
   document.addEventListener('dblclick', function (e) {
     var r = e.target.closest && e.target.closest('[data-rz],[data-spl]'); if (!r) return; var tb = r.closest('.n-tb');
-    try { localStorage.removeItem(tb ? colKey(tb.dataset.tb) : 'cp2_chat'); } catch (er) {} render();
+    try { localStorage.removeItem(tb ? colKey(tb.dataset.tb) : 'cp3_chat'); } catch (er) {} render();
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;

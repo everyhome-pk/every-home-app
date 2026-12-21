@@ -1158,7 +1158,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-19'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-21'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -1971,17 +1971,17 @@ function openProofAsk(p) {
 }
 // Ask the courier about any parcel on their page: what to ask + our words (the courier reads Roman Urdu)
 function openPageAsk(p, first) {
-  var kinds = [['reattempt', 'Reattempt', 'Customer wants it · deliver again'], ['late', 'Late delivery', 'Trace it and deliver'], ['check', 'Status check', 'Where is it / POD'], ['return', 'Mark for return', 'Send it back to us']], pick = first || 'check';
+  var kinds = [['reattempt', 'Reattempt', 'Customer wants it · deliver again'], ['late', 'Late delivery', 'Trace it and deliver'], ['check', 'Status check', 'Where is it / POD']], pick = first || 'check';
   var draw = function () {
     el('panel').innerHTML = '<h3>Ask ' + esc(p.courier || 'courier') + '</h3><p>' + esc(p.cn) + ' · ' + esc(p.city || '') + ' · goes on the ' + esc(p.courier || '') + ' page within 5 minutes</p>' +
       '<div class="ag2">' + kinds.map(function (k) { return '<button class="' + (k[0] === pick ? 'on' : '') + '" data-pk="' + k[0] + '"><b>' + k[1] + '</b><small>' + k[2] + '</small></button>'; }).join('') + '</div>' +
-      '<div class="fld" style="margin-top:12px"><label>What should ' + esc(p.courier || 'the courier') + ' know?' + (pick === 'return' ? ' (optional)' : '') + '</label><textarea id="paW" rows="3" placeholder="' + (pick === 'check' ? 'e.g. Kal out for delivery tha, kya update hai? / Customer kehta hai mil gaya, status kya hai?' : 'e.g. Customer ghar par hai, kal 2 baje ke baad deliver karein') + '">' + esc(el('paW') ? el('paW').value : '') + '</textarea></div>' +
+      '<div class="fld" style="margin-top:12px"><label>What should ' + esc(p.courier || 'the courier') + ' know?</label><textarea id="paW" rows="3" placeholder="' + (pick === 'check' ? 'e.g. Kal out for delivery tha, kya update hai? / Customer kehta hai mil gaya, status kya hai?' : 'e.g. Customer ghar par hai, kal 2 baje ke baad deliver karein') + '">' + esc(el('paW') ? el('paW').value : '') + '</textarea></div>' +
       '<div class="btns" style="margin-top:12px"><button class="btn" id="paX">Cancel</button><button class="btn pri" id="paGo"><i class="ti ti-send"></i>Send to page</button></div>';
     el('panel').querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { pick = b.getAttribute('data-pk'); var w = el('paW').value; draw(); el('paW').value = w; }; });
     el('paX').onclick = closePanel;
     el('paGo').onclick = function () {
       var w = el('paW').value.trim();
-      if (pick !== 'return' && !w) { toast('Write what the courier should know'); return; }
+      if (!w) { toast('Write what the courier should know'); return; }
       api('appCpAsk', [TOKEN, p.cn, pick, w], function () { closePanel(); toast('Sent · on the ' + (p.courier || 'courier') + ' page within 5 minutes'); }, function (e) { toast('❌ ' + ((e && e.message) || 'Not sent')); });
     };
   };
@@ -3506,8 +3506,19 @@ function newCases() { var s = seenSet(); return N.data ? N.data.cases.filter(fun
 // To do = needs a call now: never called · no answer and the last call was 3+ hours ago · the courier's new attempt failed.
 // The NDR badge, the app icon number and the TO DO list all count exactly these.
 var CALL_AGAIN_HOURS = 3;
+// "Doesn't want it" / let it return (owner 2026-12-22): nothing goes to the courier, the case waits until the parcel comes
+// back; a request made after it (parcel page) counts again
+function letRet(c) { var t = N.data && N.data.couriers ? ticketOf(c) : null; return c.next === 'Let it return (RTO)' && c.sent !== 'Attempt failed' && !(t && t.type !== 'return'); }
+// saved on this phone: what we had asked for the parcel is over (the server and W1 close it too)
+function letRetNow(c) {
+  c.next = 'Let it return (RTO)'; c.sent = 'Not sent'; c.callBack = 0;
+  var co = (N.data.couriers || {})[c.courier], ob = (N.data.outbox || {})[c.courier] || {}, t = co && co.tickets && co.tickets[c.cn];
+  if (t && /^(reattempt|late|check|stop|return)$/.test(t.type)) delete co.tickets[c.cn];
+  ['reattempt', 'late', 'check', 'stop', 'return'].forEach(function (k) { if (ob[k]) ob[k] = ob[k].filter(function (x) { return x.cn !== c.cn; }); });
+}
 function isTodo(c) {
   if (c.next === 'Chase courier (late)' && c.sent !== 'Attempt failed') return false;
+  if (letRet(c)) return false;
   // its request is in the courier list or with the courier: nothing to do until the courier acts (user 2026-10-27)
   if (c.callBack && c.callBack <= Date.now()) return true;
   if (/^(Queued|Sent|Courier confirmed)$/.test(c.sent || '')) return false;
@@ -3613,7 +3624,7 @@ var NDR_GH = {
     ['stalled', 'clock-pause', 'Late delivery · ask courier', 'at the destination or with the rider for longer than usual'], ['transit', 'truck-delivery', 'On the way · running late', 'still travelling to the city · ask the courier to trace'],
     ['ready', 'send', 'In the courier list', 'request made · only the send is left']],
   wait: [['later', 'clock', 'Call back at their time', 'comes back to Call by itself, with a reminder'], ['wait', 'hourglass', 'Called · next try later', 'comes back to Call after 3 h'],
-    ['reattempt', 'repeat', 'Reattempt asked · waiting for the courier', ''], ['return', 'arrow-back-up', 'Return asked · waiting for the courier', ''], ['late', 'clock-exclamation', 'Asked to trace · waiting', ''], ['check', 'search', 'Status check · waiting', '']],
+    ['reattempt', 'repeat', 'Reattempt asked · waiting for the courier', ''], ['return', 'arrow-back-up', 'Customer refused · waiting for the return', 'nothing goes to the courier · it comes back by itself'], ['late', 'clock-exclamation', 'Asked to trace · waiting', ''], ['check', 'search', 'Status check · waiting', '']],
   closed: [['saved', 'circle-check', 'Saved', 'delivered after NDR'], ['returned', 'arrow-back-up', 'Returned / returning', ''], ['other', 'archive', 'Other', '']]
 };
 // a case's place on the screen: [tab, group] from its state (ndrSlot keeps the work rules; this only decides the tab)
@@ -3644,6 +3655,7 @@ function ndrSlot(c) {
   var k = caseType(c), t = ticketOf(c), ob = inOutbox(c), sentNow = t && SENT_NOW[t.type + '|' + c.cn];
   // one rule for the tabs (user 2026-11-09): Urgent = a return to stop with nothing asked yet; once asked it is in the list
   // or with the courier. "Asked" = an open request, not the desk word: a desk "Sent" stays behind after its request closed.
+  if (letRet(c)) return ['courier', 'return']; // ndrView puts it in Waiting
   var asked = !!ob || c.sent === 'Queued' || !!(t && (t.channel || sentNow));
   if (!asked && k === 'premature') return ['special', 'premature'];
   if (!asked && k === 'rto') return ['special', 'rtostop'];
@@ -3713,7 +3725,7 @@ function ndrSteps(c, slot) {
 }
 var NDR_TAG = {
   new: ['New', 'red'], noact: ['No action', 'red'], noreply: ['No answer', 'amber'], again: ['Call again', 'red'], later: ['', 'blue'], ready: ['In list', 'amber'], wait: ['Called', 'grey'],
-  replied: ['New reply', 'green'], reattempt: ['With courier', 'blue'], return: ['Return asked', 'blue'], late: ['Trace asked', 'blue'], check: ['Status check', 'blue'],
+  replied: ['New reply', 'green'], reattempt: ['With courier', 'blue'], return: ['Let it return', 'grey'], late: ['Trace asked', 'blue'], check: ['Status check', 'blue'],
   premature: ['Premature return', 'red'], rtostop: ['Return started', 'red'], stalled: ['No update', 'amber'], transit: ['On the way', 'amber']
 };
 // inGroup: shown under its group heading — then the tag appears only when it says more than the heading
@@ -4111,6 +4123,7 @@ function waRow(c, pinned) {
   else if (sl === 'noact') prev = '<span class="wa-red">' + esc(c.courier) + ' replied but did nothing in 24 h</span>';
   else if (sl === 'later' && c.callBack) prev = '<i class="ti ti-clock"></i> Call back ' + esc(cbAt(c.callBack));
   else if (t && (t.channel || c.sent === 'Queued')) prev = '<svg class="wa-tk" width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="' + (t && t.channel ? '#53BDEB' : '#8696A0') + '" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 6l3 3 6-8"></path><path d="M6 9l1 1 7-9"></path></svg> You: ' + esc((REQ_KIND[(t && t.type) || 'reattempt'] || 'Request') + (c.says ? ' · ' + c.says : ''));
+  else if (sl === 'return') prev = '<i class="ti ti-arrow-back-up"></i> ' + (/refus|cancel/i.test(c.outcome || '') ? 'Customer refused' : 'Let it return') + ' · waiting for the return';
   else if (c.watch) prev = esc(lateText(c.type));
   else prev = '<b>' + esc(c.courier) + ':</b> ' + esc(niceReason(c.reason || c.courierStatus) || c.courierStatus || 'delivery failed');
   var age = c.failedMs && !c.watch && (sl === 'new' || sl === 'again') ? Date.now() - c.failedMs : 0;
@@ -4299,7 +4312,7 @@ function waCompose(cn, preset, start) {
     var a = st.ans, note = String(st.words || '').replace(/\s+/g, ' ').trim();
     if (a === 'noans') return [st.why, note].filter(Boolean).join('. ');
     if (a === 'later') return ['Customer busy' + (st.cb ? ', call back ' + cbAt(Number(st.cb)) : ''), note].filter(Boolean).join('. ');
-    if (a === 'refuse') return 'Customer does not want the parcel' + (st.reason ? ': ' + st.reason.toLowerCase() : '') + (note ? '. ' + note : '') + '. Please return the parcel to us.';
+    if (a === 'refuse') return 'Customer does not want the parcel' + (st.reason ? ': ' + st.reason.toLowerCase() : '') + (note ? '. ' + note : '') + '.';
     if (a === 'check') return note || 'Customer kehta hai parcel mil gaya hai. Status confirm karein, POD share karein.';
     if (a === 'deliver') return note ? note.replace(/[.\s]*$/, '.') + (st.time ? ' (' + st.time + ')' : '') : 'Customer will receive the parcel' + (when() ? ' ' + when() : '') + '.';
     if (a === 'address') return note ? note.replace(/[.\s]*$/, '.') : (newAddr() && String(st.phone || '').trim() ? 'Naya pata aur phone' : String(st.phone || '').trim() ? 'Naya phone' : 'Naya pata') + ' diya hai.';
@@ -4312,13 +4325,13 @@ function waCompose(cn, preset, start) {
     var box = el('chBox'); if (!box) return;
     var old = box.querySelector('.wa-prev'); if (old) old.remove();
     if (!st.ans) return;
-    var goes = st.ans === 'deliver' || st.ans === 'other' || st.ans === 'refuse' || st.ans === 'check' || st.ans === 'address';
-    var txt = st.ans === 'refuse' ? 'Mark for return · ' + c.cn : (message() || '…') + (st.ans === 'address' && updated() ? '\n' + updated() : '');
+    var goes = st.ans === 'deliver' || st.ans === 'other' || st.ans === 'check' || st.ans === 'address';
+    var txt = (message() || '…') + (st.ans === 'address' && updated() ? '\n' + updated() : '');
     if ((st.ans === 'deliver' && String(st.words || '').trim()) || st.ans === 'other') txt = (st.day ? dayLong(st.day) + (st.time ? ', ' + st.time.toLowerCase() : '') + ' · ' : '') + txt;
     var wrap = box.querySelector('.ch-wrap') || box;
     // a draft, plainly not sent (user 2026-11-26): its own label, dashed and pale, no ticks; what tapping ➤ does under it
     wrap.insertAdjacentHTML('beforeend', '<div class="cm u wa-prev"><div class="cb"><span class="wp-h"><i class="ti ti-pencil"></i>Draft · not sent yet</span>' + esc(txt) +
-      '<span class="wp-f">' + (goes ? 'Goes to ' + esc(cour) + ' when you tap ➤' : 'Saved on the case when you tap ➤ · nothing goes to ' + esc(cour)) + '</span></div></div>');
+      '<span class="wp-f">' + (goes ? 'Goes to ' + esc(cour) + ' when you tap ➤' : st.ans === 'refuse' ? 'Saved when you tap ➤ · nothing goes to ' + esc(cour) + ', our open request is closed' : 'Saved on the case when you tap ➤ · nothing goes to ' + esc(cour)) + '</span></div></div>');
     requestAnimationFrame(function () { el('pgBody').scrollTop = el('pgBody').scrollHeight; });
   };
   // a plain message on the open query (no new request): it shows in the chat on both sides
@@ -4350,14 +4363,14 @@ function waCompose(cn, preset, start) {
     c.outcome = outcome; c.says = msg; c.callBack = cb; c.calls = (c.calls || 0) + 1; c.lastCall = 'just now'; c.lastCallMs = Date.now();
     if (req) { c.next = 'Escalate to courier'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
     if (chk) { c.next = 'Verify with courier'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
-    if (ret) { c.next = 'Let it return (RTO)'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
+    if (ret) letRetNow(c);
     lastCall = null; ackCase(cn);
     el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> Saving…</span></div>';
     api('saveAppNdrOutcome', [{ token: TOKEN, cn: cn, outcome: outcome, next: '', updated: updated(), reattempt: a === 'deliver' || a === 'other' ? st.day : '', sent: c.sent || 'Not sent', notes: c.notes || '', says: msg,
       send: req, ret: ret, check: chk, ask: '', call: true, callBack: cb }], function (r) {
       draftDel(cn); c.next = r.next; if (r.sent) c.sent = r.sent; snap('ndr', N.data); renderNdr(); updateBadge();
-      toast(r.returning ? cour + ' is already returning it · no request needed' : r.already ? 'Updated · the request now has the new answer'
-        : req || ret || chk ? (pageOnly() ? 'Sent · on the ' + cour + ' page within 5 minutes' : 'Request created · in the ' + cour + ' list') : cb ? 'Saved · call back ' + cbAt(cb) : 'Saved');
+      toast(r.already ? 'Updated · the request now has the new answer'
+        : ret ? 'Saved · nothing sent, the parcel comes back by itself' : req || chk ? (pageOnly() ? 'Sent · on the ' + cour + ' page within 5 minutes' : 'Request created · in the ' + cour + ' list') : cb ? 'Saved · call back ' + cbAt(cb) : 'Saved');
       openChat(cn); loadNdr(true);
     }, function (e) { Object.assign(c, JSON.parse(keep)); toast('Not saved: ' + ((e && e.message) || 'try again')); draw(); });
   };
@@ -4671,7 +4684,7 @@ var SHEET_TABS = [['deliver', 'Reattempt'], ['return', 'Mark for Return'], ['cla
 function sheetTabOf(type) { return type === 'return' ? 'return' : type === 'claim' || type === 'retlate' ? 'claim' : 'deliver'; }
 // the courier page counts each kind on its own (user 2026-11-14: the Trax message said 9 reattempts for 4: late and status
 // checks were counted with them, as on the old sheet's Reattempt tab)
-var PAGE_KINDS = [['stop', 'Stop Return & Redeliver'], ['reattempt', 'Reattempt Delivery'], ['late', 'Delayed Delivery'], ['check', 'Status Inquiry'], ['return', 'Mark for Return'], ['claim', 'Return Claim'], ['retlate', 'Delayed Return'], ['proof', 'Explain & Proof']];
+var PAGE_KINDS = [['stop', 'Stop Return & Redeliver'], ['reattempt', 'Reattempt Delivery'], ['late', 'Delayed Delivery'], ['check', 'Status Inquiry'], ['claim', 'Return Issue'], ['retlate', 'Late Return'], ['proof', 'Explain & Proof']];
 function msgTabs(name) { return shW(name) === 'page' ? PAGE_KINDS : SHEET_TABS; }
 function msgKey(name, type) { return shW(name) !== 'page' ? sheetTabOf(type) : PAGE_KINDS.some(function (k) { return k[0] === type; }) ? type : 'reattempt'; }
 function sheetCounts(name, reminder, extra) {
@@ -5036,7 +5049,7 @@ function voiceMeta(f, cb) {
 // "What is it about?" with every kind, the one that fits the parcel first (ticked); the choice is kept 30 min per parcel
 var CP_KINDS = [['reattempt', 'Reattempt delivery', 'Deliver it again'], ['stop', 'Stop the return', 'Customer wants it · do not send it back'],
   ['late', 'Late delivery', 'Trace it and deliver soon'], ['check', 'Status check', 'Where is it / was it delivered?'],
-  ['return', 'Mark for return', 'Send it back to us'], ['proof', 'Explain & proof', 'Rider, photo, call record']];
+  ['proof', 'Explain & proof', 'Rider, photo, call record']];
 function cpOpenOn(cn) { var c = N.data && ndrCaseOf(cn), tk = c ? ticketOf(c) : null; return !!(tk && /Sheet/.test(tk.channel || '')); }
 function cpKindFits(cn) {
   var c = (N.data && ndrCaseOf(cn)) || {}, p = findParcel(cn) || {}, st = c.shipStatus || p.status || '';
@@ -5928,7 +5941,7 @@ var NDR_ANS = [
   ['address', 'map-pin', 'New address', 'or new phone', 'var(--blue)'],
   ['later', 'clock', 'Busy · call later', 'they gave a time', 'var(--amber)'],
   ['noans', 'phone-off', 'No answer / off', 'call again', 'var(--muted)'],
-  ['refuse', 'ban', "Doesn't want it", 'ask to return', 'var(--red)'],
+  ['refuse', 'ban', "Doesn't want it", 'let it return', 'var(--red)'],
   ['other', 'pencil', 'Other', 'own words', 'var(--muted)'],
   // the customer says it came / asks where it is: a Status check on the courier's page (user 2026-11-18)
   ['check', 'zoom-question', 'Status check', 'says received · ask the courier', 'var(--blue)']
@@ -6000,7 +6013,7 @@ function openNdrForm(cn) {
       '<label>Try again at (optional)</label>' + grid('fCb', cbList, cbList.length || 1) +
       (c.wa ? '<a class="btn ac-wa" target="_blank" href="' + waLink(c.wa, '') + '"><i class="ti ti-brand-whatsapp"></i>Message ' + esc(first) + ' on WhatsApp</a>' : '') +
       (calls + 1 >= 3 ? '<div class="tk" style="margin:10px 0 0"><i class="ti ti-arrow-back-up"></i> ' + (calls + 1) + ' calls without an answer. Ask ' + esc(cour) + ' to return the parcel?</div>' : '') +
-      '<button class="btn' + (calls + 1 >= 3 ? ' danger' : '') + '" id="fRet" type="button" style="width:100%;margin-top:10px;height:42px"><i class="ti ti-arrow-back-up"></i>Ask ' + esc(cour) + ' to return it</button></div>' +
+      '<button class="btn' + (calls + 1 >= 3 ? ' danger' : '') + '" id="fRet" type="button" style="width:100%;margin-top:10px;height:42px"><i class="ti ti-arrow-back-up"></i>Let it return</button></div>' +
     '<div class="ac-box" id="dWhy" hidden><label>Why? (for our records)</label><div class="chips wrapc" id="fReason">' + NDR_REASONS.map(function (x) { return '<button class="chip" type="button" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>' +
     // own words, with every answer: for a request they ARE the courier's message, otherwise saved on the case
     '<div class="ac-box" id="dWords" hidden><label class="ac-lbl"><span id="fNoteL">Your own words (optional)</span><small id="fWordsTo"></small></label><textarea id="fNote" rows="2"></textarea><div class="ac-phr" id="fPhr"></div></div>' +
@@ -6077,7 +6090,7 @@ function openNdrForm(cn) {
     if (!w) return '';
     if (w.k === 'deliver') m = 'Customer will receive the parcel' + (when ? ' ' + when : '') + '.';
     if (w.k === 'address') m = (newAddr() && el('fNewPhone').value.trim() ? 'Naya pata aur phone' : el('fNewPhone').value.trim() ? 'Naya phone' : 'Naya pata') + ' diya hai.';
-    if (w.k === 'refuse') m = 'Customer does not want the parcel' + (st.reason ? ': ' + st.reason.toLowerCase() : '') + '. Please return the parcel to us.';
+    if (w.k === 'refuse') m = 'Customer does not want the parcel' + (st.reason ? ': ' + st.reason.toLowerCase() : '') + '.';
     if (w.k === 'check') m = 'Customer kehta hai parcel mil gaya hai. Status confirm karein, POD share karein.';
     if (note && w.k !== 'refuse') m = note.replace(/[.\s]*$/, '.') + (st.time ? ' (' + st.time + ')' : '');
     else if (w.k === 'other') m = '';
@@ -6086,7 +6099,6 @@ function openNdrForm(cn) {
   };
   // the lines the courier will get on WhatsApp (same builder as the courier list)
   var preview = function () {
-    if (st.ans === 'refuse') return ['Mark for Return', c.cn];
     if (st.ans === 'check') return ['Status Inquiry', c.cn + (c.city ? ' · ' + c.city : ''), message()];
     var it = { cn: c.cn, city: c.city, reattempt: st.ans === 'address' ? '' : st.day ? dayLong(st.day) : '', says: message(), newInfo: updated(), name: c.name, phone: c.phone };
     return obItem('reattempt', it, 0).replace(/\*/g, '').split('\n');
@@ -6105,11 +6117,11 @@ function openNdrForm(cn) {
     el('dDeliver').hidden = a !== 'deliver' && a !== 'other'; el('dAddr').hidden = a !== 'address'; el('dLater').hidden = a !== 'later';
     el('dNo').hidden = a !== 'noans'; el('dWhy').hidden = a !== 'refuse'; el('dWords').hidden = !a;
     el('fNoteL').textContent = a === 'other' ? 'What should ' + cour + ' do?' : 'Your own words (optional)';
-    el('fWordsTo').textContent = send || chk || a === 'refuse' ? 'sent to ' + cour : 'saved on the case';
+    el('fWordsTo').textContent = send || chk ? 'sent to ' + cour : 'saved on the case';
     el('fNote').placeholder = { deliver: 'e.g. Gate peeche hai, rider call kar ke aaye', address: 'e.g. Masjid ke saath wali gali', later: 'e.g. Office mein hai, 5 baje ke baad', noans: 'e.g. Bell ja rahi hai, uthaya nahi', refuse: 'e.g. Kisi aur se mangwa liya', other: 'Write it in your own words', check: 'e.g. Customer kehta hai 16 Nov ko mil gaya / kal out for delivery tha, kya update hai?' }[a] || '';
     el('fPrev').hidden = !a;
     if (a) {
-      var goes = send || chk || a === 'refuse';
+      var goes = send || chk;
       el('fPrev').classList.toggle('none', !goes);
       el('fPrevH').textContent = goes ? (chk ? 'Goes to ' + cour + ' · Status Inquiry' : 'Message to ' + cour + ' (WhatsApp)') : 'Nothing goes to ' + cour;
       el('fPrevT').innerHTML = (goes ? preview() : [message() || '—']).map(function (l, i) { return '<div' + (i === 0 && goes ? ' class="b"' : '') + '>' + esc(l) + '</div>'; }).join('');
@@ -6117,11 +6129,11 @@ function openNdrForm(cn) {
     var go = el('fGo');
     go.disabled = !a; go.className = 'btn ' + (a === 'refuse' ? 'danger' : 'pri');
     go.innerHTML = !a ? 'Pick what happened' : send ? (hasReq ? '<i class="ti ti-refresh"></i>Update ' + esc(cour) + ' request' : '<i class="ti ti-send"></i>Add to ' + esc(cour) + ' list')
-      : a === 'refuse' ? '<i class="ti ti-arrow-back-up"></i>Ask ' + esc(cour) + ' to return it'
+      : a === 'refuse' ? '<i class="ti ti-arrow-back-up"></i>Save · let it return'
       : chk ? '<i class="ti ti-zoom-question"></i>Ask ' + esc(cour) + ' for the status'
       : a === 'later' ? '<i class="ti ti-clock"></i>Save · call at ' + (st.cb ? pkTime(Number(st.cb)) : '…')
       : '<i class="ti ti-phone"></i>Save · ' + (st.cb ? 'try at ' + pkTime(Number(st.cb)) : 'call again later');
-    el('fSaveOnly').hidden = !(send || chk || a === 'refuse');
+    el('fSaveOnly').hidden = !(send || chk);
   };
   draw();
   if (editing) {
@@ -6131,7 +6143,7 @@ function openNdrForm(cn) {
   var save = function (send, ret, chkReq) {
     var a = st.ans, w = want(), msg = message();
     if (!a) { el('fErr').textContent = 'Pick what happened on the call'; return; }
-    if (ret && a === 'noans') msg = calls + 1 + ' calls, no answer' + (st.why && !/no answer/i.test(st.why) ? ' (' + st.why.toLowerCase() + ')' : '') + '. Please return the parcel to us.';
+    if (ret && a === 'noans') msg = calls + 1 + ' calls, no answer' + (st.why && !/no answer/i.test(st.why) ? ' (' + st.why.toLowerCase() + ')' : '') + '.';
     if (a === 'later' && !st.cb) { el('fErr').textContent = 'Pick when to call back'; return; }
     if (a === 'address' && !updated()) { el('fErr').textContent = 'Add the house number to the address, or write a new phone'; el('fNewAddr').focus(); return; }
     if (a === 'other' && !el('fNote').value.trim()) { el('fErr').textContent = 'Write what ' + cour + ' should do'; el('fNote').focus(); return; }
@@ -6141,17 +6153,16 @@ function openNdrForm(cn) {
     c.outcome = outcome; c.says = msg; c.callBack = cb; if (!editing) { c.calls = calls + 1; c.lastCall = 'just now'; c.lastCallMs = Date.now(); }
     if (send) { c.next = 'Escalate to courier'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
     if (chkReq) { c.next = 'Verify with courier'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
-    if (ret) { c.next = 'Let it return (RTO)'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
+    if (ret) letRetNow(c);
     var goNext = el('fNext').checked && nx;
     store('eh_nextcall', el('fNext').checked ? '1' : '0');
     closePanel(); renderNdr(); updateBadge();
-    toast(send || ret || chkReq ? 'Adding to ' + cour + ' list…' : 'Saving…');
+    toast(send || chkReq ? 'Adding to ' + cour + ' list…' : 'Saving…');
     api('saveAppNdrOutcome', [{ token: TOKEN, cn: c.cn, outcome: outcome, next: '', updated: upd, reattempt: a === 'deliver' || a === 'other' ? st.day : '',
       sent: c.sent || 'Not sent', notes: el('fNotes').value, says: msg, send: send, ret: !!ret, check: !!chkReq, ask: '', call: !editing, callBack: cb }], function (r) {
       c.next = r.next; if (r.sent) c.sent = r.sent; snap('ndr', N.data);
-      toast(r.returning ? cour + ' is already returning it · no request needed' :
-        r.already ? 'Updated · the ' + (REQ_KIND[r.already.type] || '').toLowerCase() + ' request ' + (r.already.channel ? 'on the ' + cour + ' ' + shW(cour) + ' now says the new answer (marked Updated)' : 'in the ' + cour + ' list has the new answer') :
-        send || ret || chkReq ? (pageOnly() ? 'Sent · on the ' + cour + ' page within 5 minutes' : 'Request created · in the ' + cour + ' list (not sent yet)') : cb ? 'Saved · call back ' + cbAt(cb) + ' (reminder on the phone)' : 'Saved');
+      toast(r.already ? 'Updated · the ' + (REQ_KIND[r.already.type] || '').toLowerCase() + ' request ' + (r.already.channel ? 'on the ' + cour + ' ' + shW(cour) + ' now says the new answer (marked Updated)' : 'in the ' + cour + ' list has the new answer') :
+        ret ? 'Saved · nothing sent, the parcel comes back by itself' : send || chkReq ? (pageOnly() ? 'Sent · on the ' + cour + ' page within 5 minutes' : 'Request created · in the ' + cour + ' list (not sent yet)') : cb ? 'Saved · call back ' + cbAt(cb) + ' (reminder on the phone)' : 'Saved');
       loadNdr(true);
     }, function (e) {
       Object.assign(c, JSON.parse(keep)); renderNdr(); updateBadge();
