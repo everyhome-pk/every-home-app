@@ -1162,7 +1162,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-21'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-22'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -1298,7 +1298,7 @@ function api(fn, args, ok, fail) {
 }
 function authFail(e) {
   if (!e || !/LOGIN_REQUIRED/.test(e.message || e)) return false;
-  TOKEN = ''; store('eh_token', ''); LOCKED = false; phoneClear(); showLogin(); return true;
+  TOKEN = ''; store('eh_token', ''); store('eh_push_day', ''); LOCKED = false; phoneClear(); showLogin(); return true;
 }
 
 // Numbers count up and bars grow only the FIRST time a screen is shown after the app opens (a real start: closed and
