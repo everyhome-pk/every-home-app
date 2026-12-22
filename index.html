@@ -1074,14 +1074,11 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
   <button class="dr-i" id="btnRev" hidden><i class="ti ti-star"></i><span>Reviews</span><em class="dr-n" id="drNrev" hidden></em></button>
   <button class="dr-i" id="btnMatch" hidden><i class="ti ti-link"></i><span>Courier parcels to match</span><em class="dr-n" id="drNmatch" hidden></em></button>
   <button class="dr-i" id="btnWh" hidden><i class="ti ti-package-import"></i><span>Warehouse</span><em class="dr-n" id="drNwh" hidden></em></button>
-  <button class="dr-i" id="btnTeam" hidden><i class="ti ti-users-group"></i>Team</button>
-  <button class="dr-i" id="btnHist" hidden><i class="ti ti-history"></i>Change history</button>
   <button class="dr-i" id="btnAdmin" hidden><i class="ti ti-shield-cog"></i>Admin Panel</button>
   <button class="dr-i dr-g" data-g="set" aria-expanded="false"><i class="ti ti-settings"></i><span>Settings</span><i class="ti ti-chevron-down dr-c"></i></button>
   <div class="dr-sub" data-gsub="set" hidden>
     <button class="dr-i" id="btnPush" hidden><i class="ti ti-bell-off"></i>Notifications · Off</button>
     <button class="dr-i" id="btnSync"><i class="ti ti-activity"></i>Data status</button>
-    <button class="dr-i" id="btnConn" hidden><i class="ti ti-plug-connected"></i>Connections</button>
     <button class="dr-i" id="btnBio" hidden><i class="ti ti-fingerprint"></i>Fingerprint login</button>
     <button class="dr-i" id="btnLock"><i class="ti ti-lock"></i>App lock · Off</button>
     <button class="dr-i" id="btnMode"><i class="ti ti-moon"></i>Dark mode</button>
@@ -1435,70 +1432,30 @@ function openSyncStatus() {
 }
 // Data status (user 2026-11-03, after a study of status pages — Atlassian Statuspage, status.io — and integration
 // health pages): one summary line from the worst state, one line per data source (last GOOD update + a word only when
-// something is wrong), problems first with what to do, tap a line = exact time, last note, cycle. Setup (webhook
-// links, Gmail) moved to Settings → Connections (owners).
+// something is wrong), problems first with what to do, tap a line = exact time, last note, cycle. Webhook links, Gmail
+// bills, errors and switches: Admin Panel → Connections / System health.
 function drawSyncStatus() {
   var box = el('syncBox'); if (!box) return;
   var jobs = ((SYNCD && SYNCD.jobs) || []).slice();
   var exact = function (ms) { return ms ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(ms)) : '—'; };
-  var hooks = {}; ((SYNCD && SYNCD.hooks) || []).forEach(function (h) { hooks[h.courier.toLowerCase()] = h; });
   var bad = jobs.filter(jobState), word = { key: 'login refused', failed: 'failing', late: 'not updating' };
   jobs.sort(function (x, y) { return (jobState(y) ? 1 : 0) - (jobState(x) ? 1 : 0); }); // problems first
   var newest = jobs.reduce(function (m, j) { return Math.max(m, j.ms || 0); }, 0);
   var seen = Object.keys(LOADED).map(function (k) { return LOADED[k]; }), oldest = seen.length ? Math.min.apply(null, seen) : 0;
   var stale = oldest && Date.now() - oldest > 10 * 60000;
-  var sb = SYNCD && SYNCD.shopBills;
   box.innerHTML = (jobs.length ? '<div class="sx-sum' + (bad.length ? ' bad' : '') + '"><i class="ti ' + (bad.length ? 'ti-alert-circle' : 'ti-circle-check') + '"></i><span>' +
       (bad.length ? bad.length + (bad.length === 1 ? ' problem' : ' problems') + ': ' + esc(bad.map(function (j) { return j.name; }).join(', ')) : 'All systems working') +
       (newest ? ' · updated ' + ago(newest) + (ago(newest) === 'now' ? '' : ' ago') : '') + '</span></div>' +
     '<div class="card sx-card">' + jobs.map(function (j, i) {
-      var st = jobState(j), h = hooks[j.job], good = j.lastOk || j.ms;
-      return '<div class="sx-r' + (st ? ' bad' : '') + '" data-sx="' + i + '"><span>' + esc(j.name) + (h && h.today ? '<small>' + h.today + ' instant today</small>' : '') + '</span>' +
-        '<b class="num">' + (st ? '<em>' + word[st] + '</em>' : (good ? ago(good) + (ago(good) === 'now' ? '' : ' ago') : '—')) + '</b>' +
+      var st = jobState(j), good = j.lastOk || j.ms;
+      return '<div class="sx-r' + (st ? ' bad' : '') + '" data-sx="' + i + '"><span>' + esc(j.name) + '</span>' +
+        '<b class="num">' + (j.off ? 'switched off' : st ? '<em>' + word[st] + '</em>' : (good ? ago(good) + (ago(good) === 'now' ? '' : ' ago') : '—')) + '</b>' +
         (st && j.fix ? '<div class="sx-fix">' + esc(j.fix) + '</div>' : '') +
         '<div class="sx-more" hidden>Last run ' + esc(exact(j.ms)) + (st && j.lastOk ? ' · last good ' + esc(exact(j.lastOk)) : '') + (j.cycle ? ' · every ' + cycleText(j.cycle) : '') + (j.note && !st ? ' · ' + esc(j.note) : '') + '</div></div>';
     }).join('') +
-    (sb ? '<div class="sx-r' + (sb.error ? ' bad' : '') + '" data-sx="b"><span>Shopify bills</span><b class="num">' + (sb.error ? '<em>failing</em>' : esc(sb.at)) + '</b>' +
-      (sb.error ? '<div class="sx-fix">Open Settings → Connections</div>' : '') + '<div class="sx-more" hidden>Read from Gmail · ' + (sb.added || 0) + ' new last check</div></div>' : '') +
     '</div>' : '<div class="card empty"><i class="ti ti-clock"></i>System times appear after the next sync (≤5 min)</div>') +
     (stale ? '<div class="sx-old"><i class="ti ti-clock"></i>Your screen is ' + ago(oldest) + ' old · tap Refresh</div>' : '');
   box.querySelectorAll('[data-sx]').forEach(function (r) { r.onclick = function () { var m = r.querySelector('.sx-more'); m.hidden = !m.hidden; }; });
-}
-// Settings → Connections (owners): what was set up once — courier webhook links, Shopify bills from Gmail
-function openConnections() {
-  el('panel').innerHTML = '<h3>Connections</h3><p>Set up once · links the couriers send updates to, and Gmail for Shopify bills</p><div id="cnBox"><div class="sk" style="height:200px"></div></div><div id="cnAd"></div>';
-  openPanel(true);
-  var draw = function () {
-    if (!el('cnBox')) return;
-    el('cnBox').innerHTML = (SYNCD && SYNCD.hooks ? '<div class="card" style="padding:12px 14px"><div class="h"><b>Instant courier updates</b><span>webhooks</span></div>' + SYNCD.hooks.map(function (h) {
-      var where = h.courier === 'Trax' ? 'Trax portal → Settings → Shipment Status Subscription → turn on, paste' : 'Leopards ECOM portal → Settings → Push API Management → Push API URL, paste, Update';
-      return '<div style="margin-top:10px"><b style="font-size:13px">' + esc(h.courier) + '</b>' + (h.today ? ' <small style="color:var(--green)">· ' + h.today + ' today</small>' : '') +
-        '<small style="display:block;color:var(--muted)">' + (h.last ? 'Last: ' + esc(h.last) : 'Nothing received yet · ' + where) + '</small>' +
-        '<div class="inrow" style="margin-top:6px"><input type="text" readonly value="' + esc(h.url) + '" style="font-size:12px"><button class="btn" type="button" data-copy="' + esc(h.url) + '">Copy</button></div></div>';
-    }).join('') + '</div>' : '') +
-    
-    // app background refresh steps Google stopped at 6 min (owners; user 2026-11-04 failure mails)
-    (SYNCD && SYNCD.warm && SYNCD.warm.cut.length ? '<div class="card" style="padding:12px 14px"><div class="h"><b>App background refresh</b><span>stopped steps</span></div>' + SYNCD.warm.cut.map(function (x) { return '<small style="display:block;color:var(--muted)">' + esc(x.step) + ' · stopped ' + x.n + '× · last ' + esc(x.last) + (x.resting ? ' · resting 1 hour' : '') + '</small>'; }).join('') + '<small style="display:block;color:var(--muted);margin-top:4px">Usual time · ' + Object.keys(SYNCD.warm.dur || {}).sort(function (a, b) { return SYNCD.warm.dur[b] - SYNCD.warm.dur[a]; }).slice(0, 5).map(function (k) { return esc(k) + ' ' + Math.round(SYNCD.warm.dur[k] / 1000) + 's'; }).join(' · ') + '</small></div>' : '') +
-    (SYNCD && SYNCD.shopBills ? '<div class="card" style="padding:12px 14px"><div class="h"><b>Shopify bills from Gmail</b><span>' + esc(SYNCD.shopBills.at) + '</span></div><small style="display:block;color:' + (SYNCD.shopBills.error ? 'var(--red)' : 'var(--muted)') + '">' +
-      (SYNCD.shopBills.error ? esc(/has not been used|is disabled|SERVICE_DISABLED/i.test(SYNCD.shopBills.error) ? 'Gmail API is being switched on · try again in a few minutes (' + SYNCD.shopBills.error.slice(0, 60) + ')' : /401|insufficient|scope|PERMISSION/i.test(SYNCD.shopBills.error) ? 'Gmail not allowed yet · run authorizeShopifyBills once in the App Server script' : SYNCD.shopBills.error) : SYNCD.shopBills.added + ' new bill' + (SYNCD.shopBills.added === 1 ? '' : 's') + ' added this check · they are in Finance → Expenses (Shopify & apps)') + '</small>' +
-      ((SYNCD.shopBills.unread || []).length ? '<small style="display:block;color:var(--amber);margin-top:4px">Could not read the amount: ' + esc(SYNCD.shopBills.unread.join(' · ')) + '</small>' : '') + '</div>' : '') || '<div class="empty">Nothing to set up</div>';
-  };
-  if (SYNCD) draw();
-  api('getAppSyncStatus', [TOKEN], function (d) { SYNCD = d; draw(); }, function () {});
-  // where customers come from (owner 2026-12-10): one WhatsApp link per ad platform + the door for incoming WhatsApp messages
-  api('getAppAdLinks', [TOKEN], function (d) {
-    var box = el('cnAd'); if (!box) return; // its own box: the courier status redraws cnBox when it answers
-    box.innerHTML = '';
-    var c = document.createElement('div'); c.className = 'card'; c.style.padding = '12px 14px';
-    var m = d.matched30 || {}, got = Object.keys(m).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
-    c.innerHTML = '<div class="h"><b>Ad WhatsApp links</b><span>where customers come from</span></div>' +
-      '<small style="display:block;color:var(--muted)">Ads that open WhatsApp directly: put the link of that platform in the ad. Its "Ref" tells ORDI the platform, and the Purchase signal goes only to it.' + (got ? ' Last 30 days: ' + esc(got) + '.' : '') + '</small>' +
-      (d.number ? d.links.map(function (l) { return '<div style="margin-top:10px"><b style="font-size:13px">' + esc(l.platform) + '</b><div class="inrow" style="margin-top:6px"><input type="text" readonly value="' + esc(l.url) + '" style="font-size:12px"><button class="btn" type="button" data-copy="' + esc(l.url) + '">Copy</button></div></div>'; }).join('')
-        : '<small style="display:block;color:var(--amber);margin-top:6px">Write the store WhatsApp number in W1 Store Settings "Store WhatsApp number".</small>') +
-      '<div style="margin-top:14px"><b style="font-size:13px">WhatsApp messages → ORDI</b><small style="display:block;color:var(--muted)">' + (d.hookLast ? 'Last message: ' + esc(d.hookLast) : 'Nothing received yet · give this link to WhatFlow (or your WhatsApp service) to send incoming messages to') + '</small>' +
-      '<div class="inrow" style="margin-top:6px"><input type="text" readonly value="' + esc(d.hook) + '" style="font-size:12px"><button class="btn" type="button" data-copy="' + esc(d.hook) + '">Copy</button></div></div>';
-    box.appendChild(c);
-  }, function () {});
 }
 el('upd').onclick = function () { if (TOKEN) openSyncStatus(); };
 
@@ -1542,10 +1499,7 @@ function applyPerms() {
   el('btnBal').hidden = !can('finance.profit');
   el('btnPrint').hidden = !(can('finance.view') || can('cash.view') || can('inventory.view') || can('inventory.count') || can('inventory.edit') || can('purchases.edit'));
   el('btnAcct').hidden = !can('finance.view');
-  el('btnTeam').hidden = !can('team.manage');
-  el('btnHist').hidden = !can('audit.view');
-  el('btnConn').hidden = !can('platform.manage');
-  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && (can('platform.view') || can('audit.view') || can('team.manage'))); // its own page on the site (admin.html)
+  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && ['platform.view', 'audit.view', 'team.manage', 'roles.manage', 'assignments.manage', 'settings.general'].some(can)); // its own page on the site (admin.html)
   el('btnAds').hidden = !(can('reports.view') || can('finance.view'));
   drGroups();
   if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else toast('No screens are assigned to your role · contact your admin'); }
@@ -8498,8 +8452,6 @@ function openBalanceSheet() {
   }, function () { closePanel(); toast('You don\'t have access to this'); }, '<h3>Balance sheet</h3>');
 }
 el('btnAcct').onclick = fromMenu(function () { openAccounts(); });
-el('btnHist').onclick = fromMenu(function () { openHistory(); });
-el('btnTeam').onclick = openTeam;
 el('btnAdmin').onclick = function () { markActive(); location.href = 'admin.html'; };
 el('btnAds').onclick = fromMenu(function () { openAds(3); });
 
@@ -8535,31 +8487,6 @@ function openTeam() {
   if (!window.EH_PWA) { toast('Open the Admin Panel in the installed app'); return; }
   markActive(); location.href = 'admin.html#team';
 }
-// ---------- Change history: who changed what, when (server: AppHistory.js, audit.view) ----------
-var HIS = { area: '', list: [], areas: [], next: 0 };
-var HIS_NAME = { team: 'Team', orders: 'Orders', returns: 'Returns', cash: 'Courier cash', stock: 'Stock', purchases: 'Purchases', finance: 'Finance', marketing: 'Marketing', settings: 'Settings', platform: 'ORDI system' };
-function openHistory() { HIS = { area: '', list: [], areas: [], next: 0 }; el('panel').innerHTML = '<h3>Change history</h3>' + skList(5); openPanel(true); histLoad(); }
-function histLoad() {
-  var area = HIS.area;
-  api('getAppHistory', [TOKEN, area, HIS.next || 0], function (d) {
-    if (area !== HIS.area) return; // another filter was tapped meanwhile
-    HIS.list = HIS.list.concat(d.list); HIS.areas = d.areas; HIS.next = d.next; renderHistory();
-  }, function (e) { closePanel(); toast(/NOT_ALLOWED/.test((e && e.message) || '') ? 'You don\'t have access to this' : 'Not loaded · try again'); });
-}
-function renderHistory() {
-  el('panel').innerHTML = '<h3>Change history</h3><p>Who changed what · newest first</p>' +
-    '<div class="chips" id="hiArea">' + [''].concat(HIS.areas).map(function (a) { return '<button class="chip' + (a === HIS.area ? ' on' : '') + '" type="button" data-v="' + a + '">' + (a ? HIS_NAME[a] || esc(a) : 'All') + '</button>'; }).join('') + '</div>' +
-    '<div class="card" style="padding:0;margin-top:10px">' + (HIS.list.length ? HIS.list.map(function (x) {
-      return '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><b>' + esc(x.what) + (x.ref ? ' · ' + esc(x.ref) : '') + '</b></div>' +
-        (x.more ? '<div class="prow-2"><span>' + esc(x.more) + '</span></div>' : '') + '<div class="prow-2"><span>' + esc([x.name || x.id, x.at].filter(Boolean).join(' · ')) + '</span></div></div></div>';
-    }).join('') : '<div class="empty">' + (HIS.next ? 'Nothing in the latest lines' : 'No changes recorded yet') + '</div>') + '</div>' +
-    '<div class="btns" style="margin-top:10px">' + (HIS.next ? '<button class="btn" id="hiMore" type="button">Older</button>' : '') + '<button class="btn" id="hiClose" type="button">Close</button></div>';
-  openPanel(true);
-  el('hiClose').onclick = closePanel;
-  if (el('hiMore')) el('hiMore').onclick = function () { el('hiMore').disabled = true; histLoad(); };
-  el('hiArea').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; HIS.area = b.getAttribute('data-v'); HIS.list = []; HIS.next = 0; el('panel').querySelectorAll('#hiArea .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); histLoad(); };
-}
-
 // ---------- Banking & equity: a bank book per money account, bank check, transfers, partner payouts ----------
 var AC = { data: null };
 function openAccounts() {
@@ -10625,7 +10552,6 @@ function showProfile(forced, next) {
 el('drUser').onclick = function () { closeDrawer(); showProfile(false); };
 el('btnDispatch').onclick = fromMenu(function () { openDispatchLog(); });
 el('btnSync').onclick = fromMenu(function () { openSyncStatus(); });
-el('btnConn').onclick = fromMenu(function () { openConnections(); });
 el('btnBio').onclick = function () {
   closeDrawer();
   if (store('eh_bio_id')) {
@@ -10662,7 +10588,7 @@ el('pfGo').onclick = function () {
 // sessionStorage lives through a reload and ends with the app, so a fresh start still opens on Home. Only screens that
 // just show data come back, never a half-filled form. [how many arguments to keep, the screen to reopen instead]
 var VIEW_OPENERS = { openWarehouse: [0], openPacking: [0], openParcel: [1], openStock: [1], openStockItem: [1, 'openStock'], openExpenses: [1], openPnl: [1], openCashPlan: [0], openAccounts: [0], openLedger: [0, 'openAccounts'],
-  openEquityHistory: [0, 'openAccounts'], openAds: [1], openHistory: [0], openReport: [1], openSyncStatus: [0], openPurchases: [0], openPurchase: [1], openSuppliers: [0], openSupplier: [0, 'openSuppliers'],
+  openEquityHistory: [0, 'openAccounts'], openAds: [1], openReport: [1], openSyncStatus: [0], openPurchases: [0], openPurchase: [1], openSuppliers: [0], openSupplier: [0, 'openSuppliers'],
   openReturnHistory: [1], openBrief: [1], openDispatchLog: [1] };
 var VIEW_STACK = [];
 function viewOpen() { return el('overlay').classList.contains('show') || !el('page').hidden; }
@@ -10869,7 +10795,7 @@ function listSearch(name, group, sel, ph, open) {
 // Looks through what the phone already has: screens (the menu's own items, so a role sees only what it may open), parcels and
 // customers, products, suppliers, purchase orders.
 var GS_SKIP = { btnOut: 1, btnMode: 1, btnLock: 1, btnInstall: 1, btnBio: 1, btnPush: 1 };
-var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnTeam: 'users staff roles pin', btnHist: 'audit log activity who changed', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
+var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnAdmin: 'team users staff roles pin responsibilities connections webhook system health backup audit log activity change history who changed', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
 function gsScreens() {
   var out = [['parcels', 'Parcels', 'orders'], ['ndr', 'NDR', 'failed delivery'], ['returns', 'Returns', 'scan rto'], ['cash', 'Cash', 'cod payments courier money']].filter(function (t) { return canTab(t[0]); }).map(function (t) {
     return { t: t[1], s: 'Screen', h: shHay([t[1], t[2]]), close: true, go: function () { showTab(t[0]); } };

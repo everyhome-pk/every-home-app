@@ -136,13 +136,14 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 document.documentElement.setAttribute('data-mode', store('eh_mode') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 var TOKEN = store('eh_token') || '', PERMS = null, CUR = '', SEQ = 0, LOCKED = false;
 try { PERMS = JSON.parse(store('eh_perms') || 'null'); } catch (e) {}
-function can(p) { return !!PERMS && PERMS.indexOf(p) !== -1; }
+function can(p) { return !!PERMS && [].concat(p).some(function (x) { return PERMS.indexOf(x) !== -1; }); }
 
-// Sections of the panel: a later phase adds its line here. perm = needed permission (the server checks it again).
+// Sections of the panel: a later phase adds its line here. perm = needed permission, a list = any of them (the server checks it again).
 var SECTIONS = [
   { id: 'team', name: 'Team', icon: 'users-group', perm: 'team.manage', open: openTeam },
   { id: 'roles', name: 'Roles', icon: 'key', perm: 'roles.manage', open: openRoles },
   { id: 'duties', name: 'Responsibilities', icon: 'clipboard-check', perm: 'assignments.manage', open: openDuties },
+  { id: 'conn', name: 'Connections', icon: 'plug-connected', perm: ['settings.general', 'platform.view'], open: openConn },
   { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
   { id: 'history', name: 'Change history', icon: 'history', perm: 'audit.view', open: openHistory }
 ];
@@ -202,7 +203,7 @@ function start() {
 function open(id) {
   var s = SECTIONS.filter(function (x) { return x.id === id && can(x.perm); })[0]; if (!s) return;
   CUR = id; SEQ++; if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
-  el('nav').querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-s') === id; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  el('nav').querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-s') === id; b.classList.toggle('on', on); if (on) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'center' }); } else b.removeAttribute('aria-current'); });
   s.open(); scrollTo(0, 0);
 }
 el('nav').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) open(b.getAttribute('data-s')); };
@@ -393,12 +394,67 @@ function drawRole(r) {
   if (el('rDel')) el('rDel').onclick = function () { askPin({ title: 'Delete the role ' + r.name + '?', text: 'Nobody has it. It cannot be brought back, only made again.', go: 'Delete', call: function (pin) { return ['appRoleDelete', [TOKEN, r.name, pin]]; }, done: function () { toast('Deleted'); openRoles(); } }); };
 }
 
+// ---------- Connections: is each outside service working; links for the courier portals; settings nobody edits here ----------
+var WHERE = { trax: 'Trax portal → Settings → Shipment Status Subscription', leopards: 'Leopards ECOM portal → Settings → Push API Management → Push API URL', shop: 'The store sheet, menu Setup & keys → Shopify order webhook', wa: 'WhatFlow, or your WhatsApp service: where incoming messages are sent' };
+function openConn() {
+  el('main').innerHTML = head('Connections', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openConn;
+  var q = ++SEQ, links = {};
+  api('getAdminConn', [TOKEN], function (d) {
+    if (q !== SEQ) return;
+    el('hdSub').textContent = d.checked ? 'Keys checked ' + ago(d.checked, d.now) : 'Keys are checked with the next update';
+    el('hx').innerHTML = connHtml(d); (d.links || []).forEach(function (l) { links[l.id] = l.url; });
+    if (!can('marketing.manage')) return;
+    api('getAppAdLinks', [TOKEN], function (a) { if (q !== SEQ) return; a.links.forEach(function (l) { links['ad' + l.code] = l.url; }); if (a.hook) links.wa = a.hook; if (el('cnWa')) el('cnWa').hidden = !a.hook; el('cnAd').innerHTML = adHtml(a); }, function (m) { if (q === SEQ) el('cnAd').innerHTML = failBox('Ad links: ' + m); });
+  }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
+  el('hx').onclick = function (e) { var b = e.target.closest('[data-copy]'), t = b && links[b.getAttribute('data-copy')]; if (!t) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Copied'); }, function () { toast('This browser did not allow copying'); }); };
+}
+function copyRow(name, small, id, extra) { return '<div class="r" style="align-items:center"' + (extra || '') + '><span>' + esc(name) + '<small>' + esc(small) + '</small></span><button class="btn sm" type="button" data-copy="' + esc(id) + '" aria-label="Copy the link for ' + esc(name) + '"><i class="ti ti-copy"></i>Copy</button></div>'; }
+function connHtml(d) {
+  var bad = d.list.filter(function (c) { return c.state === 'bad' || c.state === 'warn'; }), W = { ok: 'Working', none: 'Not set up', wait: 'Not checked yet' };
+  return '<div class="sum' + (bad.length ? ' bad' : '') + '"><i class="ti ti-' + (bad.length ? 'alert-circle' : 'circle-check') + '"></i><div>' + (bad.length ? 'Needs a look: ' + esc(bad.map(function (c) { return c.name; }).join(', ')) : 'Nothing needs a look') + '</div></div><div class="grid"><section class="card"><h3>Services</h3><p>When each one last worked</p>' +
+    d.list.map(function (c) { return '<div class="r"><span>' + esc(c.name) + '<small>' + esc(c.about) + (c.today ? ' · ' + c.today + ' instant today' : '') + '</small>' + (c.err ? '<small class="red">' + esc(c.err) + '</small>' : '') + (c.note ? '<small class="amber">' + esc(c.note) + '</small>' : '') + '</span><b style="text-align:right"' +
+      ' class="' + ({ bad: 'red', warn: 'amber', off: 'amber', none: 'mut', wait: 'mut' }[c.state] || '') + '">' + esc(c.word || W[c.state]) + (c.ms || c.at ? '<small>' + esc(c.ms ? ago(c.ms, d.now) : c.at) + '</small>' : '') + '</b></div>'; }).join('') + '</section>' +
+    '<div class="grid" style="grid-template-columns:minmax(0,1fr)">' + (d.links ? '<section class="card"><h3>Links for instant updates</h3><p>Each link is a secret, like a key. Paste it only in the place named here.</p>' + d.links.map(function (l) { return copyRow(l.name, WHERE[l.id] || '', l.id); }).join('') + copyRow('WhatsApp messages', WHERE.wa, 'wa', ' id="cnWa" hidden') + '</section>' : '') +
+    '<div id="cnAd"></div>' + (d.tech ? '<section class="card"><h3>Technical settings</h3><p>View only. A wrong value here stops orders, dates or money, so the developer changes them.</p>' + d.tech.map(function (g) {
+      return '<details><summary><span>' + esc(g.name) + '<small>' + g.rows.length + ' settings</small></span><i class="ti ti-chevron-down"></i></summary><div class="in">' + g.rows.map(function (r) { return '<div><span style="color:var(--text)">' + esc(r[0]) + '</span> · ' + esc(r[1] || 'empty') + '</div>'; }).join('') + '</div></details>'; }).join('') +
+      '<div class="r mut" style="display:block">Keys and passwords are entered in the store sheet, menu Setup & keys. They are never shown here.</div></section>' : '') + '</div></div>';
+}
+function adHtml(a) {
+  var m = a.matched30 || {}, got = Object.keys(m).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
+  return '<section class="card"><h3>Ad WhatsApp links</h3><p>For ads that open WhatsApp. Each platform has its own link, so we know where the customer came from.' + (got ? ' Last 30 days: ' + esc(got) + '.' : '') + '</p>' +
+    (a.number ? a.links.map(function (l) { return copyRow(l.platform, 'Put it in ' + l.platform + ' ads', 'ad' + l.code); }).join('') : '<div class="r amber">Write the store WhatsApp number in the Settings tab first</div>') + '</section>';
+}
+
+// ---------- automatic jobs: on / off ----------
+function drawJobs(d) {
+  el('main').innerHTML = backBtn('System health') + '<div class="hd"><div><h2>Automatic jobs</h2><p>Switch one off only while something is wrong with it</p></div></div><section class="card">' + d.switches.map(function (j, i) {
+    var t = !j.used ? '<em class="tag grey" style="font-style:normal">Not used</em>' : j.off ? '<em class="tag amber" style="font-style:normal">Off</em>' : '<em class="tag" style="font-style:normal">On</em>', s = 'every ' + every(j.every) + (j.never ? ' · always on' : j.off ? ' · off since ' + when(j.ms) : '');
+    return j.never || !j.used ? '<div class="pp"><span><b>' + esc(j.name) + '</b><small>' + esc(s) + '</small></span>' + t + '</div>' : '<button class="pp" type="button" data-j="' + i + '"><span><b>' + esc(j.name) + '</b><small>' + esc(s) + '</small></span>' + t + '<i class="ti ti-chevron-right"></i></button>';
+  }).join('') + '</section>';
+  scrollTo(0, 0); el('bk').onclick = openHealth;
+  el('main').querySelectorAll('[data-j]').forEach(function (b) { b.onclick = function () { SEQ++; drawJob(d, d.switches[+b.getAttribute('data-j')]); }; });
+}
+function drawJob(d, j) {
+  el('main').innerHTML = backBtn('Automatic jobs') + '<div class="hd"><div><h2>' + esc(j.name) + '</h2><p>' + (j.off ? 'Off since ' + when(j.ms) + ' · ' + esc(j.by) : 'On · every ' + every(j.every)) + '</p></div></div><section class="card">' +
+    '<p style="margin:0;color:var(--text)">' + (j.off ? 'Now: ' : 'While it is off: ') + esc(j.stops) + '</p>' + (j.off && j.why ? '<div class="see"><b>Reason</b>' + esc(j.why) + '</div>' : '') +
+    (j.off ? '' : '<div class="f"><label for="jWhy">Reason</label><input id="jWhy" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this reason</small></div>') +
+    '<div class="errl" id="jE" role="alert"></div><button class="btn ' + (j.off ? 'pri' : 'red') + '" type="button" id="jGo">' + (j.off ? 'Switch on' : 'Switch off') + '</button></section>';
+  scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawJobs(d); };
+  el('jGo').onclick = function () {
+    var f = { job: j.job, on: j.off, why: j.off ? '' : el('jWhy').value.trim() };
+    if (!f.on && f.why.length < 5) { el('jE').textContent = 'Write the reason'; el('jWhy').focus(); return; }
+    askPin({ title: (f.on ? 'Switch on ' : 'Switch off ') + j.name + '?', text: f.on ? 'It starts within 5 minutes and catches up.' : j.stops, go: f.on ? 'Switch on' : 'Switch off',
+      call: function (p) { return ['appJobSwitch', [TOKEN, f, p]]; }, done: function () { toast(f.on ? 'On · starts within 5 minutes' : 'Switched off'); openHealth(); } });
+  };
+}
+
 // ---------- System health ----------
 function openHealth() { el('main').innerHTML = head('System health', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = loadHealth; loadHealth(); }
 function loadHealth() {
   var q = ++SEQ, b = el('rf'); b.classList.add('wait'); b.disabled = true;
   var end = function () { if (q !== SEQ) return false; b.classList.remove('wait'); b.disabled = false; return true; };
-  api('getAdminHealth', [TOKEN], function (d) { if (end()) { el('hdSub').textContent = 'Checked at ' + clock(d.now) + ' · view only'; el('hx').innerHTML = healthHtml(d); } },
+  api('getAdminHealth', [TOKEN], function (d) { if (end()) { el('hdSub').textContent = 'Checked at ' + clock(d.now); el('hx').innerHTML = healthHtml(d); if (el('jobs')) el('jobs').onclick = function () { SEQ++; drawJobs(d); }; } },
     function (m) { if (end()) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
 }
 function healthHtml(d) {
@@ -409,15 +465,19 @@ function healthHtml(d) {
     '<ul>' + p.map(function (x) { return '<li><b>' + esc(x.area) + '</b> · ' + esc(x.text) + '</li>'; }).join('') + '</ul>' : 'Everything is working') + '</div></div><div class="grid">';
   // data updates
   var word = { key: 'login refused', failed: 'failing', late: 'not updating' };
+  var off = {}; d.switches.forEach(function (x) { if (x.off) off[x.job] = x; });
   h += '<section class="card"><h3>Data updates</h3><p>Last good update of each source</p>' + (lost('Data updates') || (d.jobs.length ? d.jobs.map(function (j) {
+    if (off[j.job]) return row(j.name, 'by ' + off[j.job].by + ' · ' + off[j.job].why, 'switched off', 'amber');
     return row(j.name, (j.cycle ? 'every ' + every(j.cycle) : '') + (j.fails && !j.state ? ' · last run failed, it tries again' : ''), j.state ? word[j.state] || j.state : ago(j.lastOk || j.ms, d.now), j.state ? 'red' : '');
-  }).join('') : '<div class="r mut">Nothing recorded yet</div>')) + (d.shopBills ? row('Shopify bills', 'read from Gmail', d.shopBills.error ? 'failing' : d.shopBills.at, d.shopBills.error ? 'red' : '') : '') + '</section>';
+  }).join('') : '<div class="r mut">Nothing recorded yet</div>')) + (d.shopBills ? row('Shopify bills', 'read from Gmail', d.shopBills.error ? 'failing' : d.shopBills.at, d.shopBills.error ? 'red' : '') : '') +
+    (off.alerts ? row('Alert rules', 'by ' + off.alerts.by + ' · ' + off.alerts.why, 'switched off', 'amber') : '') + (can('platform.manage') && d.switches.length ? '<div class="acts"><button class="btn sm" type="button" id="jobs">Switch a job on or off</button></div>' : '') + '</section>';
   // backup
   var b = d.backup;
   h += '<section class="card"><h3>Backup</h3><p>A copy counts only after it was opened again and checked</p>' + lost('Backup') + (b ? row('Last complete backup', b.last ? when(b.last) : '', b.last ? ago(b.last, d.now) : 'none yet', b.late ? 'red' : '') +
     (b.now ? row('Working now', '', b.now) : '') + (b.error ? row('Last try failed', b.error, b.stopped ? 'stopped for today' : 'tries again', b.stopped ? 'red' : 'amber') : '') +
     b.files.map(function (f) { return row(f.name, f.n ? 'newest ' + day(f.newest) + (f.n > 1 ? ' · oldest ' + day(f.oldest) : '') : '', f.n + (f.n === 1 ? ' copy' : ' copies'), f.n ? '' : 'red'); }).join('') +
-    row('Kept', '', b.keepDays + ' days + ' + b.keepMonths + ' months') : '') + '</section>';
+    row('Kept', '', b.keepDays + ' days + ' + b.keepMonths + ' months') : '') + '<details><summary><span>How to bring data back</span><i class="ti ti-chevron-down"></i></summary><div class="in"><div>There is no restore button on purpose: it would write old data over today\'s orders.</div>' +
+    '<div>1. Open the newest good copy in the Drive folder Backups.</div><div>2. Copy only the damaged rows and paste them in the live sheet with Paste special → Values only.</div><div>3. Never replace the whole file: the live file holds the jobs and the keys.</div><div>4. File deleted? First take it back from the Drive bin (30 days).</div><div>Never use a menu inside a backup copy.</div></div></details></section>';
   // scheduler
   var s = d.sched;
   h += '<section class="card"><h3>Scheduler</h3><p>Runs every 5 min and does the updates one after another</p>' + lost('Scheduler') + (s ? '<div class="nums"><div><b>' + s.day.runs + '</b>runs in 24 h</div><div><b>' + secs(s.day.avg) + '</b>average</div><div><b>' + secs(s.day.max) + '</b>longest</div>' +
@@ -427,6 +487,8 @@ function healthHtml(d) {
         r.jobs.map(function (j) { return '<div>' + esc(jn(j.job)) + ' · ' + secs(j.sec) + (j.steps.length ? ' (' + j.steps.map(function (x) { return esc(x.step) + ' ' + x.sec + ' s'; }).join(', ') + ')' : '') + '</div>'; }).join('') +
         (r.wait.length ? '<div>Waited for the next run: ' + esc(r.wait.map(jn).join(', ')) + '</div>' : '') + (r.note ? '<div>' + esc(r.note) + '</div>' : '') + '</div></details>';
     }).join('') : d.unread.indexOf('Scheduler') === -1 ? '<div class="r mut">No runs recorded yet</div>' : '') + '</section>';
+  // last errors of every job and connection
+  h += '<section class="card"><h3>Recent errors</h3><p>The last error of each job, 14 days back. Most heal by themselves with the next run.</p>' + (d.errors.length ? d.errors.map(function (x) { return row(x.what, x.text, x.ms ? ago(x.ms, d.now) : 'older', 'mut'); }).join('') : '<div class="r mut">No errors</div>') + '</section>';
   // instant updates + app screens
   h += '<div class="grid" style="grid-template-columns:minmax(0,1fr)"><section class="card"><h3>Instant updates</h3><p>Sent to us the moment something changes</p>' + lost('Instant updates') + (d.hooks || []).map(function (x) {
     return row(x.name, x.last ? 'last ' + x.last : 'nothing received yet', x.today + ' today', x.last ? '' : 'mut'); }).join('') + '</section>';
