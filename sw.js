@@ -1,4 +1,4 @@
-const CACHE = 'eh-mxyq2wo2';
+const CACHE = 'eh-mxyqfcjq';
 const SHELL = ['./', 'index.html', 'ordi.webmanifest', 'ordi-192.png', 'ordi-512.png', 'ordi-maskable-512.png', 'ordi-apple-180.png', 'ordi-badge-96.png'];
 // 'reload': a new version always takes the files from the server, never from the browser's own (older) copy.
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
@@ -24,7 +24,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
     // a courier page alert opens the courier page (never the ORDI app's window), an app alert the app
     const cp = /courier\.html/.test(url);
-    const w = ws.find(x => 'focus' in x && /courier\.html/.test(x.url) === cp);
+    const w = ws.find(x => 'focus' in x && !/admin\.html/.test(x.url) && /courier\.html/.test(x.url) === cp); // never over the Admin Panel
     return w ? w.navigate(url).then(x => (x || w).focus()) : clients.openWindow(url);
   }));
 });
@@ -45,7 +45,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || /script\.google(usercontent)?\.com/.test(req.url)) return;
   // App name and icons: network first, so the phone always gets the current ones (Chrome reads them to update the app).
   // The courier and proof pages too (user 2026-11-25: a phone that had the app open kept showing the old courier page).
-  if (/\.(webmanifest|png)(\?|$)|\/(courier|proof|review)\.html/.test(req.url)) {
+  if (/\.(webmanifest|png)(\?|$)|\/(courier|proof|review|admin)\.html/.test(req.url)) {
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return r;

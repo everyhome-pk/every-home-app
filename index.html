@@ -1076,6 +1076,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
   <button class="dr-i" id="btnWh" hidden><i class="ti ti-package-import"></i><span>Warehouse</span><em class="dr-n" id="drNwh" hidden></em></button>
   <button class="dr-i" id="btnTeam" hidden><i class="ti ti-users-group"></i>Team</button>
   <button class="dr-i" id="btnHist" hidden><i class="ti ti-history"></i>Change history</button>
+  <button class="dr-i" id="btnAdmin" hidden><i class="ti ti-shield-cog"></i>Admin Panel</button>
   <button class="dr-i dr-g" data-g="set" aria-expanded="false"><i class="ti ti-settings"></i><span>Settings</span><i class="ti ti-chevron-down dr-c"></i></button>
   <div class="dr-sub" data-gsub="set" hidden>
     <button class="dr-i" id="btnPush" hidden><i class="ti ti-bell-off"></i>Notifications · Off</button>
@@ -1544,6 +1545,7 @@ function applyPerms() {
   el('btnTeam').hidden = !can('team.manage');
   el('btnHist').hidden = !can('audit.view');
   el('btnConn').hidden = !can('platform.manage');
+  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && (can('platform.view') || can('audit.view'))); // its own page on the site (admin.html)
   el('btnAds').hidden = !(can('reports.view') || can('finance.view'));
   drGroups();
   if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else toast('No screens are assigned to your role · contact your admin'); }
@@ -8498,6 +8500,7 @@ function openBalanceSheet() {
 el('btnAcct').onclick = fromMenu(function () { openAccounts(); });
 el('btnHist').onclick = fromMenu(function () { openHistory(); });
 el('btnTeam').onclick = fromMenu(function () { openTeam(); });
+el('btnAdmin').onclick = function () { markActive(); location.href = 'admin.html'; };
 el('btnAds').onclick = fromMenu(function () { openAds(3); });
 
 // ---------- Ads performance (Meta ad sets from W1 Ad Sets) with scale / kill verdicts and the store's own orders ----------

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#00857A">
+<title>Admin Panel · ORDI</title>
+<link rel="icon" href="ordi-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<style>
+/* Admin Panel (owners' plan 2026-12-22, phase 3): its own page on the app's site, same login as the app on this device.
+   Sections are the SECTIONS list below (each with its permission); the server checks every call again. View only. */
+:root{--bg:#F5F6F8;--card:#fff;--text:#0F172A;--muted:#64748B;--line:#E8ECF1;--brand:#00857A;--brand-bg:#E8F5F3;--green:#15803D;--green-bg:#ECFDF3;--red:#C2410C;--red-bg:#FFF4ED;--amber:#B45309;--amber-bg:#FFFBEB}
+[data-mode="dark"]{--bg:#0A0F1A;--card:#121A2A;--text:#E6EAF0;--muted:#94A3B8;--line:#1F2A3C;--brand:#2DB5A8;--brand-bg:#10302E;--green:#4ADE80;--green-bg:#0F2A1C;--red:#FB923C;--red-bg:#2A170D;--amber:#FBBF24;--amber-bg:#2A2108}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.45 Inter,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top a{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--muted);text-decoration:none;font-weight:500}.top a i{font-size:18px}
+.top h1{font-size:16px;font-weight:600;margin:0}.top .who{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+.nav button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:500;white-space:nowrap}
+.nav button.on{background:var(--brand-bg);color:var(--brand)}.nav i{font-size:18px}
+main{padding:14px 16px calc(28px + env(safe-area-inset-bottom));max-width:1180px}
+.hd{display:flex;align-items:center;gap:12px;margin:0 0 12px}.hd h2{font-size:19px;font-weight:600;margin:0}.hd p{margin:1px 0 0;color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500}.hd .btn{margin-left:auto}
+.btn.pri{background:#00857A;border-color:#00857A;color:#fff}.btn:disabled{opacity:.6;cursor:default}
+.wait i{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.wait i{animation:none}}
+.sum{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:var(--green-bg);color:var(--green);font-weight:500}.sum.bad{background:var(--red-bg);color:var(--red)}
+.sum i{font-size:20px;line-height:1.1}.sum ul{margin:4px 0 0;padding:0;list-style:none;color:var(--text);font-weight:400}.sum li{margin-top:4px}.sum li b{font-weight:600}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h3{font-size:15px;font-weight:600;margin:0}.card>p{margin:2px 0 8px;color:var(--muted);font-size:13px}
+.r{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding:9px 0}.r>span{min-width:0;overflow-wrap:anywhere}.r small{display:block;color:var(--muted);font-size:12.5px}
+.r b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}.r .red,.red{color:var(--red)}.amber{color:var(--amber)}.mut{color:var(--muted)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding:10px 0}.nums div{color:var(--muted);font-size:12.5px}.nums b{display:block;color:var(--text);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.nums b.amber{color:var(--amber)}
+details{border-top:1px solid var(--line)}summary{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:40px;padding:6px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{transform:rotate(180deg)}summary span{min-width:0}summary small{display:block;color:var(--muted);font-size:12.5px}
+.in{padding:0 0 10px;color:var(--muted);font-size:13px}.in div{margin-top:3px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-weight:500}.chips button.on{background:#00857A;border-color:#00857A;color:#fff}
+.hr{display:grid;gap:1px 14px;border-top:1px solid var(--line);padding:10px 0;grid-template-columns:minmax(0,1fr)}.hr:first-child{border-top:0}.hr b{font-weight:500;overflow-wrap:anywhere}.hr span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.empty{color:var(--muted);text-align:center;padding:26px 10px}.sk{height:120px;border-radius:14px;background:var(--line);opacity:.6;margin-bottom:12px}
+.login{max-width:360px;margin:9vh auto 0;padding:0 16px}.login .card{padding:22px 20px}.login h2{font-size:19px;font-weight:600;margin:0}.login p{color:var(--muted);margin:4px 0 14px}
+.login label{display:block;font-weight:500;margin:12px 0 5px}.login input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}.login input:focus{outline:2px solid var(--brand);outline-offset:-1px}
+.login .btn{width:100%;margin-top:16px;min-height:46px}.login .err{color:var(--red);min-height:20px;margin-top:10px}.login a{color:var(--brand)}
+@media (min-width:860px){
+  .shell{display:grid;grid-template-columns:216px minmax(0,1fr);align-items:start}
+  .nav{flex-direction:column;position:sticky;top:61px;padding:16px 10px 16px 16px}.nav button{justify-content:flex-start}
+  main{padding:20px 28px 40px 14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .hr{grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px 120px}
+}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden><form class="card" id="lgForm" autocomplete="on">
+  <h2>Admin Panel</h2><p id="lgSub"></p>
+  <div id="lgNumBox"><label for="lgNum">Phone number</label><input id="lgNum" type="tel" inputmode="numeric" autocomplete="username" placeholder="0300 1234567"></div>
+  <label for="lgPin">PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
+  <div class="err" id="lgErr" role="alert"></div>
+  <button class="btn pri" id="lgGo" type="submit">Log in</button>
+  <p style="margin:14px 0 0;font-size:13px"><a href="./">Back to ORDI</a><span id="lgOther"> · not you? Log out there first</span></p>
+</form></div>
+<div id="app" hidden>
+  <header class="top"><a href="./" aria-label="Back to ORDI"><i class="ti ti-chevron-left"></i>ORDI</a><h1>Admin Panel</h1><span class="who" id="who"></span></header>
+  <div class="shell"><nav class="nav" id="nav" aria-label="Sections"></nav><main id="main"></main></div>
+</div>
+<script>
+(function () {
+  if (window.google && google.script) return;
+  window.EH_PWA = true; // installed app: notifications are possible
+  window.EH_BUILD = '2026-12-22'; // shown at the bottom of the menu
+  var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
+  // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
+  // straight only when the relay could not be reached at all (never sent twice).
+  // big answers come gzipped ({z: base64}) when the phone can unzip them (2026-11-18: Parcels was 430 KB)
+  var ZIP = typeof DecompressionStream === 'function';
+  function unzip(b64) {
+    var bin = atob(b64), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(JSON.parse);
+  }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+      .then(function (r) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.reached = true; throw e; } return r.json(); })
+      .then(function (j) { return j && typeof j.z === 'string' ? unzip(j.z) : j; });
+  }
+  function call(fn, args, ok, fail) {
+    var body = JSON.stringify(ZIP ? { fn: fn, args: args, z: 1 } : { fn: fn, args: args }), save = /^app[A-Z]/.test(fn);
+    (RELAY && Date.now() > relayOff
+      ? post(RELAY, body).catch(function (e) { relayOff = Date.now() + 600000; if (save && e.reached) throw e; return post(API, body); })
+      : post(API, body))
+      .then(function (j) { if (j.ok) { if (ok) ok(j.data); } else if (fail) fail(new Error(j.error)); })
+      .catch(function () { if (fail) fail(new Error('No connection. Check the internet and try again.')); });
+  }
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, k) {
+      if (k === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (k === 'withFailureHandler') return function (f) { return runner(ok, f); };
+      return function () { call(k, Array.prototype.slice.call(arguments), ok, fail); };
+    } });
+  }
+  window.google = { script: {
+    run: runner(null, null),
+    history: {
+      push: function (state, _, hash) { history.pushState(state, '', '#' + hash); },
+      replace: function (state, _, hash) { history.replaceState(state, '', '#' + hash); },
+      setChangeHandler: function (h) { addEventListener('popstate', function (e) { h({ state: e.state }); }); }
+    }
+  } };
+})();
+</script>
+
+<script>
+'use strict';
+var STORE_NAME = 'Every Home', APP = 'ORDI';
+function el(id) { return document.getElementById(id); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+document.documentElement.setAttribute('data-mode', store('eh_mode') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+var TOKEN = store('eh_token') || '', PERMS = null, CUR = '', SEQ = 0, LOCKED = false;
+try { PERMS = JSON.parse(store('eh_perms') || 'null'); } catch (e) {}
+function can(p) { return !!PERMS && PERMS.indexOf(p) !== -1; }
+
+// Sections of the panel: a later phase adds its line here. perm = needed permission (the server checks it again).
+var SECTIONS = [
+  { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
+  { id: 'history', name: 'Change history', icon: 'history', perm: 'audit.view', open: openHistory }
+];
+
+function api(fn, args, ok, fail) {
+  google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    var m = (e && e.message) || '';
+    if (/LOGIN_REQUIRED/.test(m)) { showLogin('Your login has ended. Enter your PIN again.'); return; }
+    fail(/NOT_ALLOWED/.test(m) ? 'This is not part of your role.' : m || 'Not loaded. Try again.');
+  })[fn].apply(null, args);
+}
+
+// ---------- login: the app's own login on this device (same keys), so both stay logged in as one person ----------
+function awayLocked() { // the app lock chosen in the app counts here too
+  var min = Number(store('eh_lockmin') || 0), last = Number(store('eh_active') || 0);
+  return !!(min && last && Date.now() - last >= min * 60000);
+}
+function markActive() { if (TOKEN && !LOCKED) store('eh_active', String(Date.now())); }
+function showLogin(why) {
+  LOCKED = true; SEQ++; // answers still on their way are not shown
+  var known = store('eh_login');
+  el('app').hidden = true; el('login').hidden = false; el('main').innerHTML = '';
+  el('lgNumBox').hidden = !!known; el('lgOther').hidden = !known;
+  el('lgSub').textContent = why || (known ? 'Welcome back, ' + (store('eh_user') || '').trim() : STORE_NAME);
+  el('lgPin').value = ''; el('lgErr').textContent = '';
+  el(known ? 'lgPin' : 'lgNum').focus();
+}
+el('lgForm').onsubmit = function (e) {
+  e.preventDefault();
+  var n = store('eh_login') || el('lgNum').value.replace(/\D/g, '').replace(/^(0092|92)/, '0').replace(/^3/, '03'), p = el('lgPin').value.trim();
+  if (!store('eh_login') && !/^03\d{9}$/.test(n)) { el('lgErr').textContent = 'Enter a mobile number like 0300 1234567'; return; }
+  if (!/^\d{4,8}$/.test(p)) { el('lgErr').textContent = 'Enter your PIN'; return; }
+  el('lgErr').textContent = ''; el('lgGo').disabled = true; el('lgGo').textContent = 'Checking…';
+  var done = function () { el('lgGo').disabled = false; el('lgGo').textContent = 'Log in'; el('lgPin').value = ''; };
+  google.script.run.withSuccessHandler(function (r) {
+    done(); TOKEN = r.token; PERMS = r.perms || [];
+    store('eh_token', TOKEN); store('eh_user', r.name || ''); store('eh_login', r.login); store('eh_phone', r.phone || ''); store('eh_pinlen', String(p.length));
+    store('eh_perms', JSON.stringify(PERMS)); store('eh_role', r.role || '');
+    LOCKED = false; markActive(); start();
+  }).withFailureHandler(function (x) { done(); el('lgErr').textContent = (x && x.message) || 'Login failed'; el('lgPin').focus(); }).appLogin(n, p);
+};
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { markActive(); return; }
+  if (!LOCKED && awayLocked()) showLogin('Locked. Enter your PIN to continue.');
+});
+setInterval(function () { if (!document.hidden) markActive(); }, 60000);
+
+// ---------- frame ----------
+function start() {
+  el('login').hidden = true; el('app').hidden = false; el('who').textContent = (store('eh_user') || '').trim();
+  var mine = SECTIONS.filter(function (s) { return can(s.perm); }), want = location.hash.slice(1);
+  el('nav').innerHTML = mine.map(function (s) { return '<button type="button" data-s="' + s.id + '"><i class="ti ti-' + s.icon + '"></i>' + s.name + '</button>'; }).join('');
+  if (!mine.length) { el('main').innerHTML = '<div class="card empty">The Admin Panel is not part of your role.</div>'; return; }
+  open(mine.some(function (s) { return s.id === want; }) ? want : mine[0].id);
+}
+function open(id) {
+  var s = SECTIONS.filter(function (x) { return x.id === id && can(x.perm); })[0]; if (!s) return;
+  CUR = id; SEQ++; if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  el('nav').querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-s') === id; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  s.open(); scrollTo(0, 0);
+}
+el('nav').onclick = function (e) { var b = e.target.closest('[data-s]'); if (b) open(b.getAttribute('data-s')); };
+function head(title, sub) { return '<div class="hd"><div><h2>' + title + '</h2><p id="hdSub">' + esc(sub) + '</p></div><button class="btn" id="rf" type="button"><i class="ti ti-refresh"></i>Refresh</button></div>'; }
+function failBox(m) { return '<div class="card empty">' + esc(m) + '</div>'; }
+
+// ---------- words ----------
+function when(ms) { return ms ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(ms)) : ''; }
+function clock(ms) { return new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' }).format(new Date(ms)); }
+function ago(ms, now) { var m = Math.max(0, Math.round((now - ms) / 60000)); return !ms ? 'never' : m < 1 ? 'now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; }
+function every(m) { return m < 60 ? m + ' min' : m === 60 ? 'hour' : m === 1440 ? 'day' : m / 60 + ' h'; }
+function secs(s) { return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : ''); }
+function day(d) { return d ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(d + 'T00:00:00Z')) : ''; }
+function row(name, small, val, cls) { return '<div class="r"><span>' + esc(name) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(val) + '</b></div>'; }
+
+// ---------- System health ----------
+function openHealth() { el('main').innerHTML = head('System health', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = loadHealth; loadHealth(); }
+function loadHealth() {
+  var q = ++SEQ, b = el('rf'); b.classList.add('wait'); b.disabled = true;
+  var end = function () { if (q !== SEQ) return false; b.classList.remove('wait'); b.disabled = false; return true; };
+  api('getAdminHealth', [TOKEN], function (d) { if (end()) { el('hdSub').textContent = 'Checked at ' + clock(d.now) + ' · view only'; el('hx').innerHTML = healthHtml(d); } },
+    function (m) { if (end()) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
+}
+function healthHtml(d) {
+  var name = {}; d.jobs.forEach(function (j) { name[j.job] = j.name; });
+  var jn = function (k) { return name[k] || { orders: 'Shopify orders', alerts: 'Alerts', stock: 'Stock update', ads: 'Meta ads' }[k] || k; };
+  var lost = function (n) { return d.unread.indexOf(n) !== -1 ? '<div class="r red">Could not be read just now</div>' : ''; };
+  var p = d.problems, h = '<div class="sum' + (p.length ? ' bad' : '') + '"><i class="ti ti-' + (p.length ? 'alert-circle' : 'circle-check') + '"></i><div>' + (p.length ? p.length + (p.length === 1 ? ' problem' : ' problems') +
+    '<ul>' + p.map(function (x) { return '<li><b>' + esc(x.area) + '</b> · ' + esc(x.text) + '</li>'; }).join('') + '</ul>' : 'Everything is working') + '</div></div><div class="grid">';
+  // data updates
+  var word = { key: 'login refused', failed: 'failing', late: 'not updating' };
+  h += '<section class="card"><h3>Data updates</h3><p>Last good update of each source</p>' + (lost('Data updates') || (d.jobs.length ? d.jobs.map(function (j) {
+    return row(j.name, (j.cycle ? 'every ' + every(j.cycle) : '') + (j.fails && !j.state ? ' · last run failed, it tries again' : ''), j.state ? word[j.state] || j.state : ago(j.lastOk || j.ms, d.now), j.state ? 'red' : '');
+  }).join('') : '<div class="r mut">Nothing recorded yet</div>')) + (d.shopBills ? row('Shopify bills', 'read from Gmail', d.shopBills.error ? 'failing' : d.shopBills.at, d.shopBills.error ? 'red' : '') : '') + '</section>';
+  // backup
+  var b = d.backup;
+  h += '<section class="card"><h3>Backup</h3><p>A copy counts only after it was opened again and checked</p>' + lost('Backup') + (b ? row('Last complete backup', b.last ? when(b.last) : '', b.last ? ago(b.last, d.now) : 'none yet', b.late ? 'red' : '') +
+    (b.now ? row('Working now', '', b.now) : '') + (b.error ? row('Last try failed', b.error, b.stopped ? 'stopped for today' : 'tries again', b.stopped ? 'red' : 'amber') : '') +
+    b.files.map(function (f) { return row(f.name, f.n ? 'newest ' + day(f.newest) + (f.n > 1 ? ' · oldest ' + day(f.oldest) : '') : '', f.n + (f.n === 1 ? ' copy' : ' copies'), f.n ? '' : 'red'); }).join('') +
+    row('Kept', '', b.keepDays + ' days + ' + b.keepMonths + ' months') : '') + '</section>';
+  // scheduler
+  var s = d.sched;
+  h += '<section class="card"><h3>Scheduler</h3><p>Runs every 5 min and does the updates one after another</p>' + lost('Scheduler') + (s ? '<div class="nums"><div><b>' + s.day.runs + '</b>runs in 24 h</div><div><b>' + secs(s.day.avg) + '</b>average</div><div><b>' + secs(s.day.max) + '</b>longest</div>' +
+    '<div><b' + (s.day.cut ? ' class="amber"' : '') + '>' + s.day.cut + '</b>cut off by Google</div><div><b>' + s.day.gapMin + ' min</b>longest gap</div></div>' + s.runs.map(function (r) {
+      var ran = r.what === 'ran', t = ran ? r.jobs.map(function (j) { return jn(j.job); }).join(', ') || 'Nothing was due' : r.what;
+      return '<details><summary><span>' + clock(r.ms) + '<small' + (ran ? '' : ' class="amber"') + '>' + esc(t) + '</small></span><span style="white-space:nowrap">' + (r.sec ? secs(r.sec) + ' ' : '') + '<i class="ti ti-chevron-down"></i></span></summary><div class="in">' +
+        r.jobs.map(function (j) { return '<div>' + esc(jn(j.job)) + ' · ' + secs(j.sec) + (j.steps.length ? ' (' + j.steps.map(function (x) { return esc(x.step) + ' ' + x.sec + ' s'; }).join(', ') + ')' : '') + '</div>'; }).join('') +
+        (r.wait.length ? '<div>Waited for the next run: ' + esc(r.wait.map(jn).join(', ')) + '</div>' : '') + (r.note ? '<div>' + esc(r.note) + '</div>' : '') + '</div></details>';
+    }).join('') : d.unread.indexOf('Scheduler') === -1 ? '<div class="r mut">No runs recorded yet</div>' : '') + '</section>';
+  // instant updates + app screens
+  h += '<div class="grid" style="grid-template-columns:minmax(0,1fr)"><section class="card"><h3>Instant updates</h3><p>Sent to us the moment something changes</p>' + lost('Instant updates') + (d.hooks || []).map(function (x) {
+    return row(x.name, x.last ? 'last ' + x.last : 'nothing received yet', x.today + ' today', x.last ? '' : 'mut'); }).join('') + '</section>';
+  if (d.warm) h += '<section class="card"><h3>App screens</h3><p>Prepared in the background so they open fast</p>' + d.warm.steps.slice(0, 8).map(function (x) {
+    var c = d.warm.cut.filter(function (k) { return k.step === x.step; })[0];
+    return row(x.step, c ? 'cut off ' + c.n + (c.n === 1 ? ' time' : ' times') + (c.resting ? ' · resting now' : '') : '', secs(x.sec), c && c.resting ? 'amber' : ''); }).join('') + (d.warm.steps.length ? '' : '<div class="r mut">Nothing recorded yet</div>') + '</section>';
+  return h + '</div></div>';
+}
+
+// ---------- Change history ----------
+var HIS = null, AREA = { team: 'Team', orders: 'Orders', returns: 'Returns', cash: 'Courier cash', stock: 'Stock', purchases: 'Purchases', finance: 'Finance', marketing: 'Marketing', settings: 'Settings', platform: APP + ' system' };
+function openHistory(area) {
+  HIS = { area: area || '', list: [], areas: HIS ? HIS.areas : [], next: 0 };
+  el('main').innerHTML = head('Change history', 'Who changed what · newest first') + '<div class="chips" id="ch"></div><div id="hx"><div class="sk"></div></div>';
+  el('rf').onclick = function () { openHistory(HIS.area); };
+  el('ch').onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) openHistory(b.getAttribute('data-v')); };
+  chips(); loadHistory();
+}
+function chips() { el('ch').innerHTML = [''].concat(HIS.areas).map(function (a) { return '<button type="button" data-v="' + esc(a) + '"' + (a === HIS.area ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (a ? esc(AREA[a] || a) : 'All') + '</button>'; }).join(''); }
+function loadHistory() {
+  var q = ++SEQ;
+  api('getAppHistory', [TOKEN, HIS.area, HIS.next], function (d) {
+    if (q !== SEQ) return;
+    HIS.list = HIS.list.concat(d.list); HIS.areas = d.areas; HIS.next = d.next; chips();
+    el('hx').innerHTML = '<div class="card" style="padding:4px 16px">' + (HIS.list.length ? HIS.list.map(function (x) {
+      return '<div class="hr"><b>' + esc(x.what) + (x.ref ? ' · ' + esc(x.ref) : '') + '</b><span>' + esc(x.more) + '</span><span>' + esc(x.name || x.id) + '</span><span>' + esc(x.at) + '</span></div>';
+    }).join('') : '<div class="empty">' + (HIS.next ? 'Nothing in the latest lines' : 'No changes recorded yet') + '</div>') + '</div>' + (HIS.next ? '<button class="btn" id="older" type="button" style="margin-top:12px">Older</button>' : '');
+    if (el('older')) el('older').onclick = function () { el('older').disabled = true; loadHistory(); };
+  }, function (m) { if (q === SEQ) { if (HIS.list.length) { el('older').disabled = false; el('older').textContent = 'Not loaded · try again'; } else el('hx').innerHTML = failBox(m); } });
+}
+
+if (TOKEN && PERMS && !awayLocked()) { markActive(); start(); } else showLogin(TOKEN && awayLocked() ? 'Locked. Enter your PIN to continue.' : '');
+</script>
+</body>
+</html>
