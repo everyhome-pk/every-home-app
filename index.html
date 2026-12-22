@@ -1499,7 +1499,7 @@ function applyPerms() {
   el('btnBal').hidden = !can('finance.profit');
   el('btnPrint').hidden = !(can('finance.view') || can('cash.view') || can('inventory.view') || can('inventory.count') || can('inventory.edit') || can('purchases.edit'));
   el('btnAcct').hidden = !can('finance.view');
-  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && ['platform.view', 'audit.view', 'team.manage', 'roles.manage', 'assignments.manage', 'settings.general'].some(can)); // its own page on the site (admin.html)
+  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && ['platform.view', 'audit.view', 'team.manage', 'roles.manage', 'assignments.manage', 'settings.general', 'settings.operations', 'settings.finance'].some(can)); // its own page on the site (admin.html)
   el('btnAds').hidden = !(can('reports.view') || can('finance.view'));
   drGroups();
   if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else toast('No screens are assigned to your role · contact your admin'); }
@@ -10795,7 +10795,7 @@ function listSearch(name, group, sel, ph, open) {
 // Looks through what the phone already has: screens (the menu's own items, so a role sees only what it may open), parcels and
 // customers, products, suppliers, purchase orders.
 var GS_SKIP = { btnOut: 1, btnMode: 1, btnLock: 1, btnInstall: 1, btnBio: 1, btnPush: 1 };
-var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnAdmin: 'team users staff roles pin responsibilities connections webhook system health backup audit log activity change history who changed', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
+var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnAdmin: 'settings team users staff roles pin responsibilities connections webhook system health backup audit log activity change history who changed', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
 function gsScreens() {
   var out = [['parcels', 'Parcels', 'orders'], ['ndr', 'NDR', 'failed delivery'], ['returns', 'Returns', 'scan rto'], ['cash', 'Cash', 'cod payments courier money']].filter(function (t) { return canTab(t[0]); }).map(function (t) {
     return { t: t[1], s: 'Screen', h: shHay([t[1], t[2]]), close: true, go: function () { showTab(t[0]); } };

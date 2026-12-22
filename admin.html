@@ -17,7 +17,7 @@
 [data-mode="dark"]{--bg:#0A0F1A;--card:#121A2A;--text:#E6EAF0;--muted:#94A3B8;--line:#1F2A3C;--brand:#2DB5A8;--brand-bg:#10302E;--green:#4ADE80;--green-bg:#0F2A1C;--red:#FB923C;--red-bg:#2A170D;--amber:#FBBF24;--amber-bg:#2A2108}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.45 Inter,system-ui,sans-serif}
-button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .top a{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--muted);text-decoration:none;font-weight:500}.top a i{font-size:18px}
 .top h1{font-size:16px;font-weight:600;margin:0}.top .who{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -48,7 +48,7 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
 .btn.red{color:var(--red)}.btn.sm{min-height:36px;padding:0 12px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 0;min-height:56px}.pp:first-child{border-top:0}.pp>span{min-width:0;flex:1}.pp b{font-weight:500;overflow-wrap:anywhere}.pp small{display:block;color:var(--muted);font-size:12.5px}.pp i{color:var(--muted)}
 .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;background:var(--brand-bg);color:var(--brand);white-space:nowrap}.tag.red{background:var(--red-bg);color:var(--red)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.grey{background:var(--bg);color:var(--muted)}
-.f{margin-top:14px}.f>label,.f>b{display:block;font-weight:500;margin-bottom:6px}.f input[type=text],.f input[type=tel],.f input[type=password],.f select{width:100%;max-width:380px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}.f input:focus,.f select:focus{outline:2px solid var(--brand);outline-offset:-1px}.f small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.f{margin-top:14px}.f>label,.f>b{display:block;font-weight:500;margin-bottom:6px}.f input[type=text],.f input[type=tel],.f input[type=password],.f input[type=time],.f textarea,.f select{width:100%;max-width:380px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}.f textarea{display:block;height:auto;max-width:560px;padding:10px 12px;line-height:1.45;resize:vertical}.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--brand);outline-offset:-1px}.f small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
 .see{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}.see b{display:block;font-weight:500;margin-bottom:3px}.see ul{margin:0;padding-left:17px}.see li{margin-top:2px}.see ul+b{margin-top:9px}
 .tick{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.tick input{width:18px;height:18px;margin:1px 0 0;accent-color:#00857A;flex:none}.tick span{min-width:0}.tick small{color:var(--muted);font-size:12.5px}
 .errl{color:var(--red);min-height:20px;margin-top:8px}
@@ -143,6 +143,7 @@ var SECTIONS = [
   { id: 'team', name: 'Team', icon: 'users-group', perm: 'team.manage', open: openTeam },
   { id: 'roles', name: 'Roles', icon: 'key', perm: 'roles.manage', open: openRoles },
   { id: 'duties', name: 'Responsibilities', icon: 'clipboard-check', perm: 'assignments.manage', open: openDuties },
+  { id: 'settings', name: 'Settings', icon: 'settings', perm: ['settings.general', 'settings.operations', 'settings.finance'], open: openSettings },
   { id: 'conn', name: 'Connections', icon: 'plug-connected', perm: ['settings.general', 'platform.view'], open: openConn },
   { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
   { id: 'history', name: 'Change history', icon: 'history', perm: 'audit.view', open: openHistory }
@@ -308,7 +309,7 @@ function drawPerson(u) {
 }
 
 // ---------- Responsibilities ----------
-/** A plain save (no rights change, so no PIN): the button waits, the answer or the reason is shown. */
+/** A plain save (no rights change and nothing sent outside, so no PIN): the button waits, the answer or the reason is shown. */
 function save(b, fn, args, done, bad) {
   var q = SEQ, t = b.textContent; b.disabled = true; b.textContent = 'Saving…';
   google.script.run.withSuccessHandler(function (r) { if (q === SEQ) done(r || {}); }).withFailureHandler(function (x) { var m = (x && x.message) || 'Not saved';
@@ -394,6 +395,66 @@ function drawRole(r) {
   if (el('rDel')) el('rDel').onclick = function () { askPin({ title: 'Delete the role ' + r.name + '?', text: 'Nobody has it. It cannot be brought back, only made again.', go: 'Delete', call: function (pin) { return ['appRoleDelete', [TOKEN, r.name, pin]]; }, done: function () { toast('Deleted'); openRoles(); } }); };
 }
 
+// ---------- Settings: the store's own settings; the server's list decides what can be changed here and checks every value ----------
+var ST = null, SG = '';
+function openSettings() {
+  el('main').innerHTML = head('Settings', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openSettings; var q = ++SEQ;
+  api('getAdminSettings', [TOKEN], function (d) { if (q === SEQ) { ST = d; drawSettings(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
+}
+function hr12(h) { h = Number(h); return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
+function setWord(x, v) {
+  if (v === '') return 'Not set';
+  if (x.type === 'hour') return hr12(v);
+  if (x.type === 'hours') { var p = v.split('-'); return hr12(p[0]) + ' to ' + hr12(p[1]); }
+  if (x.type === 'phone') return v.replace(/^92(\d{3})/, '0$1 ');
+  if (x.type === 'num' && x.o.unit) return x.o.unit === 'Rs' ? 'Rs ' + v : v + ' ' + (v === '1' ? x.o.unit.replace(/s$/, '') : x.o.unit);
+  return v;
+}
+function drawSettings() {
+  var g = ST.groups.filter(function (x) { return x.id === SG; })[0] || ST.groups[0]; SG = g.id;
+  el('main').innerHTML = head('Settings', 'Every change is written in Change history') + '<div class="chips" id="sc">' + ST.groups.map(function (x) { return '<button type="button" data-v="' + x.id + '"' + (x === g ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name) + '</button>'; }).join('') + '</div><section class="card">' +
+    (g.strict ? '<p>These work outside ' + esc(APP) + ': messages to customers, and couriers. Each change needs a reason and your PIN, and the Owners are told.</p>' : '') + g.rows.map(function (x, i) {
+      var w = setWord(x, x.val), long = w.length > 20;
+      return '<button class="pp" type="button" data-x="' + i + '"><span><b>' + esc(x.name) + '</b>' + (long ? '<small>' + esc(w) + '</small>' : '') + (x.bad ? '<small class="red">Needs a look: ' + esc(x.bad) + '</small>' : '') + '</span>' + (long ? '' : '<span style="flex:none"' + (x.val === '' ? ' class="mut"' : '') + '>' + esc(w) + '</span>') + '<i class="ti ti-chevron-right"></i></button>'; }).join('') + '</section>';
+  el('rf').onclick = openSettings;
+  el('sc').onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) { SG = b.getAttribute('data-v'); drawSettings(); } };
+  el('main').querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { SEQ++; drawSetting(g, g.rows[+b.getAttribute('data-x')]); }; });
+}
+function setInput(x, v) {
+  var o = x.o, opt = function (val, text, cur) { return '<option value="' + esc(val) + '"' + (String(val) === String(cur) ? ' selected' : '') + '>' + esc(text) + '</option>'; }, hrs = function (a, b, cur) { var s = ''; for (var h = a; h <= b; h++) s += opt(h, hr12(h), cur); return s; }, L = ' aria-label="' + esc(x.name) + '"';
+  if (x.type === 'pick') return '<select id="sV"' + L + '>' + (o.of.indexOf(v) === -1 ? opt(v, v || 'Choose…', v) : '') + o.of.map(function (k) { return opt(k, k, v); }).join('') + '</select>';
+  if (x.type === 'hour') return '<select id="sV"' + L + '>' + (Number(v) < o.min || Number(v) > o.max ? opt(v, hr12(v), v) : '') + hrs(o.min, o.max, v) + '</select>';
+  if (x.type === 'hours') { var p = v.split('-'); return '<div style="display:flex;gap:10px;align-items:center;max-width:380px"><select id="sV" aria-label="From">' + hrs(0, 22, p[0]) + '</select>to<select id="sV2" aria-label="Until">' + hrs(1, 23, p[1]) + '</select></div>'; }
+  if (x.type === 'time') { var m = v.match(/^(\d+):(\d+) (AM|PM)$/); return '<input id="sV" type="time"' + L + ' value="' + (m ? ('0' + (m[1] % 12 + (m[3] === 'PM' ? 12 : 0))).slice(-2) + ':' + m[2] : '') + '">'; }
+  if (x.type === 'couriers') { var on = v.split(',').map(function (k) { return k.trim(); }); return ST.couriers.map(function (c) { return '<label class="tick"><input type="checkbox" class="sC" value="' + esc(c.name) + '"' + (on.indexOf(c.name) !== -1 ? ' checked' : '') + '><span>' + esc(c.name) + '<br><small>' + (c.auto ? 'Tracking and payments come by themselves' : 'Name only, no tracking yet') + '</small></span></label>'; }).join(''); }
+  if (['greet', 'cities', 'remind'].indexOf(x.type) !== -1) return '<textarea id="sV" rows="4"' + L + ' maxlength="' + o.max + '">' + esc(v.split('; ').join('\n')) + '</textarea>';
+  return '<input id="sV" type="' + (x.type === 'phone' ? 'tel' : 'text') + '"' + (x.type === 'num' ? ' inputmode="decimal"' : '') + L + ' autocomplete="off" maxlength="' + (o.max && x.type !== 'num' ? o.max : 200) + '" value="' + esc(x.type === 'phone' ? v.replace(/^92/, '0') : v) + '">' + (x.type === 'num' ? '<small>' + (o.unit ? esc(o.unit) + ', ' : '') + 'from ' + o.min + ' to ' + o.max + '</small>' : '');
+}
+function setValue(x) {
+  if (x.type === 'couriers') { var was = x.val.split(',').map(function (k) { return k.trim(); }), now = [].slice.call(document.querySelectorAll('.sC:checked')).map(function (c) { return c.value; }); return was.filter(function (k) { return now.indexOf(k) !== -1; }).concat(now.filter(function (k) { return was.indexOf(k) === -1; })).join(', '); }
+  return x.type === 'hours' ? el('sV').value + '-' + el('sV2').value : el('sV').value.trim();
+}
+function drawSetting(g, x) {
+  var l = x.last, same = x.val === x.def;
+  el('main').innerHTML = backBtn('Settings') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(x.name) + '</h2><p>' + esc(x.help) + '</p></div></div><section class="card"><div class="f" style="margin-top:0"><div id="sI">' + setInput(x, x.val) + '</div>' +
+    (x.def !== '' ? '<small style="overflow-wrap:anywhere">Default: ' + esc(setWord(x, x.def)) + '</small>' : x.type === 'couriers' ? '' : '<small>Leave it empty when you do not need it</small>') + '</div>' +
+    (g.strict ? '<div class="f"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this reason</small></div>' : '') +
+    '<div class="errl" id="sE" role="alert"></div><div class="acts" style="margin-top:0"><button class="btn pri" type="button" id="sGo">Save</button>' + (x.def !== '' && !same ? '<button class="btn" type="button" id="sD">Fill in the default</button>' : '') + '</div>' +
+    (l ? '<div class="see" style="margin-top:14px"><b>Before</b><span style="overflow-wrap:anywhere">' + esc(setWord(x, l.val)) + '</span><div class="mut">Changed ' + when(l.ms) + ' · ' + esc(l.by) + (l.why ? ' · ' + esc(l.why) : '') + '</div>' + (l.put ? '<div class="acts"><button class="btn sm" type="button" id="sU">Put this back</button></div>' : '') + '</div>' : '') +
+    '<p style="margin:12px 0 0">The automatic jobs follow within about 5 minutes.</p></section>';
+  scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawSettings(); };
+  var bad = function (t) { el('sE').textContent = t; }, done = function (r) { toast(r.same ? 'Nothing was changed' : r.undo ? 'Put back' : 'Saved'); openSettings(); };
+  if (el('sD')) el('sD').onclick = function () { el('sI').innerHTML = setInput(x, x.def); };
+  if (el('sU')) el('sU').onclick = function () { bad(''); save(el('sU'), 'appSettingSave', [TOKEN, { name: x.name, was: x.raw, undo: true }], done, bad); };
+  el('sGo').onclick = function () {
+    var v = setValue(x), f = { name: x.name, value: v, was: x.raw }; bad('');
+    if (x.type === 'couriers' && !v) return bad('Choose at least one courier');
+    if (!g.strict) return save(el('sGo'), 'appSettingSave', [TOKEN, f], done, bad);
+    f.why = el('sW').value.trim(); if (v === x.val) return bad('Nothing was changed'); if (f.why.length < 5) return bad('Write the reason (at least 5 letters)');
+    askPin({ title: 'Change ' + x.name + '?', text: setWord(x, x.val) + ' → ' + setWord(x, v || x.def), go: 'Change', call: function (p) { return ['appSettingSave', [TOKEN, f, p]]; }, done: done });
+  };
+}
+
 // ---------- Connections: is each outside service working; links for the courier portals; settings nobody edits here ----------
 var WHERE = { trax: 'Trax portal → Settings → Shipment Status Subscription', leopards: 'Leopards ECOM portal → Settings → Push API Management → Push API URL', shop: 'The store sheet, menu Setup & keys → Shopify order webhook', wa: 'WhatFlow, or your WhatsApp service: where incoming messages are sent' };
 function openConn() {
@@ -423,7 +484,7 @@ function connHtml(d) {
 function adHtml(a) {
   var m = a.matched30 || {}, got = Object.keys(m).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
   return '<section class="card"><h3>Ad WhatsApp links</h3><p>For ads that open WhatsApp. Each platform has its own link, so we know where the customer came from.' + (got ? ' Last 30 days: ' + esc(got) + '.' : '') + '</p>' +
-    (a.number ? a.links.map(function (l) { return copyRow(l.platform, 'Put it in ' + l.platform + ' ads', 'ad' + l.code); }).join('') : '<div class="r amber">Write the store WhatsApp number in the Settings tab first</div>') + '</section>';
+    (a.number ? a.links.map(function (l) { return copyRow(l.platform, 'Put it in ' + l.platform + ' ads', 'ad' + l.code); }).join('') : '<div class="r amber">Write the store WhatsApp number in Settings first</div>') + '</section>';
 }
 
 // ---------- automatic jobs: on / off ----------
