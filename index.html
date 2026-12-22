@@ -8479,7 +8479,7 @@ function openAds(n) {
             (d.days !== 3 ? '<div class="prow-2"><span style="color:var(--muted)">3 days: ' + rs(s.d3.spend) + ' · ' + s.d3.buys + ' purch · ROAS ' + r2(s.d3.roas) + (s.budget ? ' · budget ' + rs(s.budget) + '/day' : '') + '</span></div>' : (s.budget ? '<div class="prow-2"><span style="color:var(--muted)">budget ' + rs(s.budget) + '/day</span></div>' : '')) +
             '</div></div>';
         }).join('') + '</div><small class="mnote" style="display:block;margin:0 0 10px">Scale: 3-day ROAS ≥ ' + d.scale + ' · Kill: 3-day cost per purchase above ' + rs(d.kill) + ' · Too early: under Rs 300 spent (W1 Store Settings)</small>'
-        : '<div class="card empty">No ad data yet · connect Meta in W1 menu Setup & keys → Meta Ads connection</div>') +
+        : '<div class="card empty">No ad data yet · connect Meta in Admin Panel → Connections</div>') +
       '<div class="btns" style="margin-top:10px"><button class="btn" id="adClose">Close</button></div>';
     openPanel(true);
     el('adClose').onclick = closePanel;

@@ -281,7 +281,7 @@ function drawPerson(u) {
     (may ? '<div class="f"' + (u ? ' style="margin-top:0"' : '') + '><label for="pRo">Role</label><select id="pRo">' + (u ? '' : '<option value="">Choose…</option>') + roleOpts.map(function (r) { return '<option value="' + esc(r) + '"' + (u && u.role === r ? ' selected' : '') + '>' + esc(r || 'No role') + '</option>'; }).join('') + '</select><small id="pRoN"></small></div>' : '') + '<div id="pSee"></div>' +
     (u ? '' : '<div class="f"><label for="pPin">Temporary PIN (6 digits)</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"></div>') +
     '<div class="errl" id="pE" role="alert"></div>' + (may ? '<button class="btn pri" type="button" id="pGo"' + (u ? ' disabled' : '') + '>' + (u ? 'Save role' : 'Add person') + '</button>' : '') + '</section>' +
-    (u && (may || self) ? '<section class="card" style="margin-top:12px"><h3>Access</h3>' + (may && !owner ? '<div class="f"><label for="pPin">New temporary PIN</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><small>For a forgotten PIN. Their phones are logged out.</small></div><div class="acts"><button class="btn" type="button" id="pRst">Reset PIN</button></div>' : may ? '<p>An Owner\'s PIN is reset only from the W1 menu, with a reason.</p>' : '') +
+    (u && (may || self) ? '<section class="card" style="margin-top:12px"><h3>Access</h3>' + (may ? '<div class="f"><label for="pPin">New temporary PIN</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><small>For a forgotten PIN. Their phones are logged out.' + (owner ? ' For 24 hours this Owner cannot approve or change anything here, so nobody can say yes in their name.' : '') + '</small></div><div class="acts"><button class="btn" type="button" id="pRst">Reset PIN</button></div>' : '') +
       '<div class="acts" style="border-top:1px solid var(--line);padding-top:12px"><button class="btn" type="button" data-a="logout">Log out all phones</button>' + (may ? '<button class="btn" type="button" data-a="' + (u.off ? 'resume' : 'suspend') + '">' + (u.off ? 'Give access back' : 'Suspend') + '</button>' +
       (owner && TM.meOwner ? '<button class="btn" type="button" data-a="' + (u.platform ? 'unadmin' : 'admin') + '">' + (u.platform ? 'Remove system admin' : 'Make system admin') + '</button>' : '') + '<button class="btn red" type="button" data-a="remove">Remove</button>' : '') + '</div></section>' : '') + (u ? dutyCard(u) : '');
   scrollTo(0, 0);
@@ -301,7 +301,7 @@ function drawPerson(u) {
     askPin({ title: 'Change the role of ' + who + '?', text: u.role + ' → ' + r + '.' + (needs(r) ? ask : ' If they can do less now, their phones are logged out.'), go: needs(r) ? 'Ask' : 'Change', call: function (p) { return ['appTeamSave', [TOKEN, { id: u.id, role: r }, p]]; }, done: done('Role changed') });
   };
   if (el('pRst')) el('pRst').onclick = function () { var n = el('pPin').value.trim(); if (!/^\d{6}$/.test(n)) { toast('The temporary PIN has 6 digits'); el('pPin').focus(); return; }
-    askPin({ title: 'Reset the PIN of ' + who + '?', text: 'Their phones are logged out. Give them the new PIN yourself.', go: 'Reset PIN', call: function (p) { return ['appTeamSave', [TOKEN, { id: u.id, pin: n }, p]]; }, done: done('PIN reset') }); };
+    askPin({ title: 'Reset the PIN of ' + who + '?', text: 'Their phones are logged out. Give them the new PIN yourself.' + (owner ? ' The Owners get a notification. For 24 hours no approvals from this account.' : ''), go: 'Reset PIN', call: function (p) { return ['appTeamSave', [TOKEN, { id: u.id, pin: n }, p]]; }, done: done('PIN reset') }); };
   var T = { logout: ['Log out all phones of ' + who + '?', 'They can log in again with their PIN.', 'Log out', 'Logged out'], suspend: ['Suspend ' + who + '?', 'No login and no notifications until you give the access back. Their records stay.', 'Suspend', 'Suspended'], resume: ['Give ' + who + ' the access back?', 'They log in again with their PIN.', 'Give back', 'Access given back'],
     remove: ['Remove ' + who + '?', 'Their login ends for good. Old records keep their name. For a holiday, use Suspend.', 'Remove', 'Removed'], admin: ['Make ' + who + ' system admin?', 'They can see System health and Connections.', 'Make admin', 'Saved'], unadmin: ['Remove system admin from ' + who + '?', 'They no longer see System health and Connections.', 'Remove', 'Saved'] };
   var has = u ? dutiesOf(u.id) : [];
@@ -485,7 +485,7 @@ function drawSetting(g, x) {
 }
 
 // ---------- Connections: is each outside service working; links for the courier portals; settings nobody edits here ----------
-var WHERE = { trax: 'Trax portal → Settings → Shipment Status Subscription', leopards: 'Leopards ECOM portal → Settings → Push API Management → Push API URL', shop: 'The store sheet, menu Setup & keys → Shopify order webhook', wa: 'WhatFlow, or your WhatsApp service: where incoming messages are sent' };
+var WHERE = { trax: 'Trax portal → Settings → Shipment Status Subscription', leopards: 'Leopards ECOM portal → Settings → Push API Management → Push API URL', wa: 'WhatFlow, or your WhatsApp service: where incoming messages are sent' };
 // ---------- keys and logins: locked on this device, only the store sheet's code can open them (W1 KeyBox.js) ----------
 var KEYS = {
   trax: { ids: ['trax', 'traxOld'], f: [['API key', 'p']], hint: 'The API key of your Trax account (sonic.pk).' },
@@ -501,6 +501,24 @@ function keyHtml(c, now) {
   return '<div style="padding:0 0 12px">' + (c.keys || []).map(function (k) {
     var t = k.name + ': ', w = ago(k.at, now) + ' · ' + k.by, m = { Waiting: ['amber', 'being tried now, up to 5 minutes · ' + w], Done: ['mut', 'changed ' + w], Refused: ['red', k.note + '. The old one stays · ' + w] }[k.state] || ['red', (k.note || 'Not changed') + ' · ' + w];
     return '<small style="display:block;margin-bottom:6px" class="' + m[0] + '">' + esc(t + m[1]) + '</small>'; }).join('') + '<button class="btn sm" type="button" data-key="' + c.id + '" data-name="' + esc(c.name) + '">' + (c.state === 'none' ? 'Enter ' : 'Change ') + (c.id === 'traxPortal' ? 'login' : 'key') + '</button></div>';
+}
+/** Something asked from here (Run now, a test): how it went. */
+function askedHtml(a, now) {
+  if (!a) return '';
+  var wait = a.state === 'Waiting' || a.state === 'Working';
+  return '<small style="display:block;margin-bottom:6px" class="' + (wait ? 'amber' : a.state === 'Done' ? 'mut' : 'red') + '">' + esc((wait ? 'Asked, starts within 5 minutes' : (a.state === 'Done' ? 'Done' : 'Did not work') + (a.note ? ': ' + a.note : '')) + ' · ' + ago(a.ms, now) + ' · ' + a.by) + '</small>';
+}
+function actHtml(c, d) {
+  if (!d.acts) return '';
+  if (c.id === 'shop' && c.state === 'none') return '<div style="padding:0 0 12px"><button class="btn sm" type="button" data-act="hook">Connect</button></div>';
+  if (c.id !== 'push' || c.state === 'none') return '';
+  return '<div style="padding:0 0 12px">' + askedHtml(d.acts.test, d.now) + askedHtml(d.acts.brief, d.now) + '<div class="acts" style="margin-top:0"><button class="btn sm" type="button" data-act="test">Send me a test</button><button class="btn sm" type="button" data-act="brief">Send the morning brief now</button></div></div>';
+}
+function doAct(b, what) {
+  if (what === 'test') { save(b, 'appPanelRun', [TOKEN, 'test'], function () { toast('Comes to your phones within 5 minutes'); openConn(); }); return; }
+  if (what === 'hook') { askPin({ title: 'Connect Shopify instant confirmation?', text: 'Shopify then tells ORDI at once when an order is confirmed or cancelled.', go: 'Connect', call: function (p) { return ['appHookConnect', [TOKEN, p]]; }, done: function (r) { toast(r.same ? 'It was already connected. It shows here after the next order' : 'Connected. It shows here after the next order'); openConn(); } }); return; }
+  var brief = what === 'brief';
+  askPin({ title: brief ? 'Send the morning brief now?' : 'Make the courier sheets?', text: brief ? 'Everyone who gets the morning brief gets it once more, within 5 minutes.' : 'One Google sheet for each courier that has none yet.', go: brief ? 'Send' : 'Make', call: function (p) { return ['appPanelRun', [TOKEN, what, p]]; }, done: function () { toast('Asked · within 5 minutes'); openConn(); } });
 }
 function drawKey(id, name) {
   var K = KEYS[id], what = id === 'traxPortal' ? 'login' : 'key';
@@ -549,12 +567,13 @@ function openConn() {
   api('getAdminConn', [TOKEN], function (d) {
     if (q !== SEQ) return;
     el('hdSub').textContent = d.checked ? 'Keys checked ' + ago(d.checked, d.now) : 'Keys are checked with the next update';
-    el('hx').innerHTML = connHtml(d); if (d.list.some(function (c) { return (c.keys || []).some(function (k) { return k.state === 'Waiting'; }); })) setTimeout(function () { if (q === SEQ && !el('dlg').open) openConn(); }, 60000);
+    el('hx').innerHTML = connHtml(d); if (d.list.some(function (c) { return (c.keys || []).some(function (k) { return k.state === 'Waiting'; }); }) || (d.acts && ['test', 'brief', 'sheets'].some(function (k) { return d.acts[k] && /^W/.test(d.acts[k].state); }))) setTimeout(function () { if (q === SEQ && !el('dlg').open) openConn(); }, 60000);
     (d.links || []).forEach(function (l) { links[l.id] = l.url; });
     if (!can('marketing.manage')) return;
     api('getAppAdLinks', [TOKEN], function (a) { if (q !== SEQ) return; a.links.forEach(function (l) { links['ad' + l.code] = l.url; }); if (a.hook) links.wa = a.hook; if (el('cnWa')) el('cnWa').hidden = !a.hook; el('cnAd').innerHTML = adHtml(a); }, function (m) { if (q === SEQ) el('cnAd').innerHTML = failBox('Ad links: ' + m); });
   }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
   el('hx').onclick = function (e) { var k = e.target.closest('[data-key]'); if (k) { SEQ++; drawKey(k.getAttribute('data-key'), k.getAttribute('data-name')); return; }
+    var a = e.target.closest('[data-act]'); if (a) { doAct(a, a.getAttribute('data-act')); return; }
     var b = e.target.closest('[data-copy]'), t = b && links[b.getAttribute('data-copy')]; if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Copied'); }, function () { toast('This browser did not allow copying'); }); };
 }
@@ -563,8 +582,9 @@ function connHtml(d) {
   var bad = d.list.filter(function (c) { return c.state === 'bad' || c.state === 'warn'; }), W = { ok: 'Working', none: 'Not set up', wait: 'Not checked yet' };
   return '<div class="sum' + (bad.length ? ' bad' : '') + '"><i class="ti ti-' + (bad.length ? 'alert-circle' : 'circle-check') + '"></i><div>' + (bad.length ? 'Needs a look: ' + esc(bad.map(function (c) { return c.name; }).join(', ')) : 'Nothing needs a look') + '</div></div><div class="grid"><section class="card"><h3>Services</h3><p>When each one last worked</p>' +
     d.list.map(function (c) { return '<div class="r"><span>' + esc(c.name) + '<small>' + esc(c.about) + (c.today ? ' · ' + c.today + ' instant today' : '') + '</small>' + (c.err ? '<small class="red">' + esc(c.err) + '</small>' : '') + (c.note ? '<small class="amber">' + esc(c.note) + '</small>' : '') + '</span><b style="text-align:right"' +
-      ' class="' + ({ bad: 'red', warn: 'amber', off: 'amber', none: 'mut', wait: 'mut' }[c.state] || '') + '">' + esc(c.word || W[c.state]) + (c.ms || c.at ? '<small>' + esc(c.ms ? ago(c.ms, d.now) : c.at) + '</small>' : '') + '</b></div>' + keyHtml(c, d.now); }).join('') + '</section>' +
-    '<div class="grid" style="grid-template-columns:minmax(0,1fr)">' + (d.links ? '<section class="card"><h3>Links for instant updates</h3><p>Each link is a secret, like a key. Paste it only in the place named here.</p>' + d.links.map(function (l) { return copyRow(l.name, WHERE[l.id] || '', l.id); }).join('') + copyRow('WhatsApp messages', WHERE.wa, 'wa', ' id="cnWa" hidden') + '</section>' : '') +
+      ' class="' + ({ bad: 'red', warn: 'amber', off: 'amber', none: 'mut', wait: 'mut' }[c.state] || '') + '">' + esc(c.word || W[c.state]) + (c.ms || c.at ? '<small>' + esc(c.ms ? ago(c.ms, d.now) : c.at) + '</small>' : '') + '</b></div>' + keyHtml(c, d.now) + actHtml(c, d); }).join('') + '</section>' +
+    '<div class="grid" style="grid-template-columns:minmax(0,1fr)">' + (d.links ? '<section class="card"><h3>Links for instant updates</h3><p>Each link is a secret, like a key. Paste it only in the place named here.</p>' + d.links.filter(function (l) { return l.id !== 'shop'; }).map(function (l) { return copyRow(l.name, WHERE[l.id] || '', l.id); }).join('') + copyRow('WhatsApp messages', WHERE.wa, 'wa', ' id="cnWa" hidden') + '</section>' : '') +
+    (d.acts ? '<section class="card"><h3>Courier request sheets</h3><p>Only for a courier who works in a Google sheet and not on the courier page. A sheet that is already there is kept.</p>' + askedHtml(d.acts.sheets, d.now) + '<button class="btn sm" type="button" data-act="sheets">Make the sheets</button></section>' : '') +
     '<div id="cnAd"></div>' + (d.tech ? '<section class="card"><h3>Technical settings</h3><p>View only. A wrong value here stops orders, dates or money, so the developer changes them.</p>' + d.tech.map(function (g) {
       return '<details><summary><span>' + esc(g.name) + '<small>' + g.rows.length + ' settings</small></span><i class="ti ti-chevron-down"></i></summary><div class="in">' + g.rows.map(function (r) { return '<div><span style="color:var(--text)">' + esc(r[0]) + '</span> · ' + esc(r[1] || 'empty') + '</div>'; }).join('') + '</div></details>'; }).join('') +
       '<div class="r mut" style="display:block">Keys and passwords are changed with the button at each service. They are never shown.</div></section>' : '') + '</div></div>';
@@ -577,20 +597,22 @@ function adHtml(a) {
 
 // ---------- automatic jobs: on / off ----------
 function drawJobs(d) {
-  el('main').innerHTML = backBtn('System health') + '<div class="hd"><div><h2>Automatic jobs</h2><p>Switch one off only while something is wrong with it</p></div></div><section class="card">' + d.switches.map(function (j, i) {
-    var t = !j.used ? '<em class="tag grey" style="font-style:normal">Not used</em>' : j.off ? '<em class="tag amber" style="font-style:normal">Off</em>' : '<em class="tag" style="font-style:normal">On</em>', s = 'every ' + every(j.every) + (j.never ? ' · always on' : j.off ? ' · off since ' + when(j.ms) : '');
-    return j.never || !j.used ? '<div class="pp"><span><b>' + esc(j.name) + '</b><small>' + esc(s) + '</small></span>' + t + '</div>' : '<button class="pp" type="button" data-j="' + i + '"><span><b>' + esc(j.name) + '</b><small>' + esc(s) + '</small></span>' + t + '<i class="ti ti-chevron-right"></i></button>';
+  el('main').innerHTML = backBtn('System health') + '<div class="hd"><div><h2>Automatic jobs</h2><p>Run one now, or switch it off while something is wrong with it</p></div></div><section class="card">' + d.switches.map(function (j, i) {
+    var t = !j.used ? '<em class="tag grey" style="font-style:normal">Not used</em>' : j.off ? '<em class="tag amber" style="font-style:normal">Off</em>' : '<em class="tag" style="font-style:normal">On</em>', s = 'every ' + every(j.every) + (j.never ? ' · always on' : j.off ? ' · off since ' + when(j.ms) : '') + (j.asked && /^W/.test(j.asked.state) ? ' · asked to run now' : '');
+    return !d.may || !j.used ? '<div class="pp"><span><b>' + esc(j.name) + '</b><small>' + esc(s) + '</small></span>' + t + '</div>' : '<button class="pp" type="button" data-j="' + i + '"><span><b>' + esc(j.name) + '</b><small>' + esc(s) + '</small></span>' + t + '<i class="ti ti-chevron-right"></i></button>';
   }).join('') + '</section>';
   scrollTo(0, 0); el('bk').onclick = openHealth;
   el('main').querySelectorAll('[data-j]').forEach(function (b) { b.onclick = function () { SEQ++; drawJob(d, d.switches[+b.getAttribute('data-j')]); }; });
 }
 function drawJob(d, j) {
   el('main').innerHTML = backBtn('Automatic jobs') + '<div class="hd"><div><h2>' + esc(j.name) + '</h2><p>' + (j.off ? 'Off since ' + when(j.ms) + ' · ' + esc(j.by) : 'On · every ' + every(j.every)) + '</p></div></div><section class="card">' +
-    '<p style="margin:0;color:var(--text)">' + (j.off ? 'Now: ' : 'While it is off: ') + esc(j.stops) + '</p>' + (j.off && j.why ? '<div class="see"><b>Reason</b>' + esc(j.why) + '</div>' : '') +
+    (j.off ? '' : '<p style="margin:0 0 8px;color:var(--text)">It runs by itself. Run it now when you do not want to wait.</p>' + askedHtml(j.asked, d.now) + '<button class="btn pri" type="button" id="jRun">Run now</button></section>' + (j.never ? '' : '<section class="card" style="margin-top:12px">')) +
+    (j.never ? '' : '<p style="margin:0;color:var(--text)">' + (j.off ? 'Now: ' : 'While it is off: ') + esc(j.stops) + '</p>' + (j.off && j.why ? '<div class="see"><b>Reason</b>' + esc(j.why) + '</div>' : '') +
     (j.off ? '' : '<div class="f"><label for="jWhy">Reason</label><input id="jWhy" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this reason</small></div>') +
-    '<div class="errl" id="jE" role="alert"></div><button class="btn ' + (j.off ? 'pri' : 'red') + '" type="button" id="jGo">' + (j.off ? 'Switch on' : 'Switch off') + '</button></section>';
+    '<div class="errl" id="jE" role="alert"></div><button class="btn ' + (j.off ? 'pri' : 'red') + '" type="button" id="jGo">' + (j.off ? 'Switch on' : 'Switch off') + '</button></section>');
   scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawJobs(d); };
-  el('jGo').onclick = function () {
+  if (el('jRun')) el('jRun').onclick = function () { save(el('jRun'), 'appPanelRun', [TOKEN, 'job:' + j.job], function () { toast('Asked · it starts within 5 minutes'); openHealth(); }); };
+  if (el('jGo')) el('jGo').onclick = function () {
     var f = { job: j.job, on: j.off, why: j.off ? '' : el('jWhy').value.trim() };
     if (!f.on && f.why.length < 5) { el('jE').textContent = 'Write the reason'; el('jWhy').focus(); return; }
     askPin({ title: (f.on ? 'Switch on ' : 'Switch off ') + j.name + '?', text: f.on ? 'It starts within 5 minutes and catches up.' : j.stops, go: f.on ? 'Switch on' : 'Switch off',
