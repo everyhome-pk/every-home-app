@@ -142,6 +142,7 @@ function can(p) { return !!PERMS && PERMS.indexOf(p) !== -1; }
 var SECTIONS = [
   { id: 'team', name: 'Team', icon: 'users-group', perm: 'team.manage', open: openTeam },
   { id: 'roles', name: 'Roles', icon: 'key', perm: 'roles.manage', open: openRoles },
+  { id: 'duties', name: 'Responsibilities', icon: 'clipboard-check', perm: 'assignments.manage', open: openDuties },
   { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
   { id: 'history', name: 'Change history', icon: 'history', perm: 'audit.view', open: openHistory }
 ];
@@ -278,9 +279,9 @@ function drawPerson(u) {
     '<div class="errl" id="pE" role="alert"></div>' + (may ? '<button class="btn pri" type="button" id="pGo"' + (u ? ' disabled' : '') + '>' + (u ? 'Save role' : 'Add person') + '</button>' : '') + '</section>' +
     (u && (may || self) ? '<section class="card" style="margin-top:12px"><h3>Access</h3>' + (may && !owner ? '<div class="f"><label for="pPin">New temporary PIN</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><small>For a forgotten PIN. Their phones are logged out.</small></div><div class="acts"><button class="btn" type="button" id="pRst">Reset PIN</button></div>' : may ? '<p>An Owner\'s PIN is reset only from the W1 menu, with a reason.</p>' : '') +
       '<div class="acts" style="border-top:1px solid var(--line);padding-top:12px"><button class="btn" type="button" data-a="logout">Log out all phones</button>' + (may ? '<button class="btn" type="button" data-a="' + (u.off ? 'resume' : 'suspend') + '">' + (u.off ? 'Give access back' : 'Suspend') + '</button>' +
-      (owner && TM.meOwner ? '<button class="btn" type="button" data-a="' + (u.platform ? 'unadmin' : 'admin') + '">' + (u.platform ? 'Remove system admin' : 'Make system admin') + '</button>' : '') + '<button class="btn red" type="button" data-a="remove">Remove</button>' : '') + '</div></section>' : '');
+      (owner && TM.meOwner ? '<button class="btn" type="button" data-a="' + (u.platform ? 'unadmin' : 'admin') + '">' + (u.platform ? 'Remove system admin' : 'Make system admin') + '</button>' : '') + '<button class="btn red" type="button" data-a="remove">Remove</button>' : '') + '</div></section>' : '') + (u ? dutyCard(u) : '');
   scrollTo(0, 0);
-  el('bk').onclick = function () { SEQ++; drawTeam(); };
+  el('bk').onclick = function () { SEQ++; drawTeam(); }; if (u) dutyCardOn(u);
   var needs = function (r) { return yes && (r === 'Owner' || owner); }, ask = ' Another Owner must say yes first.';
   var see = function () { var r = may ? el('pRo').value : u.role; el('pSee').innerHTML = r ? seeHtml(r, TM.perms[r] || [], TM.permText) : ''; if (may && u) { el('pGo').disabled = r === u.role; el('pRoN').textContent = r !== u.role && needs(r) ? 'Another Owner must say yes to this' : ''; } };
   see(); if (may) el('pRo').onchange = see;
@@ -299,8 +300,65 @@ function drawPerson(u) {
     askPin({ title: 'Reset the PIN of ' + who + '?', text: 'Their phones are logged out. Give them the new PIN yourself.', go: 'Reset PIN', call: function (p) { return ['appTeamSave', [TOKEN, { id: u.id, pin: n }, p]]; }, done: done('PIN reset') }); };
   var T = { logout: ['Log out all phones of ' + who + '?', 'They can log in again with their PIN.', 'Log out', 'Logged out'], suspend: ['Suspend ' + who + '?', 'No login and no notifications until you give the access back. Their records stay.', 'Suspend', 'Suspended'], resume: ['Give ' + who + ' the access back?', 'They log in again with their PIN.', 'Give back', 'Access given back'],
     remove: ['Remove ' + who + '?', 'Their login ends for good. Old records keep their name. For a holiday, use Suspend.', 'Remove', 'Removed'], admin: ['Make ' + who + ' system admin?', 'They can see System health and Connections.', 'Make admin', 'Saved'], unadmin: ['Remove system admin from ' + who + '?', 'They no longer see System health and Connections.', 'Remove', 'Saved'] };
+  var has = u ? dutiesOf(u.id) : [];
+  if (has.length) T.remove[1] += ' ' + has.length + (has.length === 1 ? ' responsibility becomes' : ' responsibilities become') + ' empty; to give them to someone first, use Hand over below.';
   el('main').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-a'), t = T[a], w = yes && owner && a !== 'logout';
     askPin({ title: t[0], text: t[1] + (w ? ask : ''), go: w ? 'Ask' : t[2], call: function (p) { return ['appTeamAction', [TOKEN, u.id, a, p]]; }, done: done(t[3]) }); }; });
+}
+
+// ---------- Responsibilities ----------
+/** A plain save (no rights change, so no PIN): the button waits, the answer or the reason is shown. */
+function save(b, fn, args, done, bad) {
+  var q = SEQ, t = b.textContent; b.disabled = true; b.textContent = 'Saving…';
+  google.script.run.withSuccessHandler(function (r) { if (q === SEQ) done(r || {}); }).withFailureHandler(function (x) { var m = (x && x.message) || 'Not saved';
+    if (/LOGIN_REQUIRED/.test(m)) { showLogin('Your login has ended. Enter your PIN again.'); return; } b.disabled = false; b.textContent = t; (bad || toast)(m.replace(/^NOT_ALLOWED · /, '')); })[fn].apply(null, args);
+}
+function saved(r, t) { toast(r.left && r.left.length ? (r.changed || 'None') + ' given · ' + r.left.length + (r.left.length === 1 ? ' stays' : ' stay') + ': the role does not allow it, or they are already on it' : r.same ? 'Nothing was changed' : t); }
+function dutiesOf(id) { return (TM && TM.duties || []).filter(function (x) { return !x.off && (x.main.id === id || x.backup.id === id); }); }
+function dutyCard(u) {
+  if (!TM.duties) return '';
+  var mine = dutiesOf(u.id), can1 = function (x) { return !x.need.some(function (p) { return p !== 'platform.view' ? u.role !== 'Owner' && (TM.perms[u.role] || []).indexOf(p) === -1 : !u.platform; }); };
+  var sug = u.off ? [] : TM.duties.filter(function (x) { return !x.off && !x.main.id && x.backup.id !== u.id && x.role === u.role && can1(x); }), to = TM.users.filter(function (p) { return p.id !== u.id && !p.off; });
+  return '<section class="card" style="margin-top:12px"><h3>Responsibilities</h3>' + (mine.length ? mine.map(function (x) { var m = x.main.id === u.id, s = m ? x.main : x.backup; return row(x.name, x.dept + ' · ' + x.often, (m ? 'Main' : 'Backup') + (s.bad ? ' · ' + s.bad : ''), s.bad ? 'red' : ''); }).join('') : '<p>None yet</p>') +
+    (sug.length ? '<div class="f"><b>Suggested for ' + esc(u.role) + ', nobody does it yet</b>' + sug.map(function (x) { return '<label class="tick"><input type="checkbox" class="dg" value="' + esc(x.id) + '"><span>' + esc(x.name) + '<br><small>' + esc([x.dept, x.often, x.by].filter(Boolean).join(' · ')) + '</small></span></label>'; }).join('') + '<div class="acts"><button class="btn" type="button" id="dGive">Give the ticked ones</button></div></div>' : '') +
+    (mine.length && to.length ? '<div class="f"><label for="dTo">Hand over all to</label><select id="dTo"><option value="">Choose…</option>' + to.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc((p.name || p.phone) + ' · ' + p.role) + '</option>'; }).join('') + '</select><div class="acts"><button class="btn" type="button" id="dMove">Hand over</button></div></div>' : '') + '</section>';
+}
+function dutyCardOn(u) {
+  var again = function (t) { return function (r) { saved(r, t); var q = ++SEQ; api('getAppTeam', [TOKEN], function (d) { if (q !== SEQ) return; TM = d; var n = d.users.filter(function (x) { return x.id === u.id; })[0]; if (n) drawPerson(n); else drawTeam(); }, function (m) { if (q === SEQ) openTeam(); }); }; };
+  if (el('dGive')) el('dGive').onclick = function () { var ids = [].slice.call(document.querySelectorAll('.dg:checked')).map(function (x) { return x.value; }); if (!ids.length) { toast('Tick at least one'); return; } save(el('dGive'), 'appDutyGive', [TOKEN, u.id, ids], again('Given')); };
+  if (el('dMove')) el('dMove').onclick = function () { if (!el('dTo').value) { toast('Choose the other person'); return; } save(el('dMove'), 'appDutyMove', [TOKEN, u.id, el('dTo').value], again('Handed over')); };
+}
+var DU = null;
+function openDuties() { el('main').innerHTML = head('Responsibilities', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openDuties; var q = ++SEQ; api('getAppDuties', [TOKEN], function (d) { if (q === SEQ) { DU = d; drawDuties(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } }); }
+function drawDuties(at) {
+  var on = DU.lines.filter(function (x) { return !x.off; }), none = on.filter(function (x) { return !x.main.id; }).length, bad = on.filter(function (x) { return x.main.bad || x.backup.bad; }).length, depts = [];
+  DU.lines.forEach(function (x) { if (depts.indexOf(x.dept) === -1) depts.push(x.dept); });
+  el('main').innerHTML = head('Responsibilities', [none ? none + ' of ' + on.length + ' without a main person' : 'Every work has a main person', bad ? bad + ' to check' : ''].filter(Boolean).join(' · ')) + '<div class="grid">' + depts.map(function (d) {
+    return '<section class="card"><h3 style="margin-bottom:6px">' + esc(d) + '</h3>' + DU.lines.map(function (x, i) {
+      if (x.dept !== d) return ''; var m = x.main, b = x.backup;
+      var who = x.off ? '<em class="tag grey" style="font-style:normal">Not needed</em>' : !m.id ? '<em class="tag amber" style="font-style:normal">Nobody</em>' : '<em class="tag' + (m.bad ? ' red' : '') + '" style="font-style:normal">' + esc(m.name) + '</em>';
+      return '<button class="pp" type="button" data-d="' + i + '"><span><b>' + esc(x.name) + '</b><small>' + esc([x.often, x.by].filter(Boolean).join(' · ')) + '</small>' + (x.off ? '' : '<small' + (m.bad || b.bad ? ' class="red"' : '') + '>' + esc((m.bad ? m.name + ': ' + m.bad + ' · ' : m.was ? 'was: ' + m.was + ' · ' : '') + (b.id ? 'Backup: ' + b.name + (b.bad ? ' (' + b.bad + ')' : '') : 'No backup' + (b.was ? ' (was: ' + b.was + ')' : ''))) + '</small>') + '</span>' + who + '<i class="ti ti-chevron-right"></i></button>';
+    }).join('') + '</section>'; }).join('') + '</div>';
+  el('rf').onclick = openDuties; scrollTo(0, at || 0);
+  el('main').querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { SEQ++; drawDuty(DU.lines[+b.getAttribute('data-d')], window.scrollY); }; });
+}
+function drawDuty(x, at) {
+  var lacks = function (p) { return x.need.filter(function (n) { return p.perms.indexOf(n) === -1; }); };
+  var pick = function (id, seat) {
+    var here = DU.people.some(function (p) { return p.id === seat.id; }), list = DU.people.slice().sort(function (a, b) { return lacks(a).length - lacks(b).length || (b.role === x.role) - (a.role === x.role); });
+    return '<select id="' + id + '"><option value="">Nobody</option>' + (seat.id && !here ? '<option value="' + esc(seat.id) + '" selected>' + esc(seat.name + ' · ' + seat.bad) + '</option>' : '') + list.map(function (p) { var l = lacks(p).length, cur = p.id === seat.id; return '<option value="' + esc(p.id) + '"' + (cur ? ' selected' : '') + (l && !cur ? ' disabled' : '') + '>' + esc(p.name + ' · ' + p.role + (l ? ' · role does not allow this' : '')) + '</option>'; }).join('') + '</select>';
+  };
+  var need = x.need.map(function (n) { var p = DU.permText.filter(function (t) { return t[0] === n; })[0]; return p ? p[1] : n; });
+  el('main').innerHTML = backBtn('Responsibilities') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(x.name) + '</h2><p>' + esc(x.dept + ' · suggested role: ' + x.role) + '</p></div></div><section class="card">' +
+    '<div class="f" style="margin-top:0"><label for="dM">Main person</label>' + pick('dM', x.main) + (x.main.was ? '<small>was: ' + esc(x.main.was) + '</small>' : '') + '</div><div class="f"><label for="dB">Backup</label>' + pick('dB', x.backup) + '<small>' + (x.backup.was ? 'was: ' + esc(x.backup.was) + '. ' : '') + 'Steps in when the main person is away. Must be someone else.</small></div>' +
+    '<div class="f"><label for="dO">How often</label><select id="dO">' + (DU.often.indexOf(x.often) === -1 ? [x.often] : []).concat(DU.often).map(function (o) { return '<option' + (o === x.often ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div><div class="f"><label for="dD">Deadline</label><input id="dD" type="text" maxlength="60" autocomplete="off" value="' + esc(x.by) + '"></div>' +
+    '<div class="see"><b>' + (need.length ? 'Needs' : 'Outside ORDI') + '</b>' + (need.length ? '<ul>' + need.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>A responsibility does not give this right; the role does.' : 'No right in ORDI is needed for this work.') + '</div>' +
+    '<label class="tick" style="border-top:0;margin-top:8px"><input type="checkbox" id="dN"' + (x.off ? ' checked' : '') + '><span>We do not have this work</span></label><div class="errl" id="dE" role="alert"></div><button class="btn pri" type="button" id="dGo">Save</button></section>';
+  scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawDuties(at); };
+  el('dGo').onclick = function () {
+    var bad = function (t) { el('dE').textContent = t; }, m = el('dM').value, b = el('dB').value; bad(''); if (m && m === b) return bad('Main person and backup must be two different people');
+    save(el('dGo'), 'appDutySave', [TOKEN, { id: x.id, main: m, backup: b, often: el('dO').value, by: el('dD').value, off: el('dN').checked, key: x.key }], function (r) { saved(r, 'Saved'); var q = ++SEQ; api('getAppDuties', [TOKEN], function (d) { if (q === SEQ) { DU = d; drawDuties(at); } }, function () { if (q === SEQ) openDuties(); }); }, bad);
+  };
 }
 
 // ---------- Roles (Owners) ----------
