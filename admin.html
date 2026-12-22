@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
 <style>
 /* Admin Panel (owners' plan 2026-12-22, phase 3): its own page on the app's site, same login as the app on this device.
-   Sections are the SECTIONS list below (each with its permission); the server checks every call again. View only. */
+   Sections are the SECTIONS list below (each with its permission); the server checks every call again. Every change of
+   people or roles asks for the person's own PIN again (askPin). */
 :root{--bg:#F5F6F8;--card:#fff;--text:#0F172A;--muted:#64748B;--line:#E8ECF1;--brand:#00857A;--brand-bg:#E8F5F3;--green:#15803D;--green-bg:#ECFDF3;--red:#C2410C;--red-bg:#FFF4ED;--amber:#B45309;--amber-bg:#FFFBEB}
 [data-mode="dark"]{--bg:#0A0F1A;--card:#121A2A;--text:#E6EAF0;--muted:#94A3B8;--line:#1F2A3C;--brand:#2DB5A8;--brand-bg:#10302E;--green:#4ADE80;--green-bg:#0F2A1C;--red:#FB923C;--red-bg:#2A170D;--amber:#FBBF24;--amber-bg:#2A2108}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -20,7 +21,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visib
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 .top a{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--muted);text-decoration:none;font-weight:500}.top a i{font-size:18px}
 .top h1{font-size:16px;font-weight:600;margin:0}.top .who{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+.nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;scrollbar-width:none}
 .nav button{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--muted);font-weight:500;white-space:nowrap}
 .nav button.on{background:var(--brand-bg);color:var(--brand)}.nav i{font-size:18px}
 main{padding:14px 16px calc(28px + env(safe-area-inset-bottom));max-width:1180px}
@@ -43,6 +44,16 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-weight:500}.chips button.on{background:#00857A;border-color:#00857A;color:#fff}
 .hr{display:grid;gap:1px 14px;border-top:1px solid var(--line);padding:10px 0;grid-template-columns:minmax(0,1fr)}.hr:first-child{border-top:0}.hr b{font-weight:500;overflow-wrap:anywhere}.hr span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .empty{color:var(--muted);text-align:center;padding:26px 10px}.sk{height:120px;border-radius:14px;background:var(--line);opacity:.6;margin-bottom:12px}
+
+.btn.red{color:var(--red)}.btn.sm{min-height:36px;padding:0 12px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 0;min-height:56px}.pp:first-child{border-top:0}.pp>span{min-width:0;flex:1}.pp b{font-weight:500;overflow-wrap:anywhere}.pp small{display:block;color:var(--muted);font-size:12.5px}.pp i{color:var(--muted)}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;background:var(--brand-bg);color:var(--brand);white-space:nowrap}.tag.red{background:var(--red-bg);color:var(--red)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.grey{background:var(--bg);color:var(--muted)}
+.f{margin-top:14px}.f>label,.f>b{display:block;font-weight:500;margin-bottom:6px}.f input[type=text],.f input[type=tel],.f input[type=password],.f select{width:100%;max-width:380px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}.f input:focus,.f select:focus{outline:2px solid var(--brand);outline-offset:-1px}.f small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.see{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}.see b{display:block;font-weight:500;margin-bottom:3px}.see ul{margin:0;padding-left:17px}.see li{margin-top:2px}.see ul+b{margin-top:9px}
+.tick{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.tick input{width:18px;height:18px;margin:1px 0 0;accent-color:#00857A;flex:none}.tick span{min-width:0}.tick small{color:var(--muted);font-size:12.5px}
+.errl{color:var(--red);min-height:20px;margin-top:8px}
+.dlg{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:20px;width:min(380px,calc(100vw - 32px))}.dlg::backdrop{background:rgba(15,23,42,.45)}.dlg h3{margin:0;font-size:16px;font-weight:600}.dlg p{margin:6px 0 0;color:var(--muted)}.dlg .acts{justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--card);border-radius:10px;padding:10px 16px;font-weight:500;z-index:9;max-width:calc(100vw - 32px)}
 .login{max-width:360px;margin:9vh auto 0;padding:0 16px}.login .card{padding:22px 20px}.login h2{font-size:19px;font-weight:600;margin:0}.login p{color:var(--muted);margin:4px 0 14px}
 .login label{display:block;font-weight:500;margin:12px 0 5px}.login input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}.login input:focus{outline:2px solid var(--brand);outline-offset:-1px}
 .login .btn{width:100%;margin-top:16px;min-height:46px}.login .err{color:var(--red);min-height:20px;margin-top:10px}.login a{color:var(--brand)}
@@ -67,6 +78,9 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
   <header class="top"><a href="./" aria-label="Back to ORDI"><i class="ti ti-chevron-left"></i>ORDI</a><h1>Admin Panel</h1><span class="who" id="who"></span></header>
   <div class="shell"><nav class="nav" id="nav" aria-label="Sections"></nav><main id="main"></main></div>
 </div>
+<dialog class="dlg" id="dlg"><form id="dgForm" method="dialog"><h3 id="dgT"></h3><p id="dgS"></p><div class="f"><label for="dgPin">Your own PIN</label><input id="dgPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+  <div class="errl" id="dgE" role="alert"></div><div class="acts"><button class="btn" type="button" id="dgNo">Cancel</button><button class="btn pri" type="submit" id="dgGo">Confirm</button></div></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
 <script>
 (function () {
   if (window.google && google.script) return;
@@ -126,6 +140,8 @@ function can(p) { return !!PERMS && PERMS.indexOf(p) !== -1; }
 
 // Sections of the panel: a later phase adds its line here. perm = needed permission (the server checks it again).
 var SECTIONS = [
+  { id: 'team', name: 'Team', icon: 'users-group', perm: 'team.manage', open: openTeam },
+  { id: 'roles', name: 'Roles', icon: 'key', perm: 'roles.manage', open: openRoles },
   { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
   { id: 'history', name: 'Change history', icon: 'history', perm: 'audit.view', open: openHistory }
 ];
@@ -147,6 +163,7 @@ function markActive() { if (TOKEN && !LOCKED) store('eh_active', String(Date.now
 function showLogin(why) {
   LOCKED = true; SEQ++; // answers still on their way are not shown
   var known = store('eh_login');
+  if (el('dlg').open) el('dlg').close();
   el('app').hidden = true; el('login').hidden = false; el('main').innerHTML = '';
   el('lgNumBox').hidden = !!known; el('lgOther').hidden = !known;
   el('lgSub').textContent = why || (known ? 'Welcome back, ' + (store('eh_user') || '').trim() : STORE_NAME);
@@ -199,6 +216,124 @@ function every(m) { return m < 60 ? m + ' min' : m === 60 ? 'hour' : m === 1440 
 function secs(s) { return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : ''); }
 function day(d) { return d ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(d + 'T00:00:00Z')) : ''; }
 function row(name, small, val, cls) { return '<div class="r"><span>' + esc(name) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(val) + '</b></div>'; }
+
+// ---------- a change: say what will happen, ask for the PIN again, then do it ----------
+var TOAST_T = 0, BUSY = false;
+function toast(t) { el('toast').textContent = t; el('toast').hidden = false; clearTimeout(TOAST_T); TOAST_T = setTimeout(function () { el('toast').hidden = true; }, 3500); }
+/** o = { title, text, go (button), red, call: function (pin) → [fn, args], done: function (answer) } */
+function askPin(o) {
+  el('dgT').textContent = o.title; el('dgS').textContent = o.text || ''; el('dgPin').value = ''; el('dgE').textContent = ''; el('dgGo').textContent = o.go || 'Confirm'; el('dgGo').disabled = false; el('dgNo').disabled = false;
+  el('dgForm').onsubmit = function (e) {
+    e.preventDefault(); if (BUSY) return;
+    var p = el('dgPin').value.trim(); if (!/^\d{4,8}$/.test(p)) { el('dgE').textContent = 'Enter your PIN'; return; }
+    var c = o.call(p), q = SEQ; BUSY = true; el('dgGo').disabled = el('dgNo').disabled = true; el('dgGo').textContent = 'Saving…'; el('dgE').textContent = '';
+    var end = function () { BUSY = false; el('dgPin').value = ''; el('dgGo').disabled = el('dgNo').disabled = false; el('dgGo').textContent = o.go || 'Confirm'; };
+    google.script.run.withSuccessHandler(function (r) { end(); if (el('dlg').open) el('dlg').close(); if (q === SEQ) o.done(r || {}); })
+      .withFailureHandler(function (x) { var m = (x && x.message) || 'Not saved'; end(); if (/LOGIN_REQUIRED/.test(m)) { showLogin('Your login has ended. Enter your PIN again.'); return; }
+        el('dgE').textContent = m.replace(/^NOT_ALLOWED · /, ''); el('dgPin').focus(); })[c[0]].apply(null, c[1]);
+  };
+  el('dlg').showModal(); el('dgPin').focus();
+}
+el('dgNo').onclick = function () { if (!BUSY) el('dlg').close(); };
+el('dlg').addEventListener('cancel', function (e) { if (BUSY) e.preventDefault(); });
+
+// permissions as readable groups, for the role preview and the role editor
+var GROUPS = [['Home and reports', /^(home|reports)\./], ['Orders and customers', /^(orders|parcels|customer|claims)\./], ['NDR and returns', /^(ndr|returns)\./], ['Stock and purchases', /^(inventory|purchases)\./], ['Money', /^(cash|finance)\./], ['Marketing', /^marketing\./], ['Team and settings', /./]];
+function grouped(list) { var left = list.slice(); return GROUPS.map(function (g) { var x = left.filter(function (p) { return g[1].test(p[0]); }); left = left.filter(function (p) { return x.indexOf(p) === -1; }); return [g[0], x]; }).filter(function (g) { return g[1].length; }); }
+function seeHtml(role, perms, permText) {
+  if (role === 'Owner') return '<div class="see"><b>Can see and do everything in the business</b></div>';
+  var mine = permText.filter(function (p) { return perms.indexOf(p[0]) !== -1; });
+  return '<div class="see">' + (mine.length ? grouped(mine).map(function (g) { return '<b>' + g[0] + '</b><ul>' + g[1].map(function (p) { return '<li>' + esc(p[1]) + '</li>'; }).join('') + '</ul>'; }).join('') : 'This role can do nothing yet') + '</div>';
+}
+function backBtn(t) { return '<button class="btn sm" id="bk" type="button" style="margin-bottom:12px"><i class="ti ti-chevron-left"></i>' + t + '</button>'; }
+
+// ---------- Team ----------
+var TM = null;
+function openTeam() { el('main').innerHTML = head('Team', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openTeam; var q = ++SEQ; api('getAppTeam', [TOKEN], function (d) { if (q === SEQ) { TM = d; drawTeam(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } }); }
+function drawTeam() {
+  var on = TM.users.filter(function (u) { return !u.off; }).length, off = TM.users.length - on;
+  el('main').innerHTML = head('Team', on + (on === 1 ? ' person' : ' people') + (off ? ' · ' + off + ' suspended' : '')) + (TM.asks.length ? '<section class="card" style="margin-bottom:12px"><h3>Waiting for an Owner\'s yes</h3>' + TM.asks.map(function (a, i) {
+    return '<div class="r" style="display:block"><b style="white-space:normal">' + esc(a.person) + ' · ' + esc(a.text) + '</b><small>' + (a.mine ? 'You asked' : 'Asked by ' + esc(a.by)) + ' · ' + when(a.ms) + (a.mine ? ' · the other Owner must say yes here' : '') + '</small><div class="acts">' +
+      (a.mine ? '<button class="btn sm" type="button" data-no="' + i + '">Take back</button>' : '<button class="btn sm pri" type="button" data-yes="' + i + '">Say yes</button><button class="btn sm red" type="button" data-no="' + i + '">Refuse</button>') + '</div></div>';
+  }).join('') + '</section>' : '') + '<section class="card">' + TM.users.map(function (u, i) {
+    return '<button class="pp" type="button" data-u="' + i + '"><span><b>' + esc(u.name || '(name at first login)') + (u.id === TM.meId ? ' · you' : '') + '</b><small>' + esc([u.phone, u.platform ? 'system admin' : '', u.must ? 'temporary PIN' : '', u.added ? 'since ' + u.added : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+      (u.off ? '<em class="tag red" style="font-style:normal">Suspended</em>' : '') + '<em class="tag" style="font-style:normal">' + esc(u.role) + '</em><i class="ti ti-chevron-right"></i></button>';
+  }).join('') + '</section><div class="acts"><button class="btn pri" type="button" id="add"><i class="ti ti-user-plus"></i>Add person</button></div>';
+  el('rf').onclick = openTeam; el('add').onclick = function () { SEQ++; drawPerson(null); };
+  el('main').querySelectorAll('[data-u]').forEach(function (b) { b.onclick = function () { SEQ++; drawPerson(TM.users[+b.getAttribute('data-u')]); }; });
+  el('main').querySelectorAll('[data-yes]').forEach(function (b) { b.onclick = function () { var a = TM.asks[+b.getAttribute('data-yes')];
+    askPin({ title: 'Say yes?', text: a.person + ': ' + a.text + '. Asked by ' + a.by + '.', go: 'Say yes', call: function (p) { return ['appTeamDecide', [TOKEN, a.id, true, p]]; }, done: function () { toast('Done'); openTeam(); } }); }; });
+  el('main').querySelectorAll('[data-no]').forEach(function (b) { b.onclick = function () { var a = TM.asks[+b.getAttribute('data-no')]; b.disabled = true;
+    api('appTeamDecide', [TOKEN, a.id, false], function () { toast(a.mine ? 'Taken back' : 'Refused'); openTeam(); }, function (m) { b.disabled = false; toast(m); }); }; });
+}
+function drawPerson(u) {
+  var who = u ? u.name || u.phone : '', self = u && u.id === TM.meId, owner = u && u.role === 'Owner', yes = TM.others > 0, may = !u || (u.may && !self);
+  var roleOpts = TM.give.filter(function (r) { return u || r !== 'Owner' || !yes; });
+  if (u && roleOpts.indexOf(u.role) === -1) roleOpts = [u.role].concat(roleOpts);
+  el('main').innerHTML = backBtn('Team') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + (u ? esc(who) : 'Add person') + '</h2><p>' + (u ? esc([u.phone, u.role, u.platform ? 'system admin' : '', u.off ? 'suspended' : ''].filter(Boolean).join(' · ')) : 'They log in with this number and the PIN you set, then choose their own PIN') + '</p></div></div><section class="card">' +
+    (u ? '' : '<div class="f" style="margin-top:0"><label for="pPh">Mobile number</label><input id="pPh" type="tel" placeholder="0300 1234567" autocomplete="off"></div><div class="f"><label for="pNm">Name (optional)</label><input id="pNm" type="text" maxlength="60" autocomplete="off"><small>They can also write it at the first login</small></div>') +
+    (self ? '<p style="margin:0">This is you. Another Owner changes your role; you change your PIN in the app under My profile.</p>' : !may ? '<p style="margin:0">Only an Owner can change this person.</p>' : '') +
+    (may ? '<div class="f"' + (u ? ' style="margin-top:0"' : '') + '><label for="pRo">Role</label><select id="pRo">' + (u ? '' : '<option value="">Choose…</option>') + roleOpts.map(function (r) { return '<option' + (u && u.role === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select><small id="pRoN"></small></div>' : '') + '<div id="pSee"></div>' +
+    (u ? '' : '<div class="f"><label for="pPin">Temporary PIN (6 digits)</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"></div>') +
+    '<div class="errl" id="pE" role="alert"></div>' + (may ? '<button class="btn pri" type="button" id="pGo"' + (u ? ' disabled' : '') + '>' + (u ? 'Save role' : 'Add person') + '</button>' : '') + '</section>' +
+    (u && (may || self) ? '<section class="card" style="margin-top:12px"><h3>Access</h3>' + (may && !owner ? '<div class="f"><label for="pPin">New temporary PIN</label><input id="pPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off"><small>For a forgotten PIN. Their phones are logged out.</small></div><div class="acts"><button class="btn" type="button" id="pRst">Reset PIN</button></div>' : may ? '<p>An Owner\'s PIN is reset only from the W1 menu, with a reason.</p>' : '') +
+      '<div class="acts" style="border-top:1px solid var(--line);padding-top:12px"><button class="btn" type="button" data-a="logout">Log out all phones</button>' + (may ? '<button class="btn" type="button" data-a="' + (u.off ? 'resume' : 'suspend') + '">' + (u.off ? 'Give access back' : 'Suspend') + '</button>' +
+      (owner && TM.meOwner ? '<button class="btn" type="button" data-a="' + (u.platform ? 'unadmin' : 'admin') + '">' + (u.platform ? 'Remove system admin' : 'Make system admin') + '</button>' : '') + '<button class="btn red" type="button" data-a="remove">Remove</button>' : '') + '</div></section>' : '');
+  scrollTo(0, 0);
+  el('bk').onclick = function () { SEQ++; drawTeam(); };
+  var needs = function (r) { return yes && (r === 'Owner' || owner); }, ask = ' Another Owner must say yes first.';
+  var see = function () { var r = may ? el('pRo').value : u.role; el('pSee').innerHTML = r ? seeHtml(r, TM.perms[r] || [], TM.permText) : ''; if (may && u) { el('pGo').disabled = r === u.role; el('pRoN').textContent = r !== u.role && needs(r) ? 'Another Owner must say yes to this' : ''; } };
+  see(); if (may) el('pRo').onchange = see;
+  var done = function (t) { return function (r) { toast(r.waiting ? 'Asked · the other Owner must say yes' : t); openTeam(); }; }, bad = function (t) { el('pE').textContent = t; };
+  if (may) el('pGo').onclick = function () {
+    var r = el('pRo').value; bad('');
+    if (!u) {
+      var f = { phone: el('pPh').value.trim(), name: el('pNm').value.trim(), role: r, pin: el('pPin').value.trim() };
+      if (!/^(\+?92|0)?3\d{9}$/.test(f.phone.replace(/[\s-]/g, ''))) return bad('Enter a mobile number like 0300 1234567');
+      if (!r) return bad('Choose a role'); if (!/^\d{6}$/.test(f.pin)) return bad('The temporary PIN has 6 digits');
+      askPin({ title: 'Add ' + (f.name || f.phone) + '?', text: 'Role: ' + r + '. Give them the number and the temporary PIN yourself.', go: 'Add', call: function (p) { return ['appTeamSave', [TOKEN, f, p]]; }, done: done('Added') }); return;
+    }
+    askPin({ title: 'Change the role of ' + who + '?', text: u.role + ' → ' + r + '.' + (needs(r) ? ask : ' If they can do less now, their phones are logged out.'), go: needs(r) ? 'Ask' : 'Change', call: function (p) { return ['appTeamSave', [TOKEN, { id: u.id, role: r }, p]]; }, done: done('Role changed') });
+  };
+  if (el('pRst')) el('pRst').onclick = function () { var n = el('pPin').value.trim(); if (!/^\d{6}$/.test(n)) { toast('The temporary PIN has 6 digits'); el('pPin').focus(); return; }
+    askPin({ title: 'Reset the PIN of ' + who + '?', text: 'Their phones are logged out. Give them the new PIN yourself.', go: 'Reset PIN', call: function (p) { return ['appTeamSave', [TOKEN, { id: u.id, pin: n }, p]]; }, done: done('PIN reset') }); };
+  var T = { logout: ['Log out all phones of ' + who + '?', 'They can log in again with their PIN.', 'Log out', 'Logged out'], suspend: ['Suspend ' + who + '?', 'No login and no notifications until you give the access back. Their records stay.', 'Suspend', 'Suspended'], resume: ['Give ' + who + ' the access back?', 'They log in again with their PIN.', 'Give back', 'Access given back'],
+    remove: ['Remove ' + who + '?', 'Their login ends for good. Old records keep their name. For a holiday, use Suspend.', 'Remove', 'Removed'], admin: ['Make ' + who + ' system admin?', 'They can see System health and Connections.', 'Make admin', 'Saved'], unadmin: ['Remove system admin from ' + who + '?', 'They no longer see System health and Connections.', 'Remove', 'Saved'] };
+  el('main').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-a'), t = T[a], w = yes && owner && a !== 'logout';
+    askPin({ title: t[0], text: t[1] + (w ? ask : ''), go: w ? 'Ask' : t[2], call: function (p) { return ['appTeamAction', [TOKEN, u.id, a, p]]; }, done: done(t[3]) }); }; });
+}
+
+// ---------- Roles (Owners) ----------
+var RO = null;
+function openRoles() { el('main').innerHTML = head('Roles', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openRoles; var q = ++SEQ; api('getAppRoles', [TOKEN], function (d) { if (q === SEQ) { RO = d; drawRoles(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } }); }
+function drawRoles() {
+  el('main').innerHTML = head('Roles', 'What each role can see and do') + '<section class="card">' + RO.roles.map(function (r, i) {
+    var sub = (r.people ? r.people + (r.people === 1 ? ' person' : ' people') : 'nobody') + ' · ' + (r.owner ? 'everything, cannot be changed' : r.perms.length + ' permissions');
+    return '<button class="pp" type="button" data-r="' + i + '"' + (r.owner ? ' disabled style="cursor:default;color:inherit"' : '') + '><span><b>' + esc(r.name) + '</b><small>' + sub + '</small></span>' + (r.owner ? '' : '<em class="tag' + (r.give ? '' : ' grey') + '" style="font-style:normal">' + (r.give ? 'Business Admin may give it' : 'Only Owners give it') + '</em><i class="ti ti-chevron-right"></i>') + '</button>';
+  }).join('') + '</section><div class="acts"><button class="btn pri" type="button" id="add"><i class="ti ti-plus"></i>New role</button></div>';
+  el('rf').onclick = openRoles; el('add').onclick = function () { SEQ++; drawRole(null); };
+  el('main').querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { SEQ++; drawRole(RO.roles[+b.getAttribute('data-r')]); }; });
+}
+function drawRole(r) {
+  var have = r ? r.perms : [], lock = function (p) { return RO.locked.indexOf(p) !== -1; };
+  el('main').innerHTML = backBtn('Roles') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + (r ? esc(r.name) : 'New role') + '</h2><p>' + (r ? (r.people ? r.people + (r.people === 1 ? ' person has' : ' people have') + ' this role · a change counts for them at once' : 'Nobody has this role') : 'Give it a name and tick what it can do') + '</p></div></div>' +
+    (r ? '' : '<section class="card" style="margin-bottom:12px"><div class="f" style="margin-top:0"><label for="rNm">Role name</label><input id="rNm" type="text" maxlength="30" autocomplete="off"></div></section>') +
+    '<div class="grid">' + grouped(RO.permText).map(function (g) { return '<section class="card"><h3 style="margin-bottom:6px">' + g[0] + '</h3>' + g[1].map(function (p) {
+      return '<label class="tick"><input type="checkbox" value="' + esc(p[0]) + '"' + (have.indexOf(p[0]) !== -1 ? ' checked' : '') + '><span>' + esc(p[1]) + (lock(p[0]) ? ' <em class="tag amber" style="font-style:normal">Owner-level</em>' : '') + '</span></label>'; }).join('') + '</section>'; }).join('') + '</div>' +
+    '<section class="card" style="margin-top:12px"><label class="tick" style="border-top:0;padding-top:0"><input type="checkbox" id="rGv"' + (r && r.give ? ' checked' : '') + '><span>Business Admin may give this role<br><small id="rGvN"></small></span></label><div class="errl" id="rE" role="alert"></div><div class="acts" style="margin-top:0"><button class="btn pri" type="button" id="rGo">' + (r ? 'Save role' : 'Make role') + '</button>' +
+    (r && !r.people ? '<button class="btn red" type="button" id="rDel">Delete role</button>' : '') + '</div></section>';
+  scrollTo(0, 0);
+  var ticks = function () { return [].slice.call(el('main').querySelectorAll('.grid input:checked')).map(function (x) { return x.value; }); };
+  var give = function () { var l = ticks().some(lock); el('rGv').disabled = l; if (l) el('rGv').checked = false; el('rGvN').textContent = l ? 'Not possible: this role has an Owner-level permission' : 'Without this tick only an Owner can give it, or change people who have it'; };
+  give(); el('main').querySelector('.grid').onchange = give; el('bk').onclick = function () { SEQ++; drawRoles(); };
+  el('rGo').onclick = function () {
+    var p = ticks(), n = r ? r.name : el('rNm').value.replace(/\s+/g, ' ').trim(), plus = p.filter(function (x) { return have.indexOf(x) === -1; }), minus = have.filter(function (x) { return p.indexOf(x) === -1; }), g = el('rGv').checked;
+    el('rE').textContent = !n ? 'Write the role name' : !p.length ? 'Tick at least one permission' : r && !plus.length && !minus.length && g === !!r.give ? 'Nothing was changed' : ''; if (el('rE').textContent) return;
+    askPin({ title: r ? 'Change the role ' + n + '?' : 'Make the role ' + n + '?', text: r ? [plus.length ? plus.length + ' added' : '', minus.length ? minus.length + ' taken away' : '', g !== !!r.give ? (g ? 'Business Admin may give it' : 'only Owners give it') : ''].filter(Boolean).join(', ') + '.' + (minus.length && r.people ? ' People with this role are logged out.' : '') : p.length + ' permissions.', go: 'Save',
+      call: function (pin) { return ['appRoleSave', [TOKEN, { name: r ? r.name : '', newName: n, perms: p, give: g, was: have }, pin]]; }, done: function () { toast('Saved'); openRoles(); } });
+  };
+  if (el('rDel')) el('rDel').onclick = function () { askPin({ title: 'Delete the role ' + r.name + '?', text: 'Nobody has it. It cannot be brought back, only made again.', go: 'Delete', call: function (pin) { return ['appRoleDelete', [TOKEN, r.name, pin]]; }, done: function () { toast('Deleted'); openRoles(); } }); };
+}
 
 // ---------- System health ----------
 function openHealth() { el('main').innerHTML = head('System health', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = loadHealth; loadHealth(); }

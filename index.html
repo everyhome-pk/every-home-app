@@ -1545,7 +1545,7 @@ function applyPerms() {
   el('btnTeam').hidden = !can('team.manage');
   el('btnHist').hidden = !can('audit.view');
   el('btnConn').hidden = !can('platform.manage');
-  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && (can('platform.view') || can('audit.view'))); // its own page on the site (admin.html)
+  el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && (can('platform.view') || can('audit.view') || can('team.manage'))); // its own page on the site (admin.html)
   el('btnAds').hidden = !(can('reports.view') || can('finance.view'));
   drGroups();
   if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else toast('No screens are assigned to your role · contact your admin'); }
@@ -8499,7 +8499,7 @@ function openBalanceSheet() {
 }
 el('btnAcct').onclick = fromMenu(function () { openAccounts(); });
 el('btnHist').onclick = fromMenu(function () { openHistory(); });
-el('btnTeam').onclick = fromMenu(function () { openTeam(); });
+el('btnTeam').onclick = openTeam;
 el('btnAdmin').onclick = function () { markActive(); location.href = 'admin.html'; };
 el('btnAds').onclick = fromMenu(function () { openAds(3); });
 
@@ -8530,60 +8530,11 @@ function openAds(n) {
   }, function () { closePanel(); toast('You don\'t have access to this'); }, '<h3>Ads performance</h3>');
 }
 
-// ---------- Team: the owner adds people, gives roles, resets PINs (server checks team.manage and Owner rules) ----------
-var TM = { data: null };
+// ---------- Team: people and roles are managed in the Admin Panel (admin.html, 2026-12-22) ----------
 function openTeam() {
-  apiMem('team', 'getAppTeam', [TOKEN], function (d) { TM.data = d; renderTeam(); }, function () { closePanel(); toast('You don\'t have access to this'); }, '<h3>Team</h3>');
+  if (!window.EH_PWA) { toast('Open the Admin Panel in the installed app'); return; }
+  markActive(); location.href = 'admin.html#team';
 }
-function renderTeam() {
-  var d = TM.data;
-  el('panel').innerHTML = '<h3>Team</h3><p>' + d.users.length + ' people · each logs in with their own number and PIN</p>' +
-    '<button class="btn pri" id="tmAdd" style="width:100%;padding:12px;margin:0 0 12px"><i class="ti ti-user-plus"></i>Add person</button>' +
-    '<div class="card" style="padding:0">' + d.users.map(function (u, k) {
-      return '<div class="prow" data-tu="' + k + '"><div class="prow-m"><div class="prow-1"><b>' + esc(u.name || '(name at first login)') + (u.id === d.meId ? ' · you' : '') + '</b><span class="st" style="--c:' + (u.role === 'Owner' ? 'var(--brand)' : 'var(--blue)') + '">' + esc(u.role) + '</span></div>' +
-        '<div class="prow-2"><span>' + esc([u.phone, u.platform ? 'ORDI system admin' : '', u.must ? 'temporary PIN' : '', u.added ? 'since ' + u.added : ''].filter(Boolean).join(' · ')) + '</span></div></div></div>';
-    }).join('') + '</div>' +
-    '<div class="card"><div class="h"><b>Roles</b></div><p style="margin:0;color:var(--muted);font-size:12.5px">Open a person to see what their role may do. An Owner may do everything in the business.</p></div>' +
-    '<div class="btns" style="margin-top:10px"><button class="btn" id="tmClose">Close</button></div>';
-  openPanel(true);
-  el('tmClose').onclick = closePanel;
-  el('tmAdd').onclick = function () { openTeamForm(null); };
-  el('panel').querySelectorAll('[data-tu]').forEach(function (r) { r.onclick = function () { openTeamForm(d.users[+r.getAttribute('data-tu')]); }; });
-}
-function openTeamForm(u) {
-  var d = TM.data, st = { role: u ? u.role : '' };
-  var roles = d.meOwner ? d.roles : d.roles.filter(function (r) { return r !== 'Owner'; });
-  var permOf = function (r) { var p = d.perms[r] || []; return d.permText.filter(function (x) { return p.indexOf(x[0]) !== -1; }).map(function (x) { return x[1].split(':')[0]; }); };
-  el('panel').innerHTML = '<button class="btn mini" id="tfBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Team</button><h3>' + (u ? esc(u.name || u.phone) : 'Add person') + '</h3><p>' + (u ? esc(u.phone) : 'They log in with this number and the PIN you set; the app asks them to pick their own PIN') + '</p>' +
-    (u ? '' : '<div class="fld"><label>Mobile number</label><input id="tfPhone" type="tel" placeholder="0300 1234567"></div><div class="fld"><label>Name (optional)</label><input id="tfName" placeholder="they can also write it at first login"></div>') +
-    (u && u.id === d.meId ? '<small class="mnote" style="display:block;margin:0 0 10px">Your own role: ' + esc(u.role) + ' · another Owner changes it</small>' : '') + '<div class="fld"' + (u && u.id === d.meId ? ' hidden' : '') + '><label>Role</label><div class="chips wrapc" id="tfRole">' + roles.map(function (r) { return '<button class="chip' + (r === st.role ? ' on' : '') + '" type="button" data-v="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div></div>' +
-    '<small class="mnote" id="tfPerm" style="display:block;margin:-6px 0 12px"></small>' +
-    '<div class="fld"><label>' + (u ? 'New temporary PIN (only to reset it)' : 'Temporary PIN (6 digits)') + '</label><input id="tfPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="' + (u ? 'leave empty to keep their PIN' : 'e.g. 482915') + '"></div>' +
-    '<div class="err" id="tfErr"></div><button class="btn pri" id="tfGo" style="width:100%;padding:12px">' + (u ? 'Save' : 'Add person') + '</button>' +
-    (u && u.id !== d.meId ? '<div class="btns" style="margin-top:8px"><button class="btn" id="tfOut"><i class="ti ti-logout"></i>Log out all phones</button><button class="btn" id="tfDel" style="color:var(--red)"><i class="ti ti-trash"></i>Remove</button></div>' : '');
-  openPanel(true);
-  var perm = function () { if (!st.role) { el('tfPerm').textContent = 'Choose what this person does'; return; } var p = st.role === 'Owner' ? ['Everything'] : permOf(st.role); el('tfPerm').textContent = p.length ? p.join(' · ') : 'No permissions ticked for this role yet'; };
-  perm();
-  el('tfBack').onclick = renderTeam;
-  el('tfRole').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.role = b.getAttribute('data-v'); el('tfRole').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); perm(); };
-  el('tfGo').onclick = function () {
-    if (!st.role) { el('tfErr').textContent = 'Choose a role'; return; }
-    var f = { id: u ? u.id : '', role: st.role, pin: el('tfPin').value.trim() };
-    if (!u) { f.phone = el('tfPhone').value.trim(); f.name = el('tfName').value.trim(); }
-    el('tfGo').disabled = true;
-    api('appTeamSave', [TOKEN, f], function (r) {
-      toast(r.added ? '✅ Added · give them the number and PIN' : f.pin ? '✅ Saved · new PIN, their phones are logged out' : '✅ Saved');
-      openTeam();
-    }, function (e) { el('tfGo').disabled = false; el('tfErr').textContent = (e && e.message) || 'Not saved'; });
-  };
-  var act = function (a, ask, done) {
-    if (!confirm(ask)) return;
-    api('appTeamAction', [TOKEN, u.id, a], function () { toast(done); openTeam(); }, function (e) { el('tfErr').textContent = (e && e.message) || 'Not done'; });
-  };
-  if (el('tfOut')) el('tfOut').onclick = function () { act('logout', 'Log ' + (u.name || u.phone) + ' out of every phone?', '✅ Logged out of all phones'); };
-  if (el('tfDel')) el('tfDel').onclick = function () { act('remove', 'Remove ' + (u.name || u.phone) + ' from the team?', '✅ Removed'); };
-}
-
 // ---------- Change history: who changed what, when (server: AppHistory.js, audit.view) ----------
 var HIS = { area: '', list: [], areas: [], next: 0 };
 var HIS_NAME = { team: 'Team', orders: 'Orders', returns: 'Returns', cash: 'Courier cash', stock: 'Stock', purchases: 'Purchases', finance: 'Finance', marketing: 'Marketing', settings: 'Settings', platform: 'ORDI system' };
@@ -10711,7 +10662,7 @@ el('pfGo').onclick = function () {
 // sessionStorage lives through a reload and ends with the app, so a fresh start still opens on Home. Only screens that
 // just show data come back, never a half-filled form. [how many arguments to keep, the screen to reopen instead]
 var VIEW_OPENERS = { openWarehouse: [0], openPacking: [0], openParcel: [1], openStock: [1], openStockItem: [1, 'openStock'], openExpenses: [1], openPnl: [1], openCashPlan: [0], openAccounts: [0], openLedger: [0, 'openAccounts'],
-  openEquityHistory: [0, 'openAccounts'], openAds: [1], openTeam: [0], openHistory: [0], openReport: [1], openSyncStatus: [0], openPurchases: [0], openPurchase: [1], openSuppliers: [0], openSupplier: [0, 'openSuppliers'],
+  openEquityHistory: [0, 'openAccounts'], openAds: [1], openHistory: [0], openReport: [1], openSyncStatus: [0], openPurchases: [0], openPurchase: [1], openSuppliers: [0], openSupplier: [0, 'openSuppliers'],
   openReturnHistory: [1], openBrief: [1], openDispatchLog: [1] };
 var VIEW_STACK = [];
 function viewOpen() { return el('overlay').classList.contains('show') || !el('page').hidden; }
