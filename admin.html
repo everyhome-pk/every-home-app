@@ -229,11 +229,13 @@ function askPin(o) {
   el('dgForm').onsubmit = function (e) {
     e.preventDefault(); if (BUSY) return;
     var p = el('dgPin').value.trim(); if (!/^\d{4,8}$/.test(p)) { el('dgE').textContent = 'Enter your PIN'; return; }
-    var c = o.call(p), q = SEQ; BUSY = true; el('dgGo').disabled = el('dgNo').disabled = true; el('dgGo').textContent = 'Saving…'; el('dgE').textContent = '';
+    var q = SEQ; BUSY = true; el('dgGo').disabled = el('dgNo').disabled = true; el('dgGo').textContent = 'Saving…'; el('dgE').textContent = '';
     var end = function () { BUSY = false; el('dgPin').value = ''; el('dgGo').disabled = el('dgNo').disabled = false; el('dgGo').textContent = o.go || 'Confirm'; };
-    google.script.run.withSuccessHandler(function (r) { end(); if (el('dlg').open) el('dlg').close(); if (q === SEQ) o.done(r || {}); })
+    var send = function (c) { google.script.run.withSuccessHandler(function (r) { end(); if (el('dlg').open) el('dlg').close(); if (q === SEQ) o.done(r || {}); })
       .withFailureHandler(function (x) { var m = (x && x.message) || 'Not saved'; end(); if (/LOGIN_REQUIRED/.test(m)) { showLogin('Your login has ended. Enter your PIN again.'); return; }
-        el('dgE').textContent = m.replace(/^NOT_ALLOWED · /, ''); el('dgPin').focus(); })[c[0]].apply(null, c[1]);
+        el('dgE').textContent = m.replace(/^NOT_ALLOWED · /, ''); el('dgPin').focus(); })[c[0]].apply(null, c[1]); };
+    // a call that needs a step first (locking a key) gives a promise
+    Promise.resolve(o.call(p)).then(send, function (x) { end(); if (/LOGIN_REQUIRED/.test((x && x.message) || '')) { showLogin('Your login has ended. Enter your PIN again.'); return; } el('dgE').textContent = String((x && x.message) || 'Not saved').replace(/^NOT_ALLOWED · /, ''); });
   };
   el('dlg').showModal(); el('dgPin').focus();
 }
@@ -484,17 +486,76 @@ function drawSetting(g, x) {
 
 // ---------- Connections: is each outside service working; links for the courier portals; settings nobody edits here ----------
 var WHERE = { trax: 'Trax portal → Settings → Shipment Status Subscription', leopards: 'Leopards ECOM portal → Settings → Push API Management → Push API URL', shop: 'The store sheet, menu Setup & keys → Shopify order webhook', wa: 'WhatFlow, or your WhatsApp service: where incoming messages are sent' };
+// ---------- keys and logins: locked on this device, only the store sheet's code can open them (W1 KeyBox.js) ----------
+var KEYS = {
+  trax: { ids: ['trax', 'traxOld'], f: [['API key', 'p']], hint: 'The API key of your Trax account (sonic.pk).' },
+  leopards: { ids: ['leopards', 'leopardsOld'], f: [['API key', 'p'], ['API password', 'p']], hint: 'The API key and API password of your Leopards ECOM account. This is not the login of the portal.' },
+  traxPortal: { ids: ['traxPortal'], f: [['Email', 't'], ['Password', 'p']], hint: 'The login you use on sonic.pk. ORDI only reads the payments list with it. If you change the password at Trax, change it here the same day.' },
+  shopify: { ids: ['shopify'], f: [['Client ID', 't'], ['Client secret', 'p']], hint: 'Shopify Dev Dashboard → the ORDI app → Settings. A new secret must also go to the developer the same day, or a confirmed order is told a few minutes later instead of at once.' },
+  metaAds: { ids: ['metaAds'], f: [['Access token', 'p']], hint: 'Meta Business settings → System users → Generate token (ads_read).' },
+  tiktok: { ids: ['tiktok'], f: [['Access token', 'p']], hint: 'TikTok API for Business → the app → access token (Reporting).' },
+  push: { ids: ['push'], f: [['The whole text of the .json key file', 'a']], hint: 'Firebase → Project settings → Service accounts → Generate new private key. Open the file, copy all of it, paste it here, then delete the file.' }
+};
+function keyHtml(c, now) {
+  if (!c.key || !KEYS[c.id]) return '';
+  return '<div style="padding:0 0 12px">' + (c.keys || []).map(function (k) {
+    var t = k.name + ': ', w = ago(k.at, now) + ' · ' + k.by, m = { Waiting: ['amber', 'being tried now, up to 5 minutes · ' + w], Done: ['mut', 'changed ' + w], Refused: ['red', k.note + '. The old one stays · ' + w] }[k.state] || ['red', (k.note || 'Not changed') + ' · ' + w];
+    return '<small style="display:block;margin-bottom:6px" class="' + m[0] + '">' + esc(t + m[1]) + '</small>'; }).join('') + '<button class="btn sm" type="button" data-key="' + c.id + '" data-name="' + esc(c.name) + '">' + (c.state === 'none' ? 'Enter ' : 'Change ') + (c.id === 'traxPortal' ? 'login' : 'key') + '</button></div>';
+}
+function drawKey(id, name) {
+  var K = KEYS[id], what = id === 'traxPortal' ? 'login' : 'key';
+  el('main').innerHTML = backBtn('Connections') + '<section class="card" style="max-width:620px"><h3>' + esc(name) + ' · new ' + what + '</h3><p>' + esc(K.hint) + '</p>' +
+    (K.ids.length > 1 ? '<div class="f"><label for="kAcc">Account</label><select id="kAcc"><option value="0">The account used now</option><option value="1">Old account (its parcels are still on the way)</option></select></div>' : '') +
+    K.f.map(function (f, i) { var a = ' id="k' + i + '" autocomplete="' + (f[1] === 'p' ? 'new-password' : 'off') + '" autocapitalize="off" spellcheck="false"'; return '<div class="f"><label for="k' + i + '">' + esc(f[0]) + '</label>' + (f[1] === 'a' ? '<textarea rows="5"' + a + '></textarea>' : '<input type="' + (f[1] === 'p' ? 'password' : 'text') + '" maxlength="2000"' + a + '>') + '</div>'; }).join('') +
+    (K.f.some(function (f) { return f[1] === 'p'; }) ? '<label class="tick" style="border:0"><input type="checkbox" id="kSee"><span>Show what I typed</span></label>' : '') +
+    '<div class="see">It is locked on this device before it leaves, then tried at the service. If it works it takes the place of the old one; if not, the old one stays. Nobody can see it again.</div><div class="errl" id="kE" role="alert"></div><button class="btn pri" type="button" id="kGo">Continue</button></section>';
+  scrollTo(0, 0); el('bk').onclick = openConn;
+  if (el('kSee')) el('kSee').onchange = function () { K.f.forEach(function (f, i) { if (f[1] === 'p') el('k' + i).type = el('kSee').checked ? 'text' : 'password'; }); };
+  el('kGo').onclick = function () {
+    // a password may begin or end with a space; everything else is pasted, where a space is a slip
+    var v = K.f.map(function (f, i) { return f[0] === 'Password' ? el('k' + i).value : el('k' + i).value.trim(); }), i = v.findIndex(function (x) { return !x.trim(); });
+    if (i !== -1) { el('kE').textContent = 'Enter the ' + (id === 'push' ? 'key' : K.f[i][0]); el('k' + i).focus(); return; }
+    if (id === 'push' && !/"private_key"/.test(v[0])) { el('kE').textContent = 'This is not the whole text of the key file'; return; }
+    if (!window.crypto || !crypto.subtle) { el('kE').textContent = 'This browser cannot lock a key. Use a newer one'; return; }
+    el('kE').textContent = '';
+    var kid = K.ids[el('kAcc') ? Number(el('kAcc').value) : 0], own = ['trax', 'leopards', 'shopify'].indexOf(id) !== -1;
+    askPin({ title: 'Use this new ' + what + ' for ' + name + '?', text: 'Both owners get a notification. The key itself is never in it.', go: 'Use it', call: function (p) {
+      return new Promise(function (ok, no) { google.script.run.withSuccessHandler(ok).withFailureHandler(no).appKeyBox(TOKEN); }).then(function (k) {
+        var t = JSON.stringify(v); return Promise.all([lockKey(k.w1, kid, t), own ? lockKey(k.app, kid, t) : '']); }).then(function (b) { return ['appKeySave', [TOKEN, { id: kid, box: b[0], own: b[1] }, p]]; });
+    }, done: function () { toast('Sent. The answer comes within 5 minutes'); openConn(); } });
+  };
+}
+/*LOCK*/
+// text → "v1.<lock id>.<our point>.<locked>.<tag>": P-256 ECDH with a one-time key, HMAC-SHA256 stream, HMAC tag (opened by W1 KeyBox.js)
+function lockKey(lock, what, text) {
+  var S = crypto.subtle, enc = new TextEncoder(), mine, hex = function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
+  var bytes = function (h) { return new Uint8Array(h.match(/../g).map(function (x) { return parseInt(x, 16); })); };
+  var hmac = function (key, data) { return S.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']).then(function (k) { return S.sign('HMAC', k, data); }); };
+  return Promise.all([S.importKey('raw', bytes(lock.pub), { name: 'ECDH', namedCurve: 'P-256' }, false, []), S.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])]).then(function (k) {
+    return Promise.all([S.deriveBits({ name: 'ECDH', public: k[0] }, k[1].privateKey, 256), S.exportKey('raw', k[1].publicKey)]);
+  }).then(function (r) {
+    mine = new Uint8Array(r[1]); var head = enc.encode('keybox1|' + lock.id + '|' + what + '|'), all = new Uint8Array(head.length + mine.length); all.set(head); all.set(mine, head.length);
+    return hmac(r[0], all);
+  }).then(function (prk) { return Promise.all([hmac(prk, enc.encode('enc')), hmac(prk, enc.encode('mac'))]); }).then(function (k) {
+    var data = enc.encode(text), n = Math.ceil(data.length / 32), jobs = []; for (var i = 0; i < n; i++) jobs.push(hmac(k[0], enc.encode('b' + i)));
+    return Promise.all(jobs).then(function (ks) { var out = data.map(function (b, i) { return b ^ new Uint8Array(ks[i >> 5])[i & 31]; });
+      return hmac(k[1], out).then(function (tag) { return ['v1', lock.id, hex(mine), hex(out), hex(tag)].join('.'); }); });
+  });
+}
+/*LOCK END*/
 function openConn() {
   el('main').innerHTML = head('Connections', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openConn;
   var q = ++SEQ, links = {};
   api('getAdminConn', [TOKEN], function (d) {
     if (q !== SEQ) return;
     el('hdSub').textContent = d.checked ? 'Keys checked ' + ago(d.checked, d.now) : 'Keys are checked with the next update';
-    el('hx').innerHTML = connHtml(d); (d.links || []).forEach(function (l) { links[l.id] = l.url; });
+    el('hx').innerHTML = connHtml(d); if (d.list.some(function (c) { return (c.keys || []).some(function (k) { return k.state === 'Waiting'; }); })) setTimeout(function () { if (q === SEQ && !el('dlg').open) openConn(); }, 60000);
+    (d.links || []).forEach(function (l) { links[l.id] = l.url; });
     if (!can('marketing.manage')) return;
     api('getAppAdLinks', [TOKEN], function (a) { if (q !== SEQ) return; a.links.forEach(function (l) { links['ad' + l.code] = l.url; }); if (a.hook) links.wa = a.hook; if (el('cnWa')) el('cnWa').hidden = !a.hook; el('cnAd').innerHTML = adHtml(a); }, function (m) { if (q === SEQ) el('cnAd').innerHTML = failBox('Ad links: ' + m); });
   }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
-  el('hx').onclick = function (e) { var b = e.target.closest('[data-copy]'), t = b && links[b.getAttribute('data-copy')]; if (!t) return;
+  el('hx').onclick = function (e) { var k = e.target.closest('[data-key]'); if (k) { SEQ++; drawKey(k.getAttribute('data-key'), k.getAttribute('data-name')); return; }
+    var b = e.target.closest('[data-copy]'), t = b && links[b.getAttribute('data-copy')]; if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Copied'); }, function () { toast('This browser did not allow copying'); }); };
 }
 function copyRow(name, small, id, extra) { return '<div class="r" style="align-items:center"' + (extra || '') + '><span>' + esc(name) + '<small>' + esc(small) + '</small></span><button class="btn sm" type="button" data-copy="' + esc(id) + '" aria-label="Copy the link for ' + esc(name) + '"><i class="ti ti-copy"></i>Copy</button></div>'; }
@@ -502,11 +563,11 @@ function connHtml(d) {
   var bad = d.list.filter(function (c) { return c.state === 'bad' || c.state === 'warn'; }), W = { ok: 'Working', none: 'Not set up', wait: 'Not checked yet' };
   return '<div class="sum' + (bad.length ? ' bad' : '') + '"><i class="ti ti-' + (bad.length ? 'alert-circle' : 'circle-check') + '"></i><div>' + (bad.length ? 'Needs a look: ' + esc(bad.map(function (c) { return c.name; }).join(', ')) : 'Nothing needs a look') + '</div></div><div class="grid"><section class="card"><h3>Services</h3><p>When each one last worked</p>' +
     d.list.map(function (c) { return '<div class="r"><span>' + esc(c.name) + '<small>' + esc(c.about) + (c.today ? ' · ' + c.today + ' instant today' : '') + '</small>' + (c.err ? '<small class="red">' + esc(c.err) + '</small>' : '') + (c.note ? '<small class="amber">' + esc(c.note) + '</small>' : '') + '</span><b style="text-align:right"' +
-      ' class="' + ({ bad: 'red', warn: 'amber', off: 'amber', none: 'mut', wait: 'mut' }[c.state] || '') + '">' + esc(c.word || W[c.state]) + (c.ms || c.at ? '<small>' + esc(c.ms ? ago(c.ms, d.now) : c.at) + '</small>' : '') + '</b></div>'; }).join('') + '</section>' +
+      ' class="' + ({ bad: 'red', warn: 'amber', off: 'amber', none: 'mut', wait: 'mut' }[c.state] || '') + '">' + esc(c.word || W[c.state]) + (c.ms || c.at ? '<small>' + esc(c.ms ? ago(c.ms, d.now) : c.at) + '</small>' : '') + '</b></div>' + keyHtml(c, d.now); }).join('') + '</section>' +
     '<div class="grid" style="grid-template-columns:minmax(0,1fr)">' + (d.links ? '<section class="card"><h3>Links for instant updates</h3><p>Each link is a secret, like a key. Paste it only in the place named here.</p>' + d.links.map(function (l) { return copyRow(l.name, WHERE[l.id] || '', l.id); }).join('') + copyRow('WhatsApp messages', WHERE.wa, 'wa', ' id="cnWa" hidden') + '</section>' : '') +
     '<div id="cnAd"></div>' + (d.tech ? '<section class="card"><h3>Technical settings</h3><p>View only. A wrong value here stops orders, dates or money, so the developer changes them.</p>' + d.tech.map(function (g) {
       return '<details><summary><span>' + esc(g.name) + '<small>' + g.rows.length + ' settings</small></span><i class="ti ti-chevron-down"></i></summary><div class="in">' + g.rows.map(function (r) { return '<div><span style="color:var(--text)">' + esc(r[0]) + '</span> · ' + esc(r[1] || 'empty') + '</div>'; }).join('') + '</div></details>'; }).join('') +
-      '<div class="r mut" style="display:block">Keys and passwords are entered in the store sheet, menu Setup & keys. They are never shown here.</div></section>' : '') + '</div></div>';
+      '<div class="r mut" style="display:block">Keys and passwords are changed with the button at each service. They are never shown.</div></section>' : '') + '</div></div>';
 }
 function adHtml(a) {
   var m = a.matched30 || {}, got = Object.keys(m).map(function (k) { return k + ' ' + m[k]; }).join(' · ');
