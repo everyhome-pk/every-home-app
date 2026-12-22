@@ -1075,6 +1075,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
   <button class="dr-i" id="btnMatch" hidden><i class="ti ti-link"></i><span>Courier parcels to match</span><em class="dr-n" id="drNmatch" hidden></em></button>
   <button class="dr-i" id="btnWh" hidden><i class="ti ti-package-import"></i><span>Warehouse</span><em class="dr-n" id="drNwh" hidden></em></button>
   <button class="dr-i" id="btnTeam" hidden><i class="ti ti-users-group"></i>Team</button>
+  <button class="dr-i" id="btnHist" hidden><i class="ti ti-history"></i>Change history</button>
   <button class="dr-i dr-g" data-g="set" aria-expanded="false"><i class="ti ti-settings"></i><span>Settings</span><i class="ti ti-chevron-down dr-c"></i></button>
   <div class="dr-sub" data-gsub="set" hidden>
     <button class="dr-i" id="btnPush" hidden><i class="ti ti-bell-off"></i>Notifications · Off</button>
@@ -1386,7 +1387,7 @@ function cycleText(min) { return !min ? '' : min >= 1440 ? 'daily' : min >= 60 ?
 // the server's rule (W1 syncJobState_): '' / key / failed / late — a one-off failure that heals itself is ''
 function jobState(j) { return j.state === undefined ? (j.ok ? '' : 'failed') : j.state; }
 // Home (header mark + strip): only admins, only real problems; staff never see sync trouble there
-function homeJobState(j) { return can('users.manage') ? jobState(j) : ''; }
+function homeJobState(j) { return can('platform.view') ? jobState(j) : ''; }
 function syncMark() {
   if (!SYNCD || !SYNCD.jobs.length) return '';
   var bad = SYNCD.jobs.filter(homeJobState)[0];
@@ -1505,7 +1506,7 @@ var PERMS = null; try { PERMS = JSON.parse(store('eh_perms') || 'null'); } catch
 var ROLE = store('eh_role') || '';
 var TAB_PERM = { home: 'home.view', parcels: 'parcels.view', ndr: 'ndr.view', returns: 'returns.view', cash: 'cash.view' };
 var KIND_PERM = { ndr: 'ndr.view', courier: 'ndr.work', back: 'returns.view', late: 'parcels.view', nocn: 'parcels.view', nsa: 'parcels.view', brief: 'home.view', cash: 'cash.view',
-  money: 'finance.approve', mine: 'finance.add', stock: 'inventory.view', buy: 'inventory.edit', link: 'inventory.edit', goods: 'inventory.count', approve: 'users.manage', match: 'orders.book', claim: 'claims.decide', ads: 'reports.view', adcharge: 'users.manage', security: 'users.manage', sync: 'users.manage' };
+  money: 'finance.approve', mine: 'finance.add', stock: 'inventory.view', buy: 'purchases.edit', link: 'inventory.edit', goods: 'inventory.count', approve: 'inventory.approve', match: 'orders.book', claim: 'claims.decide', ads: 'reports.view', adcharge: 'finance.manage', security: 'roles.manage', sync: 'platform.view' };
 function can(p) { return !PERMS || PERMS.indexOf(p) !== -1; } // not known yet (old login): show all until the server answers
 function canTab(t) { return can(TAB_PERM[t]); }
 function firstTab() { return ['home', 'parcels', 'ndr', 'returns', 'cash'].filter(canTab)[0] || ''; }
@@ -1525,23 +1526,24 @@ function applyPerms() {
     b.hidden = b.getAttribute('data-rep') === 'escalations' ? !can('ndr.view') : !(can('reports.view') && can('home.view'));
   });
   el('btnDispatch').hidden = !can('parcels.view');
-  el('btnNewOrder').hidden = !can('orders.book');
-  el('btnLeads').hidden = !can('orders.book');
+  el('btnNewOrder').hidden = !can('orders.create');
+  el('btnLeads').hidden = !can('orders.create');
   el('btnStock').hidden = !can('inventory.view');
   el('btnPack').hidden = !(can('parcels.view') || can('inventory.count') || can('inventory.edit'));
   el('btnMatch').hidden = !can('orders.book');
   el('btnClaim').hidden = !can('claims.decide');
-  el('btnRev').hidden = !can('users.manage');
+  el('btnRev').hidden = !can('marketing.manage');
   el('btnRepl').hidden = !(can('orders.tag') || can('orders.book'));
-  el('btnWh').hidden = !(can('inventory.count') || can('users.manage'));
+  el('btnWh').hidden = !(can('inventory.count') || can('inventory.approve'));
   el('btnExp').hidden = !(can('finance.add') || can('finance.view') || can('finance.approve'));
-  el('btnPnl').hidden = !can('finance.view');
-  el('btnCashPlan').hidden = !can('finance.view');
-  el('btnBal').hidden = !can('finance.view');
-  el('btnPrint').hidden = !(can('finance.view') || can('cash.view') || can('inventory.view') || can('inventory.count') || can('inventory.edit'));
+  el('btnPnl').hidden = !can('finance.profit');
+  el('btnCashPlan').hidden = !can('finance.profit');
+  el('btnBal').hidden = !can('finance.profit');
+  el('btnPrint').hidden = !(can('finance.view') || can('cash.view') || can('inventory.view') || can('inventory.count') || can('inventory.edit') || can('purchases.edit'));
   el('btnAcct').hidden = !can('finance.view');
-  el('btnTeam').hidden = !can('users.manage');
-  el('btnConn').hidden = !can('users.manage');
+  el('btnTeam').hidden = !can('team.manage');
+  el('btnHist').hidden = !can('audit.view');
+  el('btnConn').hidden = !can('platform.manage');
   el('btnAds').hidden = !(can('reports.view') || can('finance.view'));
   drGroups();
   if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else toast('No screens are assigned to your role · contact your admin'); }
@@ -2520,7 +2522,7 @@ function homeStock() {
 var HD = { pnlAt: {} };
 function homePnlPeriod(d) { return d.range ? d.range.from + '..' + d.range.to : d.month; }
 function homePnl(d, done) {
-  if (!can('finance.view')) return;
+  if (!can('finance.profit')) return;
   var per = homePnlPeriod(d), k = 'pnl_' + per, hit = VIEW_MEM[k];
   if (!hit) { try { hit = JSON.parse(store('ehv_' + k) || 'null'); } catch (e) { hit = null; } }
   if (HD.pnlFor !== per) { HD.pnlSeries = []; HD.pnlFor = per; }
@@ -2549,11 +2551,11 @@ function homeCards(d) {
   var dlt = function (cur, prev) { if (prev == null || !prev) return ''; var x = Math.round((cur - prev) / prev * 100); return '<em class="' + (x >= 0 ? 'up' : 'down') + '">' + (x >= 0 ? '▲ ' : '▼ ') + Math.abs(x) + '% vs ' + esc(d.prevLabel || 'before') + '</em>'; };
   var cod = '<div><small>COD to receive' + (d.month && d.month !== 'all' ? ' · ' + esc(d.monthLabel || 'this period') : d.range ? ' · this period' : '') + '</small><b class="num">' + rs(c.pending || 0) + '</b><span>' + esc(homeCodLine(c)) + '</span></div>';
   var tall;
-  if (can('finance.view')) tall = '<div><small id="hdNetL">Net profit</small><b class="num" id="hdNet">' + (function () { if (HD.net == null) { try { var k = JSON.parse(localStorage.getItem('eh_hdnet') || 'null'); if (k && k.p === homePnlPeriod(d)) { HD.net = k.v; HD.netFor = k.p; } } catch (e) {} }
+  if (can('finance.profit')) tall = '<div><small id="hdNetL">Net profit</small><b class="num" id="hdNet">' + (function () { if (HD.net == null) { try { var k = JSON.parse(localStorage.getItem('eh_hdnet') || 'null'); if (k && k.p === homePnlPeriod(d)) { HD.net = k.v; HD.netFor = k.p; } } catch (e) {} }
       return HD.net != null && HD.netFor === homePnlPeriod(d) ? (HD.net < 0 ? '− ' : '') + rs(Math.abs(HD.net)) : '…'; })() + '</b><span id="hdExp" hidden></span></div>' + cod;
   else if (can('cash.view')) tall = '<div><small>Net payout</small><b class="num">' + rs(c.net || 0) + '</b></div>' + cod;
   else tall = '<div><small>Shipped</small><b class="num">' + k.booked + '</b></div><div><small>On the way</small><b class="num">' + k.onTheWay + '</b><span>' + k.notBooked + ' not booked yet</span></div>';
-  var tallGo = can('finance.view') ? 'pnl' : can('cash.view') ? 'cash' : 'parcels:moving';
+  var tallGo = can('finance.profit') ? 'pnl' : can('cash.view') ? 'cash' : 'parcels:moving';
   return '<div class="hd-cards">' +
     '<button class="hd-tall" data-hd="' + tallGo + '">' + tall + '</button>' +
     '<button class="hd-small hd-blue" data-hd="parcels"><span class="hd-n"><b class="num">' + k.orders + '</b><i class="ti ti-chevron-right"></i></span><small>Orders</small><span>' + (dlt(k.orders, p && p.orders) || '&nbsp;') + '</span></button>' +
@@ -2565,9 +2567,9 @@ function homeCards(d) {
 // Quick create: the first 4 this person may use, in this order (each opens a screen the app already has)
 var HD_QUICK = [
   ['expense', 'Expense', 'receipt', 'finance.add', function () { quickExpense(); }],
-  ['purchase', 'Purchase', 'shopping-cart', 'inventory.edit', function () { quickPurchase(); }],
+  ['purchase', 'Purchase', 'shopping-cart', 'purchases.edit', function () { quickPurchase(); }],
   ['payment', 'Payments', 'cash', 'cash.view', function () { showTab('cash'); }],
-  ['payout', 'Accounts', 'building-bank', 'users.manage', function () { openAccounts(); }],
+  ['payout', 'Accounts', 'building-bank', 'finance.manage', function () { openAccounts(); }],
   ['ndr', 'Update NDR', 'phone', 'ndr.work', function () { showTab('ndr'); }],
   ['scan', 'Scan return', 'scan', 'returns.scan', function () { showTab('returns'); startScan(); }],
   ['count', 'Count stock', 'clipboard-check', 'inventory.count', function () { openStockCount(true); }],
@@ -2760,7 +2762,7 @@ function homeTrend(d) {
     else dl = '<span class="hd-dl ' + tone + '">' + (ch === 0 ? '' : up ? '▲ ' : '▼ ') + Math.abs(ch) + (cur.pc ? ' pts' : '%') + '</span><span class="hd-vs">vs ' + esc(hdWindowName(cur, pts, d)) + '</span>';
   }
   var sub = one ? hdLabel(one) : cur.pc ? 'delivered of finished' : 'total · ' + HD_BY_NAME[hdBy(hdWin(rg, d))] + ' chart';
-  var dupCard = cur.k === 'profit' && rg === 'period' && !one && can('finance.view'); // the card above already says it
+  var dupCard = cur.k === 'profit' && rg === 'period' && !one && can('finance.profit'); // the card above already says it
   var head = dupCard ? (dl ? '<div class="hd-cmp">' + dl + '</div>' : '') : '<div class="hd-tv"><b class="num">' + fmtV(one ? (pts.filter(function (x) { return x.m === one; })[0] || {}).v : tot) + '</b><span>' + esc(sub) + '</span></div>' + (dl && !one ? '<div class="hd-cmp">' + dl + '</div>' : '');
   var vals = pts.concat(prev || []).map(function (x) { return x.v; }).filter(function (v) { return v != null; });
   var segBar = '<div class="hd-seg">' + all.map(function (x) { return '<button type="button" class="' + (x.k === cur.k ? 'on' : '') + '" data-ht="' + x.k + '">' + x.l + '</button>'; }).join('') + '</div>';
@@ -4593,7 +4595,7 @@ function openOutbox(name) {
       '<div class="btns" style="margin-top:8px">' + (courierChannels().indexOf('WhatsApp') !== -1 ? '<button class="btn wa" data-send="WhatsApp"><i class="ti ti-brand-whatsapp"></i>Send on WhatsApp</button>' : '') +
       (courierChannels().indexOf('Sheet') !== -1 ? '<button class="btn pri" data-send="Sheet"><i class="ti ti-table"></i>' + (shW(name) === 'page' ? 'Send to ' + esc(name) + ' page' : 'Send by Sheet') + '</button>' : '') + '</div>' +
       // the store turned the sheet off (W1 Store Settings "Courier Requests Via"): say where, for owners
-      (courierChannels().indexOf('Sheet') === -1 && can('users.manage') ? '<small class="mnote" style="display:block;margin-top:6px">Sending to the courier is off · W1 Store Settings → "Courier Requests Via": Sheet</small>' : '') + '</div>';
+      (courierChannels().indexOf('Sheet') === -1 && can('settings.operations') ? '<small class="mnote" style="display:block;margin-top:6px">Sending to the courier is off · W1 Store Settings → "Courier Requests Via": Sheet</small>' : '') + '</div>';
   }).join('');
   var os = onSheetOf(name), wa = courierChannels().indexOf('WhatsApp') !== -1, shLink = courierSheetLink(name, 'deliver');
   var sec2 = !wa ? '' : OB_KINDS.map(function (k) {
@@ -5177,7 +5179,7 @@ function chatOwnItems(cn, b) {
   var k = b.getAttribute('data-mk'); if (!k || !cn) return [];
   var by = b.getAttribute('data-mby') || '', age = Date.now() - Number(b.getAttribute('data-mms') || 0), mine = by && by === USER, out = [];
   if (mine && b.hasAttribute('data-mtx') && age < 15 * 60000) out.push([RQ_IC.edit, 'Edit', function () { chatEditStart(cn, k, b.getAttribute('data-mtx')); }]);
-  if ((mine || PERMS.indexOf('users.manage') !== -1) && age < 24 * 3600000) out.push([RQ_IC.del, 'Delete', function () {
+  if ((mine || PERMS.indexOf('team.manage') !== -1) && age < 24 * 3600000) out.push([RQ_IC.del, 'Delete', function () {
     var r = b.getBoundingClientRect();
     rqMenu(r.left + 20, r.top + 10, [[RQ_IC.del, 'Delete for everyone', function () {
       api('appChatEdit', [TOKEN, k, 'del', ''], function () { toast('Message deleted'); chatDrop(cn); openChat(cn); }, function (e) { toast('Not deleted: ' + ((e && e.message) || 'try again')); });
@@ -5780,7 +5782,7 @@ function openEscalations(only) {
         (s.link ? '<a target="_blank" rel="noopener" href="' + esc(ownLink(s.link)) + '"><i class="ti ti-external-link"></i>Open ' + w + '</a>' : '') +
         (pend.untouched ? '<a target="_blank" data-shsh="' + esc(name) + '" href="https://wa.me/?text=' + encodeURIComponent(remind) + '"><i class="ti ti-brand-whatsapp"></i>Remind group</a>' : '') +
         (s.link && can('ndr.work') ? '<a target="_blank" href="https://wa.me/?text=' + encodeURIComponent(pageLinkText(name)) + '"><i class="ti ti-share"></i>Share link</a>' : '') +
-        (s.page && can('users.manage') ? '<button type="button" data-cpnew="' + esc(name) + '"><i class="ti ti-refresh"></i>New link</button>' : '') + '</div>' +
+        (s.page && can('settings.operations') ? '<button type="button" data-cpnew="' + esc(name) + '"><i class="ti ti-refresh"></i>New link</button>' : '') + '</div>' +
       (s.page ? cpDevicesHtml(name) : '') +
       '<div class="wi-stats"><span><b>' + g.wait.length + '</b>waiting</span><span><b>' + g.ans.length + '</b>answered</span><span><b class="up">' + g.moved.length + '</b>moving</span><span><b class="down">' + g.none.length + '</b>no action</span></div>' +
       sec('Waiting for their answer', 'oldest first', g.wait.sort(function (a, b) { return (s.tickets[a].sentMs || 0) - (s.tickets[b].sentMs || 0); }), name, 'wait') +
@@ -7008,7 +7010,7 @@ function openStock(sku) {
   var had = !!STK.data;
   if (had) { if (sku) openStockItem(sku); else renderStock(); } // saved data at once
   else { el('panel').innerHTML = '<h3>Stock</h3>' + skList(6); openPanel(true); }
-  if (can('inventory.edit') && !PUR.data) purReload(function () {}, null, true); // Suppliers / New purchase / Orders then open at once
+  if (can('purchases.edit') && !PUR.data) purReload(function () {}, null, true); // Suppliers / New purchase / Orders then open at once
   if (had && STK.at && Date.now() - STK.at < 60000) return; // fresh enough
   api('getAppStock', [TOKEN], function (d) {
     var same = JSON.stringify(d) === JSON.stringify(STK.data); STK.data = d; STK.at = Date.now();
@@ -7177,7 +7179,7 @@ function stkUnmatched() {
   return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.n - a.n; });
 }
 function renderStock() {
-  var d = STK.data, edit = can('inventory.edit');
+  var d = STK.data, edit = can('inventory.edit'), buy = can('purchases.edit');
   if (!d.ready) { el('panel').innerHTML = '<h3>Stock</h3><div class="card empty"><i class="ti ti-clock"></i>Stock is being set up · ready within 15 minutes</div>'; openPanel(true); return; }
   var items = d.items.filter(function (i) { return i.kind === 'Item'; });
   var low = items.filter(function (i) { return i.status === 'Low'; }).length, out = items.filter(function (i) { return i.status === 'Out'; }).length;
@@ -7206,7 +7208,7 @@ function renderStock() {
     (d.value != null && d.started ? '<div class="psum" style="margin:0 0 10px"><span>Stock value</span><b class="num">' + rs(d.value) + '</b></div>' : '') +
     ((edit || can('inventory.count')) && items.some(function (i) { return i.countDue; }) ? '<div class="oc-warn" id="stDue" style="margin:0 0 10px;cursor:pointer"><i class="ti ti-list-numbers"></i><span><b>' + items.filter(function (i) { return i.countDue; }).length + ' to count</b> · quick check of fast movers</span><i class="ti ti-chevron-right"></i></div>' : '') +
     ((d.plan || []).length ? '<div class="oc-warn" id="stPlan" style="margin:0 0 10px;cursor:pointer"><i class="ti ti-shopping-cart"></i><span><b>' + d.plan.length + ' to order soon</b> · ' + esc(d.plan.slice(0, 3).map(function (x) { return x.name; }).join(', ')) + (d.plan.length > 3 ? '…' : '') + '</span><i class="ti ti-chevron-right"></i></div>' : '') +
-    (edit ? '<div class="btns st-acts" style="margin:0 0 12px"><button class="btn pri" id="stNew"><i class="ti ti-plus"></i>New purchase</button><button class="btn" id="stPur"><i class="ti ti-list-details"></i>Orders</button><button class="btn" id="stSup"><i class="ti ti-users"></i>Suppliers</button><button class="btn" id="stKits"><i class="ti ti-box-multiple"></i>Kits</button></div>' : '') +
+    (edit || buy ? '<div class="btns st-acts" style="margin:0 0 12px">' + (buy ? '<button class="btn pri" id="stNew"><i class="ti ti-plus"></i>New purchase</button><button class="btn" id="stPur"><i class="ti ti-list-details"></i>Orders</button><button class="btn" id="stSup"><i class="ti ti-users"></i>Suppliers</button>' : '') + (edit ? '<button class="btn" id="stKits"><i class="ti ti-box-multiple"></i>Kits</button>' : '') + '</div>' : '') +
     (edit || can('inventory.count') ? '<button class="btn" id="stPartner" type="button" style="width:100%;margin:0 0 12px"><i class="ti ti-arrows-exchange"></i>Lend &amp; borrow goods</button>' : '') +
     '<div class="search"><i class="ti ti-search"></i><input id="stQ" autocomplete="off" placeholder="Find a product" value="' + esc(STK.q) + '"></div>' +
     '<div class="chips">' + chip('all', 'All · ' + items.length) + chip('low', 'Low · ' + low) + chip('out', 'Out · ' + out) + (negs.length ? chip('neg', 'Below zero · ' + negs.length) : '') + (d.items.some(stkIsPart) ? chip('parts', 'Parts') : '') + chip('kits', 'Bundles & lines') + '</div>' +
@@ -7397,7 +7399,7 @@ function openStockItem(sku) {
     (edit ? '<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="siIn"><i class="ti ti-truck-loading"></i>Stock in</button><button class="btn" id="siAdj"><i class="ti ti-adjustments"></i>Adjust</button>' + (i.kind === 'Item' ? '<button class="btn" id="siCnt"><i class="ti ti-list-numbers"></i>Count</button>' : '') + '</div>'
       : i.kind === 'Item' && can('inventory.count') ? '<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="siCnt"><i class="ti ti-list-numbers"></i>Count</button></div>' : '') +
     (can('inventory.count') && !edit && i.kind === 'Item' ? '<button class="btn" id="siDmg" style="width:100%;margin:0 0 12px"><i class="ti ti-alert-triangle"></i>Report damaged</button>' : '') +
-    (can('inventory.edit') ? '<button class="btn' + (i.kind === 'Kit' ? ' pri' : '') + '" id="siBuy" style="width:100%;margin:0 0 12px"><i class="ti ti-shopping-cart-plus"></i>Order more' + (i.kind === 'Kit' ? ' (its parts)' : '') + '</button>' : '') +
+    (can('purchases.edit') ? '<button class="btn' + (i.kind === 'Kit' ? ' pri' : '') + '" id="siBuy" style="width:100%;margin:0 0 12px"><i class="ti ti-shopping-cart-plus"></i>Order more' + (i.kind === 'Kit' ? ' (its parts)' : '') + '</button>' : '') +
     (i.kind === 'Kit' ? kitPartsHtml(i) + '<p style="color:var(--muted);font-size:12.5px">A bundle / clothes line has no stock of its own: its parts go down when it is booked.</p>' : '') +
     '<div class="card"><div class="h"><b>Recent changes</b></div>' + (mv.length ? mv.map(function (m) {
       var mp = m.ref && /^(Sale|Return|Unbooked|Return reversed)/i.test(m.type) && !/^(ENT-|PO|BODY)/.test(m.ref) ? m.ref : '';
@@ -7430,7 +7432,7 @@ function openStockItem(sku) {
     if (PUR.data) go(); else api('getAppPurchases', [TOKEN], function (pd) { PUR.data = pd; go(); }, function () { toast('You don\'t have access to this'); });
   };
   // purchase price history of this product (who, when, price, cargo per unit → landed cost)
-  if (can('inventory.edit') && i.kind === 'Item') api('getAppPurchases', [TOKEN], function (pd) {
+  if (can('purchases.edit') && i.kind === 'Item') api('getAppPurchases', [TOKEN], function (pd) {
     PUR.data = pd;
     if (!el('siBack')) return;
     var me = function () { openStockItem(sku); };
@@ -7549,7 +7551,7 @@ function openStockAdjust(sku) {
 // what differs, below zero, not counted → Save count (the below-zero question follows, stkCountNeg).
 var CNT = { v: {}, q: '', all: false };
 function openStockCount(dueOnly) {
-  var d = STK.data, blind = !can('users.manage'), sys = d.started && !blind;
+  var d = STK.data, blind = !can('inventory.approve'), sys = d.started && !blind;
   var all = d.items.filter(function (i) { return i.kind === 'Item'; }), due = all.filter(function (i) { return i.countDue; });
   if (dueOnly !== undefined) { CNT.all = !(dueOnly && due.length); CNT.v = {}; CNT.q = ''; }
   var rank = function (i) { return sys && stkNeg(i) ? 0 : i.countDue ? 1 : 2; };
@@ -7778,7 +7780,7 @@ function drawNewOrder() {
     '<div class="fld"><label>Products</label><div id="noItems">' + rows + '</div>' +
       '<button class="btn mini" id="noAdd" type="button" style="margin-top:4px"><i class="ti ti-plus"></i>Aur product</button></div>' +
     '<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label>Delivery fee (PKR)</label><input id="noShip" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.ship) + '"></div>' +
-      '<div class="fld" style="flex:1"><label>Discount (PKR)</label><input id="noDisc" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.disc) + '"></div></div>' +
+      '<div class="fld" style="flex:1"' + (can('orders.discount') ? '' : ' hidden') + '><label>Discount (PKR)</label><input id="noDisc" type="text" inputmode="decimal" placeholder="0" value="' + esc(NEWORD.disc) + '"></div></div>' +
     '<small class="hint" style="display:block;margin:-4px 0 10px">Delivery fee COD par default lagti hai · dono edit ho sakti hain</small>' +
     '<div class="tk" style="margin:0 0 12px">' +
       '<div style="display:flex;justify-content:space-between"><span>Products</span><b id="noSub">—</b></div>' +
@@ -7947,7 +7949,7 @@ function openAdvDisc(p) {
     }
     el('panel').innerHTML = '<h3>Advance + discount</h3><p>' + esc(p.ref) + ' · full advance before booking</p>' +
       '<div class="pp-card" style="margin:0 0 12px"><div class="acx-row"><span>Order total</span><b>' + rs(q.total) + '</b></div>' +
-      '<div class="acx-row" style="align-items:center"><span>Extra discount (Rs) · optional<small>Checkout discount pehle lag chuka · 0 rakhein, extra dena ho to likhein</small></span>' +
+      '<div class="acx-row" style="align-items:center"' + (can('orders.discount') ? '' : ' hidden') + '><span>Extra discount (Rs) · optional<small>Checkout discount pehle lag chuka · 0 rakhein, extra dena ho to likhein</small></span>' +
       '<input id="adDisc" type="text" inputmode="decimal" value="0" style="width:96px;text-align:right;font-weight:600;color:var(--green)"></div>' +
       '<div class="acx-row"><span><b>Customer sends</b></span><b style="font-size:18px" id="adPay">' + rs(q.pay) + '</b></div></div>' +
       '<div class="fld"><label>Paid by</label><div class="chips wrapc" id="adM">' + ['JazzCash', 'EasyPaisa', 'Bank transfer', 'Cash', 'Other'].map(function (m) { return '<button class="chip" type="button" data-v="' + m + '">' + m + '</button>'; }).join('') + '</div></div>' +
@@ -8253,7 +8255,7 @@ function openAddExpense() {
       (!st.more && top.length > 5 ? '<button class="chip ae-mc" type="button" data-more="1">More ▾</button>' : '');
   };
   el('panel').innerHTML = '<button class="btn mini" id="aeBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Expenses</button><h3>Add expense</h3>' +
-    '<p>' + (d.canApprove && !can('users.manage') ? 'Another approver will check it' : can('users.manage') ? 'Approved at once' : 'Waits for approval') + '</p>' +
+    '<p>' + (d.canApprove && !d.auto ? 'Another approver will check it' : d.auto ? 'Approved at once' : 'Waits for approval') + '</p>' +
     '<input id="aeFile" type="file" accept="image/*" hidden><button class="ae-snap" id="aeBtn" type="button"><i class="ti ti-camera"></i><b>Snap the bill</b><small>or choose from gallery · optional</small></button>' +
     '<div id="aeBox" class="ae-ph" hidden><img id="aeImg" alt="Bill photo"><button class="btn mini" id="aeRm" type="button" aria-label="Remove photo"><i class="ti ti-x"></i></button></div>' +
     '<label class="ae-l" for="aeAmt">Amount</label><div class="ae-amt"><span>Rs</span><input id="aeAmt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>' +
@@ -8494,6 +8496,7 @@ function openBalanceSheet() {
   }, function () { closePanel(); toast('You don\'t have access to this'); }, '<h3>Balance sheet</h3>');
 }
 el('btnAcct').onclick = fromMenu(function () { openAccounts(); });
+el('btnHist').onclick = fromMenu(function () { openHistory(); });
 el('btnTeam').onclick = fromMenu(function () { openTeam(); });
 el('btnAds').onclick = fromMenu(function () { openAds(3); });
 
@@ -8524,7 +8527,7 @@ function openAds(n) {
   }, function () { closePanel(); toast('You don\'t have access to this'); }, '<h3>Ads performance</h3>');
 }
 
-// ---------- Team: the owner adds people, gives roles, resets PINs (server checks users.manage and Owner rules) ----------
+// ---------- Team: the owner adds people, gives roles, resets PINs (server checks team.manage and Owner rules) ----------
 var TM = { data: null };
 function openTeam() {
   apiMem('team', 'getAppTeam', [TOKEN], function (d) { TM.data = d; renderTeam(); }, function () { closePanel(); toast('You don\'t have access to this'); }, '<h3>Team</h3>');
@@ -8535,9 +8538,9 @@ function renderTeam() {
     '<button class="btn pri" id="tmAdd" style="width:100%;padding:12px;margin:0 0 12px"><i class="ti ti-user-plus"></i>Add person</button>' +
     '<div class="card" style="padding:0">' + d.users.map(function (u, k) {
       return '<div class="prow" data-tu="' + k + '"><div class="prow-m"><div class="prow-1"><b>' + esc(u.name || '(name at first login)') + (u.id === d.meId ? ' · you' : '') + '</b><span class="st" style="--c:' + (u.role === 'Owner' ? 'var(--brand)' : 'var(--blue)') + '">' + esc(u.role) + '</span></div>' +
-        '<div class="prow-2"><span>' + esc([u.phone, u.must ? 'temporary PIN' : '', u.added ? 'since ' + u.added : ''].filter(Boolean).join(' · ')) + '</span></div></div></div>';
+        '<div class="prow-2"><span>' + esc([u.phone, u.platform ? 'ORDI system admin' : '', u.must ? 'temporary PIN' : '', u.added ? 'since ' + u.added : ''].filter(Boolean).join(' · ')) + '</span></div></div></div>';
     }).join('') + '</div>' +
-    '<div class="card"><div class="h"><b>Roles</b></div><p style="margin:0;color:var(--muted);font-size:12.5px">What each role may see and do is set on W1 sheet Roles & Permissions (tick boxes). Owner always has everything.</p></div>' +
+    '<div class="card"><div class="h"><b>Roles</b></div><p style="margin:0;color:var(--muted);font-size:12.5px">Open a person to see what their role may do. An Owner may do everything in the business.</p></div>' +
     '<div class="btns" style="margin-top:10px"><button class="btn" id="tmClose">Close</button></div>';
   openPanel(true);
   el('tmClose').onclick = closePanel;
@@ -8545,22 +8548,23 @@ function renderTeam() {
   el('panel').querySelectorAll('[data-tu]').forEach(function (r) { r.onclick = function () { openTeamForm(d.users[+r.getAttribute('data-tu')]); }; });
 }
 function openTeamForm(u) {
-  var d = TM.data, st = { role: u ? u.role : (d.roles[1] || 'Owner') };
+  var d = TM.data, st = { role: u ? u.role : '' };
   var roles = d.meOwner ? d.roles : d.roles.filter(function (r) { return r !== 'Owner'; });
   var permOf = function (r) { var p = d.perms[r] || []; return d.permText.filter(function (x) { return p.indexOf(x[0]) !== -1; }).map(function (x) { return x[1].split(':')[0]; }); };
   el('panel').innerHTML = '<button class="btn mini" id="tfBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Team</button><h3>' + (u ? esc(u.name || u.phone) : 'Add person') + '</h3><p>' + (u ? esc(u.phone) : 'They log in with this number and the PIN you set; the app asks them to pick their own PIN') + '</p>' +
     (u ? '' : '<div class="fld"><label>Mobile number</label><input id="tfPhone" type="tel" placeholder="0300 1234567"></div><div class="fld"><label>Name (optional)</label><input id="tfName" placeholder="they can also write it at first login"></div>') +
-    '<div class="fld"><label>Role</label><div class="chips wrapc" id="tfRole">' + roles.map(function (r) { return '<button class="chip' + (r === st.role ? ' on' : '') + '" type="button" data-v="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div></div>' +
+    (u && u.id === d.meId ? '<small class="mnote" style="display:block;margin:0 0 10px">Your own role: ' + esc(u.role) + ' · another Owner changes it</small>' : '') + '<div class="fld"' + (u && u.id === d.meId ? ' hidden' : '') + '><label>Role</label><div class="chips wrapc" id="tfRole">' + roles.map(function (r) { return '<button class="chip' + (r === st.role ? ' on' : '') + '" type="button" data-v="' + esc(r) + '">' + esc(r) + '</button>'; }).join('') + '</div></div>' +
     '<small class="mnote" id="tfPerm" style="display:block;margin:-6px 0 12px"></small>' +
     '<div class="fld"><label>' + (u ? 'New temporary PIN (only to reset it)' : 'Temporary PIN (6 digits)') + '</label><input id="tfPin" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="' + (u ? 'leave empty to keep their PIN' : 'e.g. 482915') + '"></div>' +
     '<div class="err" id="tfErr"></div><button class="btn pri" id="tfGo" style="width:100%;padding:12px">' + (u ? 'Save' : 'Add person') + '</button>' +
     (u && u.id !== d.meId ? '<div class="btns" style="margin-top:8px"><button class="btn" id="tfOut"><i class="ti ti-logout"></i>Log out all phones</button><button class="btn" id="tfDel" style="color:var(--red)"><i class="ti ti-trash"></i>Remove</button></div>' : '');
   openPanel(true);
-  var perm = function () { var p = st.role === 'Owner' ? ['Everything'] : permOf(st.role); el('tfPerm').textContent = p.length ? p.join(' · ') : 'No permissions ticked for this role yet'; };
+  var perm = function () { if (!st.role) { el('tfPerm').textContent = 'Choose what this person does'; return; } var p = st.role === 'Owner' ? ['Everything'] : permOf(st.role); el('tfPerm').textContent = p.length ? p.join(' · ') : 'No permissions ticked for this role yet'; };
   perm();
   el('tfBack').onclick = renderTeam;
   el('tfRole').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; st.role = b.getAttribute('data-v'); el('tfRole').querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); perm(); };
   el('tfGo').onclick = function () {
+    if (!st.role) { el('tfErr').textContent = 'Choose a role'; return; }
     var f = { id: u ? u.id : '', role: st.role, pin: el('tfPin').value.trim() };
     if (!u) { f.phone = el('tfPhone').value.trim(); f.name = el('tfName').value.trim(); }
     el('tfGo').disabled = true;
@@ -8575,6 +8579,31 @@ function openTeamForm(u) {
   };
   if (el('tfOut')) el('tfOut').onclick = function () { act('logout', 'Log ' + (u.name || u.phone) + ' out of every phone?', '✅ Logged out of all phones'); };
   if (el('tfDel')) el('tfDel').onclick = function () { act('remove', 'Remove ' + (u.name || u.phone) + ' from the team?', '✅ Removed'); };
+}
+
+// ---------- Change history: who changed what, when (server: AppHistory.js, audit.view) ----------
+var HIS = { area: '', list: [], areas: [], next: 0 };
+var HIS_NAME = { team: 'Team', orders: 'Orders', returns: 'Returns', cash: 'Courier cash', stock: 'Stock', purchases: 'Purchases', finance: 'Finance', marketing: 'Marketing', settings: 'Settings', platform: 'ORDI system' };
+function openHistory() { HIS = { area: '', list: [], areas: [], next: 0 }; el('panel').innerHTML = '<h3>Change history</h3>' + skList(5); openPanel(true); histLoad(); }
+function histLoad() {
+  var area = HIS.area;
+  api('getAppHistory', [TOKEN, area, HIS.next || 0], function (d) {
+    if (area !== HIS.area) return; // another filter was tapped meanwhile
+    HIS.list = HIS.list.concat(d.list); HIS.areas = d.areas; HIS.next = d.next; renderHistory();
+  }, function (e) { closePanel(); toast(/NOT_ALLOWED/.test((e && e.message) || '') ? 'You don\'t have access to this' : 'Not loaded · try again'); });
+}
+function renderHistory() {
+  el('panel').innerHTML = '<h3>Change history</h3><p>Who changed what · newest first</p>' +
+    '<div class="chips" id="hiArea">' + [''].concat(HIS.areas).map(function (a) { return '<button class="chip' + (a === HIS.area ? ' on' : '') + '" type="button" data-v="' + a + '">' + (a ? HIS_NAME[a] || esc(a) : 'All') + '</button>'; }).join('') + '</div>' +
+    '<div class="card" style="padding:0;margin-top:10px">' + (HIS.list.length ? HIS.list.map(function (x) {
+      return '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><b>' + esc(x.what) + (x.ref ? ' · ' + esc(x.ref) : '') + '</b></div>' +
+        (x.more ? '<div class="prow-2"><span>' + esc(x.more) + '</span></div>' : '') + '<div class="prow-2"><span>' + esc([x.name || x.id, x.at].filter(Boolean).join(' · ')) + '</span></div></div></div>';
+    }).join('') : '<div class="empty">' + (HIS.next ? 'Nothing in the latest lines' : 'No changes recorded yet') + '</div>') + '</div>' +
+    '<div class="btns" style="margin-top:10px">' + (HIS.next ? '<button class="btn" id="hiMore" type="button">Older</button>' : '') + '<button class="btn" id="hiClose" type="button">Close</button></div>';
+  openPanel(true);
+  el('hiClose').onclick = closePanel;
+  if (el('hiMore')) el('hiMore').onclick = function () { el('hiMore').disabled = true; histLoad(); };
+  el('hiArea').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; HIS.area = b.getAttribute('data-v'); HIS.list = []; HIS.next = 0; el('panel').querySelectorAll('#hiArea .chip').forEach(function (c) { c.classList.toggle('on', c === b); }); histLoad(); };
 }
 
 // ---------- Banking & equity: a bank book per money account, bank check, transfers, partner payouts ----------
@@ -9317,12 +9346,12 @@ function printCapital(per) {
 function openPrintHub() {
   var now = pkDay(new Date()), m0 = now.slice(0, 7), prevM = ppMonthsBack(1)[0], ty = ppTaxYear(now);
   var item = function (id, icon, t, s, show) { return show ? '<button type="button" class="bk-row tap" id="' + id + '"><span class="bk-ic"><i class="ti ti-' + icon + '"></i></span><span class="bk-m"><b>' + t + '</b><small>' + s + '</small></span><i class="ti ti-chevron-right bk-ch"></i></button>' : ''; };
-  var fin = can('finance.view'), cash = can('cash.view'), inv = can('inventory.view') || can('inventory.count') || can('inventory.edit'), sup = can('inventory.edit');
+  var fin = can('finance.view'), prof = can('finance.profit'), cash = can('cash.view'), inv = can('inventory.view') || can('inventory.count') || can('inventory.edit'), sup = can('purchases.edit');
   el('panel').innerHTML = '<h3>Print &amp; PDF reports</h3><p>Every report in one place · A4 paper · Print or Save as PDF</p>' +
     (fin ? '<div class="bk-sec">Money</div><div class="bk-list">' +
-      item('prMonth', 'file-text', 'Month-end report', 'P&amp;L, sold, bought, ads, couriers, bank, partners, balance sheet', true) +
-      item('prBs', 'scale', 'Balance sheet', 'today or the end of a closed month', true) +
-      item('prCap', 'users', 'Partners\' capital statement', 'opening, every line, closing', true) +
+      item('prMonth', 'file-text', 'Month-end report', 'P&amp;L, sold, bought, ads, couriers, bank, partners, balance sheet', prof) +
+      item('prBs', 'scale', 'Balance sheet', 'today or the end of a closed month', prof) +
+      item('prCap', 'users', 'Partners\' capital statement', 'opening, every line, closing', prof) +
       item('prTax', 'receipt-tax', 'Tax summary', 'WHT and sales tax withheld · tax year July – June', true) + '</div>' : '') +
     (cash || sup || inv ? '<div class="bk-sec">Statements</div><div class="bk-list">' +
       item('prCour', 'truck-delivery', 'Courier statement', 'payments and parcels still to be paid', cash) +
@@ -9929,7 +9958,7 @@ function openNewPurchase(opt) {
     '<div class="tk" id="npTotal" style="margin:0 0 10px"></div>' +
     '<div class="card" style="margin-bottom:12px"><div class="h"><b><i class="ti ti-file-invoice"></i> Supplier\'s bill</b></div>' + photoField('npInv', 'Choose bill') +
     '<div class="fld" style="margin:8px 0 0"><label>Bill number (if it has one)</label><input id="npInvNo" placeholder="optional"></div></div>' +
-    '<div class="card" style="margin-bottom:12px"><div class="h"><b><i class="ti ti-cash"></i> Paid</b></div>' +
+    '<div class="card" style="margin-bottom:12px"' + (can('purchases.pay') ? '' : ' hidden') + '><div class="h"><b><i class="ti ti-cash"></i> Paid</b></div>' +
     '<div class="fld"><label>Amount paid (PKR)</label><input id="npPaid" type="text" inputmode="decimal" placeholder="the bill total"></div>' +
     '<small class="mnote" id="npLeft" hidden style="display:block;margin:-6px 0 10px;color:var(--warn,#B45309)"></small>' +
     '<div id="npFromBox"></div>' + photoField('npRc', 'Bank screenshot (optional)') + '</div>' +
@@ -9980,7 +10009,7 @@ function openNewPurchase(opt) {
   var total = function () { return Math.round(st.lines.reduce(function (a, l) { return a + (l.qty || 0) * (l.price || 0); }, 0) * 100) / 100; };
   var drawTotal = function () {
     el('npTotal').innerHTML = '<i class="ti ti-receipt"></i> Bill total <b>' + rs(total()) + '</b>';
-    if (!st.paidTyped) el('npPaid').value = total() ? Math.round(total()) : ''; // paid = the bill, unless typed
+    if (!st.paidTyped) el('npPaid').value = total() && can('purchases.pay') ? Math.round(total()) : ''; // paid = the bill, unless typed
     el('npGo').textContent = num('npPaid') ? 'Save · paid ' + rs(num('npPaid')) : 'Save purchase';
     var left = Math.round(total() - num('npPaid')); // part paid: the rest stays on the order as To pay
     el('npLeft').hidden = !(total() && left > 0); el('npLeft').textContent = rs(left) + ' left to pay · pay it later from this purchase (Pay)';
@@ -10055,7 +10084,7 @@ function openPurchase(po) {
       }).join('') : '<div class="empty">No invoice yet · add the supplier\'s bill</div>') + '</div>' +
     (p.note ? '<p style="color:var(--muted);font-size:12.5px">' + esc(p.note) + '</p>' : '') +
     (p.status === 'Ordered' ? '<div class="btns" style="margin-top:10px"><button class="btn" id="poCall"><i class="ti ti-phone"></i>Call supplier</button><button class="btn" id="poWa"><i class="ti ti-brand-whatsapp"></i>Send copy</button></div>' : '') +
-    '<div class="btns" style="margin-top:10px">' + (p.status !== 'Received' ? '<button class="btn pri" id="poRcv"><i class="ti ti-truck-loading"></i>Receive</button>' : '') + (p.toPay > 0 ? '<button class="btn" id="poPay"><i class="ti ti-cash"></i>Pay</button>' : '') + '</div>';
+    '<div class="btns" style="margin-top:10px">' + (p.status !== 'Received' ? '<button class="btn pri" id="poRcv"><i class="ti ti-truck-loading"></i>Receive</button>' : '') + (p.toPay > 0 && can('purchases.pay') ? '<button class="btn" id="poPay"><i class="ti ti-cash"></i>Pay</button>' : '') + '</div>';
   openPanel(true);
   el('poBack').onclick = renderPurchases;
   if (el('poRcv')) el('poRcv').onclick = function () { openReceive(p); };
@@ -10103,9 +10132,9 @@ function openReceive(p) {
       return '<div class="stk-in"><div><b style="font-size:13.5px">' + esc(l.name) + '</b><small>ordered ' + l.qty + ' · received ' + l.received + '</small></div><input type="text" inputmode="decimal" data-rq="' + k + '" value="' + (left || '') + '" placeholder="arrived"></div>' +
         '<div class="stk-in"><div><small>rejected / damaged</small></div><input type="text" inputmode="decimal" data-rj="' + k + '" placeholder="0"></div>';
     }).join('') + '</div>' +
-    '<div class="fld"><label>Cargo rent paid (PKR)</label><input id="rvCargo" type="text" inputmode="decimal" value="' + (p.cargo || '') + '" placeholder="what the cargo company took"></div>' +
-    fromField('rvFrom', (PUR.data && PUR.data.from) || ['Business account'], ((PUR.data && PUR.data.from) || [''])[0]) +
-    '<small class="mnote" style="display:block;margin:-6px 0 10px">Recorded as paid and added to each piece\'s cost</small><div class="err" id="rvErr"></div>' +
+    '<div class="fld"><label>' + (can('purchases.pay') ? 'Cargo rent paid (PKR)' : 'Cargo rent (PKR)') + '</label><input id="rvCargo" type="text" inputmode="decimal" value="' + (p.cargo || '') + '" placeholder="what the cargo company took"></div>' +
+    (can('purchases.pay') ? fromField('rvFrom', (PUR.data && PUR.data.from) || ['Business account'], ((PUR.data && PUR.data.from) || [''])[0]) : '') +
+    '<small class="mnote" style="display:block;margin:-6px 0 10px">' + (can('purchases.pay') ? 'Recorded as paid and added' : 'Added') + ' to each piece\'s cost</small><div class="err" id="rvErr"></div>' +
     '<button class="btn pri" id="rvGo" style="width:100%;padding:12px">Save received</button>';
   openPanel(true);
   el('rvBack').onclick = function () { openPurchase(p.po); };
@@ -10113,7 +10142,7 @@ function openReceive(p) {
     var lines = p.lines.map(function (l, k) { return { sku: l.sku, received: Number(el('panel').querySelector('[data-rq="' + k + '"]').value) || 0, rejected: Number(el('panel').querySelector('[data-rj="' + k + '"]').value) || 0 }; }).filter(function (x) { return x.received > 0; });
     if (!lines.length) { el('rvErr').textContent = 'Write how many arrived'; return; }
     el('rvGo').disabled = true;
-    api('appReceivePurchase', [TOKEN, { po: p.po, lines: lines, cargo: el('rvCargo').value, cargoPaid: true }], function (r) { toast('✅ Received · stock updates within 15 minutes'); STK.at = 0; purReload(function () { openPurchase(p.po); if (r && (r.udhaar || []).length) askUdhaar(r.udhaar, p.po); }, r); },
+    api('appReceivePurchase', [TOKEN, { po: p.po, lines: lines, cargo: el('rvCargo').value, cargoPaid: can('purchases.pay') }], function (r) { toast('✅ Received · stock updates within 15 minutes'); STK.at = 0; purReload(function () { openPurchase(p.po); if (r && (r.udhaar || []).length) askUdhaar(r.udhaar, p.po); }, r); },
       function (e) { el('rvGo').disabled = false; el('rvErr').textContent = (e && e.message) || 'Not saved'; });
   };
 }
@@ -10679,7 +10708,7 @@ el('pfGo').onclick = function () {
 // sessionStorage lives through a reload and ends with the app, so a fresh start still opens on Home. Only screens that
 // just show data come back, never a half-filled form. [how many arguments to keep, the screen to reopen instead]
 var VIEW_OPENERS = { openWarehouse: [0], openPacking: [0], openParcel: [1], openStock: [1], openStockItem: [1, 'openStock'], openExpenses: [1], openPnl: [1], openCashPlan: [0], openAccounts: [0], openLedger: [0, 'openAccounts'],
-  openEquityHistory: [0, 'openAccounts'], openAds: [1], openTeam: [0], openReport: [1], openSyncStatus: [0], openPurchases: [0], openPurchase: [1], openSuppliers: [0], openSupplier: [0, 'openSuppliers'],
+  openEquityHistory: [0, 'openAccounts'], openAds: [1], openTeam: [0], openHistory: [0], openReport: [1], openSyncStatus: [0], openPurchases: [0], openPurchase: [1], openSuppliers: [0], openSupplier: [0, 'openSuppliers'],
   openReturnHistory: [1], openBrief: [1], openDispatchLog: [1] };
 var VIEW_STACK = [];
 function viewOpen() { return el('overlay').classList.contains('show') || !el('page').hidden; }
@@ -10886,7 +10915,7 @@ function listSearch(name, group, sel, ph, open) {
 // Looks through what the phone already has: screens (the menu's own items, so a role sees only what it may open), parcels and
 // customers, products, suppliers, purchase orders.
 var GS_SKIP = { btnOut: 1, btnMode: 1, btnLock: 1, btnInstall: 1, btnBio: 1, btnPush: 1 };
-var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnTeam: 'users staff roles pin', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
+var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnTeam: 'users staff roles pin', btnHist: 'audit log activity who changed', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
 function gsScreens() {
   var out = [['parcels', 'Parcels', 'orders'], ['ndr', 'NDR', 'failed delivery'], ['returns', 'Returns', 'scan rto'], ['cash', 'Cash', 'cod payments courier money']].filter(function (t) { return canTab(t[0]); }).map(function (t) {
     return { t: t[1], s: 'Screen', h: shHay([t[1], t[2]]), close: true, go: function () { showTab(t[0]); } };
@@ -10896,7 +10925,7 @@ function gsScreens() {
     var t = b.textContent.trim();
     out.push({ t: t, s: 'Screen', h: shHay([t, GS_WORDS[b.id]]), close: true, go: function () { b.click(); } });
   });
-  if (can('inventory.edit')) [['Purchase orders', 'buy order', openPurchases], ['Suppliers', 'vendors', openSuppliers]].forEach(function (x) {
+  if (can('purchases.edit')) [['Purchase orders', 'buy order', openPurchases], ['Suppliers', 'vendors', openSuppliers]].forEach(function (x) {
     out.push({ t: x[0], s: 'Screen', h: shHay([x[0], x[1]]), go: function () { if (PUR.data) x[2](); else purReload(x[2], null, true); } });
   });
   return out;
@@ -10915,10 +10944,10 @@ function gsProducts() {
   return can('inventory.view') && STK.data && STK.data.items ? STK.data.items.map(function (i) { return { t: i.name, s: [i.sku, i.status].filter(Boolean).join(' · '), h: shHay([i.name, i.sku]), go: function () { openStock(i.sku); } }; }) : [];
 }
 function gsSuppliers() {
-  return can('inventory.edit') && PUR.data ? PUR.data.suppliers.map(function (x) { return { t: x.name, s: [x.contact, x.city].filter(Boolean).join(' · '), h: shHay([x.name, x.contact, x.city, x.phone]), go: function () { openSupplier(x.name); } }; }) : [];
+  return can('purchases.edit') && PUR.data ? PUR.data.suppliers.map(function (x) { return { t: x.name, s: [x.contact, x.city].filter(Boolean).join(' · '), h: shHay([x.name, x.contact, x.city, x.phone]), go: function () { openSupplier(x.name); } }; }) : [];
 }
 function gsPurchases() {
-  return can('inventory.edit') && PUR.data ? PUR.data.pos.map(function (p) { return { t: p.supplier, s: [p.po, p.status].filter(Boolean).join(' · '), h: shHay([p.supplier, p.po, p.lines.map(function (l) { return l.name || l.product || l.sku || ''; }).join(' ')]), go: function () { openPurchase(p.po); } }; }) : [];
+  return can('purchases.edit') && PUR.data ? PUR.data.pos.map(function (p) { return { t: p.supplier, s: [p.po, p.status].filter(Boolean).join(' · '), h: shHay([p.supplier, p.po, p.lines.map(function (l) { return l.name || l.product || l.sku || ''; }).join(' ')]), go: function () { openPurchase(p.po); } }; }) : [];
 }
 function openFind() {
   el('panel').innerHTML = '<h3>Search</h3><div class="search" style="margin:0 0 10px"><i class="ti ti-search"></i><input id="gsq" type="search" autocomplete="off" placeholder="Parcel, phone, product or screen"><button type="button" class="gs-pad" id="gsPad" aria-label="Number keypad"><i class="ti ti-dialpad"></i></button></div><div id="gsBox" class="gs"></div>';
@@ -10964,7 +10993,7 @@ function openFind() {
   };
   // what is not on the phone yet arrives in the background and joins the results
   if (can('inventory.view') && !STK.data) { try { var sk = JSON.parse(store('eh_stk') || 'null'); if (sk && sk.items) STK.data = sk; } catch (e) {} if (!STK.data) api('getAppStock', [TOKEN], function (d) { STK.data = d; STK.at = Date.now(); draw(); }, function () {}); }
-  if (can('inventory.edit') && !PUR.data) { try { var sv = JSON.parse(store('eh_pur') || 'null'); if (sv && sv.pos) PUR.data = sv; } catch (e) {} if (!PUR.data) purReload(draw, null, true); }
+  if (can('purchases.edit') && !PUR.data) { try { var sv = JSON.parse(store('eh_pur') || 'null'); if (sv && sv.pos) PUR.data = sv; } catch (e) {} if (!PUR.data) purReload(draw, null, true); }
   draw();
   setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
 }
@@ -11064,7 +11093,7 @@ function drawPacking() {
         '<p class="mnote" style="margin:0">' + g[k].map(function (o) { var p = sugPick(o, mode); return esc(o.ref + ' ' + o.city + (p && p.kind === 'try' ? ' (new city · try ' + p.pick.name + ')' : '')); }).join(' · ') + '</p></div>';
     }).join('') + '<p class="mnote">Book each group in that courier\'s portal. ORDI does not book by itself.</p>';
   };
-  var modeBar = hasSug ? (can('users.manage')
+  var modeBar = hasSug ? (can('settings.operations')
     ? '<div class="sg-mode"><span>Suggest by</span><div class="sg-seg">' + Object.keys(SUG_BY).map(function (k) { return '<button type="button" class="' + (k === mode ? 'on' : '') + '" data-sgby="' + k + '">' + SUG_BY[k] + '</button>'; }).join('') + '</div></div>' +
       // the choice matters only where both couriers have a record in that city (user 2026-11-25: "no difference")
       (function () { var dec = list.filter(function (o) { var x = sugPick(o, mode); return x && (x.kind === 'best' || x.kind === 'either') && x.other; }).length;
@@ -11335,7 +11364,7 @@ el('btnClaim').onclick = fromMenu(function () { openClaims(); });
 // ---------- Customer reviews (owner 2026-12-07): approve / reject, then send the cash back yourself and tap Paid ----------
 var RVD = null;
 function fmtDate(ms) { return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Karachi' }) : ''; }
-function rvBadge() { if (!can('users.manage')) return; api('getAppReviews', [TOKEN], function (d) { RVD = d; rvCount(); }, function () {}); }
+function rvBadge() { if (!can('marketing.manage')) return; api('getAppReviews', [TOKEN], function (d) { RVD = d; rvCount(); }, function () {}); }
 function rvCount() { var n = RVD ? RVD.waiting + RVD.toPay + (RVD.refToSend || 0) : 0; el('drNrev').textContent = n || ''; el('drNrev').hidden = !n; }
 function openReviews(focus) {
   if (!RVD) { el('panel').innerHTML = '<h3>Reviews</h3>' + skList(3); openPanel(true); } else drawReviews(focus);
@@ -11965,7 +11994,7 @@ function openPartnerMove(store, kind) {
       '<div class="fld"><label>Quantity</label><input id="pmQty" type="text" inputmode="decimal" placeholder="pcs / ft"></div>' +
       '<button class="btn" id="pmAdd" type="button" style="width:100%"><i class="ti ti-plus"></i>Add to the list</button>' +
       '<div class="fld" style="margin-top:12px"><label>Note (optional)</label><input id="pmNote" type="text" placeholder="e.g. for their order #1234"></div>' +
-      '<p class="mnote">' + (can('inventory.edit') ? 'Saved at once · stock changes within minutes.' : 'Goes to the owner to approve · stock changes after that.') + '</p>' +
+      '<p class="mnote">' + (can('inventory.approve') ? 'Saved at once · stock changes within minutes.' : 'Goes to the owner to approve · stock changes after that.') + '</p>' +
       '<div class="btns"><button class="btn" id="pmX" type="button">Cancel</button><button class="btn pri" id="pmGo" type="button"><i class="ti ti-check"></i>Save</button></div>';
     pickerize(el('pmSku'), { title: 'Product' });
     el('pmSku').addEventListener('change', function () { el('pmNewW').hidden = el('pmSku').value !== '__new'; if (!el('pmNewW').hidden) el('pmNewN').focus(); });
@@ -12095,7 +12124,7 @@ function whBadge() {
   if (n && el('todo')) { el('todo').insertAdjacentHTML('afterend', '<div class="oc-warn" id="hwh" style="margin:0 0 12px;cursor:pointer"><i class="ti ti-package-import"></i><span><b>Warehouse</b> · ' + n + ' to approve</span><i class="ti ti-chevron-right"></i></div>'); el('hwh').onclick = openWarehouse; }
 }
 function whLoad(then) { api('getAppWarehouse', [TOKEN], function (d) { WHD = d; WHD_AT = Date.now(); whBadge(); if (then) then(); }, function () {}); }
-function whHome() { if (!can('users.manage')) return; if (WHD && Date.now() - WHD_AT < 300000) whBadge(); else whLoad(); }
+function whHome() { if (!can('inventory.approve')) return; if (WHD && Date.now() - WHD_AT < 300000) whBadge(); else whLoad(); }
 function whRow(title, sub, attr, right) { return '<div class="prow" ' + attr + ' style="--c:var(--brand)"><span class="prow-d"></span><div class="prow-m"><div class="prow-1"><b>' + title + '</b>' + (right || '') + '</div><div class="prow-2"><span>' + sub + '</span></div></div></div>'; }
 function openWarehouse() {
   if (!WHD) { el('panel').innerHTML = '<h3>Warehouse</h3>' + skList(4); openPanel(true); return whLoad(whDraw); }
@@ -12224,9 +12253,9 @@ function start() {
   if (qfin && (can('finance.add') || can('finance.approve'))) setTimeout(function () { openExpenses(''); }, 600);
   if (qacct && can('finance.view')) setTimeout(openAccounts, 600);
   if (qads && (can('reports.view') || can('finance.view'))) setTimeout(function () { openAds(3); }, 600);
-  if (qteam && can('users.manage')) setTimeout(openTeam, 600);
+  if (qteam && can('team.manage')) setTimeout(openTeam, 600);
   if (qchg && can('finance.view')) setTimeout(function () { openAdCharge(qchg); }, 600);
-  if (qpur && can('inventory.edit')) setTimeout(function () { purReload(function () { openPurchase(qpur); }); }, 600);
+  if (qpur && can('purchases.edit')) setTimeout(function () { purReload(function () { openPurchase(qpur); }); }, 600);
   if (qst === 'count' && can('inventory.count')) setTimeout(function () { openStock(''); setTimeout(function () { if (STK.data) openStockCount(true); }, 1200); }, 600);
   else if (qst === 'link' && can('inventory.edit')) setTimeout(openStockLink, 600);
   else if (qst && can('inventory.view')) setTimeout(function () { openStock(qst); }, 600);
@@ -12234,11 +12263,11 @@ function start() {
   if (qs.get('ask')) { ASK_OPEN = qs.get('ask'); setTimeout(function () { showTab('cash'); }, 700); }
   if (qsy) setTimeout(openSyncStatus, 600);
   var qwh = qs.get('wh'), qpk = qs.get('pack') || qs.get('partner') || qs.get('match') || qs.get('repl') || qs.get('claim');
-  if (qwh && (can('inventory.count') || can('users.manage'))) setTimeout(openWarehouse, 600);
+  if (qwh && (can('inventory.count') || can('inventory.approve'))) setTimeout(openWarehouse, 600);
   if (qs.get('match') && can('orders.book')) setTimeout(openMatch, 900);
-  if (qs.get('leads') && can('orders.book')) setTimeout(openLeads, 900);
+  if (qs.get('leads') && can('orders.create')) setTimeout(openLeads, 900);
   if (qs.get('claim') && can('claims.decide')) setTimeout(function () { openClaims(qs.get('claim')); }, 900);
-  if (qs.get('rev') && can('users.manage')) setTimeout(function () { openReviews(qs.get('rev')); }, 900);
+  if (qs.get('rev') && can('marketing.manage')) setTimeout(function () { openReviews(qs.get('rev')); }, 900);
   if (qs.get('repl') && (can('orders.tag') || can('orders.book'))) setTimeout(function () { openReplace(qs.get('repl')); }, 900);
   if (qs.get('pack') && (can('parcels.view') || can('inventory.count') || can('inventory.edit'))) setTimeout(openPacking, 900);
   if (qs.get('partner') && (can('inventory.count') || can('inventory.edit'))) setTimeout(openPartners, 900);
