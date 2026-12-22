@@ -402,26 +402,45 @@ function openSettings() {
   api('getAdminSettings', [TOKEN], function (d) { if (q === SEQ) { ST = d; drawSettings(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } });
 }
 function hr12(h) { h = Number(h); return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
+function monthWord(m) { return /^\d{4}-\d{2}$/.test(m) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(new Date(m + '-01T00:00:00Z')) : m; }
 function setWord(x, v) {
-  if (v === '') return 'Not set';
+  if (v === '') return x.type === 'account' ? 'Automatic' : 'Not set';
   if (x.type === 'hour') return hr12(v);
   if (x.type === 'hours') { var p = v.split('-'); return hr12(p[0]) + ' to ' + hr12(p[1]); }
   if (x.type === 'phone') return v.replace(/^92(\d{3})/, '0$1 ');
+  if (x.type === 'adv') { var a = v.match(/^([\d.]+)%, round (\d+), min (\d+), max (\d+)$/); return a ? a[1] + '%, from Rs ' + a[3] + ' to Rs ' + a[4] : v; }
+  if (x.type === 'month') return monthWord(v);
+  if (x.type === 'date' || x.name === 'Bank account opened on') { var dt = new Date(v + 'T00:00:00Z'); return isNaN(dt) ? v : new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(dt); }
+  if (x.type === 'slab') return 'Rs ' + v.split(', ').join(' / ');
   if (x.type === 'num' && x.o.unit) return x.o.unit === 'Rs' ? 'Rs ' + v : v + ' ' + (v === '1' ? x.o.unit.replace(/s$/, '') : x.o.unit);
   return v;
 }
 function drawSettings() {
   var g = ST.groups.filter(function (x) { return x.id === SG; })[0] || ST.groups[0]; SG = g.id;
-  el('main').innerHTML = head('Settings', 'Every change is written in Change history') + '<div class="chips" id="sc">' + ST.groups.map(function (x) { return '<button type="button" data-v="' + x.id + '"' + (x === g ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name) + '</button>'; }).join('') + '</div><section class="card">' +
-    (g.strict ? '<p>These work outside ' + esc(APP) + ': messages to customers, and couriers. Each change needs a reason and your PIN, and the Owners are told.</p>' : '') + g.rows.map(function (x, i) {
+  el('main').innerHTML = head('Settings', 'Every change is written in Change history') + (ST.asks.length ? '<section class="card" style="margin-bottom:12px"><h3>Waiting for an Owner\'s yes</h3>' + ST.asks.map(function (a, i) {
+    return '<div class="r" style="display:block"><b style="white-space:normal;overflow-wrap:anywhere">' + esc(a.text) + '</b><small style="overflow-wrap:anywhere">' + (a.mine ? 'You asked' : 'Asked by ' + esc(a.by)) + ' · ' + when(a.ms) + ' · ' + esc(a.why) + (a.mine ? ' · the other Owner must say yes here' : '') + '</small><div class="acts">' +
+      (a.mine ? '<button class="btn sm" type="button" data-no="' + i + '">Take back</button>' : '<button class="btn sm pri" type="button" data-yes="' + i + '">Say yes</button><button class="btn sm red" type="button" data-no="' + i + '">Refuse</button>') + '</div></div>'; }).join('') + '</section>' : '') + '<div class="chips" id="sc">' + ST.groups.map(function (x) { return '<button type="button" data-v="' + x.id + '"' + (x === g ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(x.name) + '</button>'; }).join('') + '</div><section class="card">' +
+    (g.strict ? '<p>' + (g.id === 'auto' ? 'These work outside ' + esc(APP) + ': messages to customers, and couriers.' : 'These change money.') + ' Each change needs a reason and your PIN, and the Owners are told.</p>' : '') + g.rows.map(function (x, i) {
       var w = setWord(x, x.val), long = w.length > 20;
       return '<button class="pp" type="button" data-x="' + i + '"><span><b>' + esc(x.name) + '</b>' + (long ? '<small>' + esc(w) + '</small>' : '') + (x.bad ? '<small class="red">Needs a look: ' + esc(x.bad) + '</small>' : '') + '</span>' + (long ? '' : '<span style="flex:none"' + (x.val === '' ? ' class="mut"' : '') + '>' + esc(w) + '</span>') + '<i class="ti ti-chevron-right"></i></button>'; }).join('') + '</section>';
   el('rf').onclick = openSettings;
+  el('main').querySelectorAll('[data-yes]').forEach(function (b) { b.onclick = function () { var a = ST.asks[+b.getAttribute('data-yes')];
+    askPin({ title: 'Say yes to this change?', text: a.text + ' · asked by ' + a.by + ': ' + a.why, go: 'Say yes', call: function (p) { return ['appMoneyDecide', [TOKEN, a.id, true, p]]; }, done: function () { toast('Done'); openSettings(); } }); }; });
+  el('main').querySelectorAll('[data-no]').forEach(function (b) { b.onclick = function () { var a = ST.asks[+b.getAttribute('data-no')]; b.disabled = true;
+    api('appMoneyDecide', [TOKEN, a.id, false], function () { toast(a.mine ? 'Taken back' : 'Refused'); openSettings(); }, function (m) { b.disabled = false; toast(m); }); }; });
   el('sc').onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) { SG = b.getAttribute('data-v'); drawSettings(); } };
   el('main').querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { SEQ++; drawSetting(g, g.rows[+b.getAttribute('data-x')]); }; });
 }
 function setInput(x, v) {
   var o = x.o, opt = function (val, text, cur) { return '<option value="' + esc(val) + '"' + (String(val) === String(cur) ? ' selected' : '') + '>' + esc(text) + '</option>'; }, hrs = function (a, b, cur) { var s = ''; for (var h = a; h <= b; h++) s += opt(h, hr12(h), cur); return s; }, L = ' aria-label="' + esc(x.name) + '"';
+  var nb = function (cls, label, val, unit) { return '<label style="display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:380px;margin-bottom:8px;font-weight:400"><span>' + esc(label) + '</span><span style="flex:none">' + (unit === 'Rs' ? 'Rs ' : '') + '<input class="' + cls + '" type="text" inputmode="decimal" autocomplete="off" maxlength="8" style="width:90px" value="' + esc(val) + '">' + (unit === '%' ? ' %' : '') + '</span></label>'; };
+  if (x.type === 'adv') { var a = v.match(/^([\d.]+)%, round (\d+), min (\d+), max (\d+)$/) || x.def.match(/^([\d.]+)%, round (\d+), min (\d+), max (\d+)$/) || ['', '0', '50', '50', '300']; return nb('sN', 'Discount (0 = no discount)', v === 'Off' ? '0' : a[1], '%') + nb('sN', 'Rounded up to the next', a[2], 'Rs') + nb('sN', 'At least', a[3], 'Rs') + nb('sN', 'At most', a[4], 'Rs'); }
+  if (x.type === 'shares') { var ps = v.split(',').map(function (k) { return (k.match(/([\d.]+)\s*%/) || ['', ''])[1]; }); return o.names.map(function (n, i) { return nb('sN', n, ps[i] || '', '%'); }).join('') +
+    '<label for="sF">From which month</label><select id="sF">' + o.froms.map(function (m) { return '<option value="' + m + '"' + (m === o.now ? ' selected' : '') + '>' + esc(monthWord(m)) + '</option>'; }).join('') + '</select><small>Months before it, and closed months, keep the old shares</small>'; }
+  if (x.type === 'slab') { var sp = v.split(', '); return o.of.map(function (n, i) { return nb('sN', n, sp[i] || '', 'Rs'); }).join(''); }
+  if (x.type === 'month') return '<select id="sV"' + L + '>' + (o.of.indexOf(v) === -1 ? opt(v, v ? monthWord(v) : 'Choose…', v) : '') + o.of.map(function (k) { return opt(k, monthWord(k), v); }).join('') + '</select>';
+  if (x.type === 'date') return '<input id="sV" type="date"' + L + ' value="' + esc(v) + '">';
+  if (x.type === 'account') return '<select id="sV"' + L + '>' + opt('', 'Automatic', v) + (v && o.of.indexOf(v) === -1 ? opt(v, v, v) : '') + o.of.map(function (k) { return opt(k, k, v); }).join('') + '</select>';
   if (x.type === 'pick') return '<select id="sV"' + L + '>' + (o.of.indexOf(v) === -1 ? opt(v, v || 'Choose…', v) : '') + o.of.map(function (k) { return opt(k, k, v); }).join('') + '</select>';
   if (x.type === 'hour') return '<select id="sV"' + L + '>' + (Number(v) < o.min || Number(v) > o.max ? opt(v, hr12(v), v) : '') + hrs(o.min, o.max, v) + '</select>';
   if (x.type === 'hours') { var p = v.split('-'); return '<div style="display:flex;gap:10px;align-items:center;max-width:380px"><select id="sV" aria-label="From">' + hrs(0, 22, p[0]) + '</select>to<select id="sV2" aria-label="Until">' + hrs(1, 23, p[1]) + '</select></div>'; }
@@ -431,27 +450,35 @@ function setInput(x, v) {
   return '<input id="sV" type="' + (x.type === 'phone' ? 'tel' : 'text') + '"' + (x.type === 'num' ? ' inputmode="decimal"' : '') + L + ' autocomplete="off" maxlength="' + (o.max && x.type !== 'num' ? o.max : 200) + '" value="' + esc(x.type === 'phone' ? v.replace(/^92/, '0') : v) + '">' + (x.type === 'num' ? '<small>' + (o.unit ? esc(o.unit) + ', ' : '') + 'from ' + o.min + ' to ' + o.max + '</small>' : '');
 }
 function setValue(x) {
+  var n = [].slice.call(document.querySelectorAll('.sN')).map(function (c) { return c.value.trim(); });
+  if (x.type === 'adv') return n[0] === '0' ? 'Off' : n[0] + '%, round ' + n[1] + ', min ' + n[2] + ', max ' + n[3];
+  if (x.type === 'shares') return x.o.names.map(function (k, i) { return k + ' ' + n[i] + '%'; }).join(', ');
+  if (x.type === 'slab') return n.join(', ');
   if (x.type === 'couriers') { var was = x.val.split(',').map(function (k) { return k.trim(); }), now = [].slice.call(document.querySelectorAll('.sC:checked')).map(function (c) { return c.value; }); return was.filter(function (k) { return now.indexOf(k) !== -1; }).concat(now.filter(function (k) { return was.indexOf(k) === -1; })).join(', '); }
   return x.type === 'hours' ? el('sV').value + '-' + el('sV2').value : el('sV').value.trim();
 }
 function drawSetting(g, x) {
-  var l = x.last, same = x.val === x.def;
+  var l = x.last, same = x.val === x.def, ask = x.o.both && ST.other;
+  if (x.type === 'view') {
+    el('main').innerHTML = backBtn('Settings') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(x.name) + '</h2><p>' + esc(x.help) + '</p></div></div><section class="card"><b style="overflow-wrap:anywhere">' + esc(setWord(x, x.val)) + '</b><p style="margin:10px 0 0">Change it in ' + esc(x.o.where) + '.</p></section>';
+    scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawSettings(); }; return;
+  }
   el('main').innerHTML = backBtn('Settings') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(x.name) + '</h2><p>' + esc(x.help) + '</p></div></div><section class="card"><div class="f" style="margin-top:0"><div id="sI">' + setInput(x, x.val) + '</div>' +
-    (x.def !== '' ? '<small style="overflow-wrap:anywhere">Default: ' + esc(setWord(x, x.def)) + '</small>' : x.type === 'couriers' ? '' : '<small>Leave it empty when you do not need it</small>') + '</div>' +
-    (g.strict ? '<div class="f"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this reason</small></div>' : '') +
-    '<div class="errl" id="sE" role="alert"></div><div class="acts" style="margin-top:0"><button class="btn pri" type="button" id="sGo">Save</button>' + (x.def !== '' && !same ? '<button class="btn" type="button" id="sD">Fill in the default</button>' : '') + '</div>' +
+    (x.def !== '' ? '<small style="overflow-wrap:anywhere">Default: ' + esc(setWord(x, x.def)) + '</small>' : x.type === 'couriers' || x.type === 'account' || x.o.must ? '' : '<small>Leave it empty when you do not need it</small>') + '</div>' +
+    (g.strict ? '<div class="f"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this reason</small></div>' : '') + (ask ? '<div class="see" style="margin-bottom:12px">The other Owner must say yes too. Nothing changes until then.</div>' : '') +
+    '<div class="errl" id="sE" role="alert"></div><div class="acts" style="margin-top:0"><button class="btn pri" type="button" id="sGo">' + (ask ? 'Ask the other Owner' : 'Save') + '</button>' + (x.def !== '' && !same ? '<button class="btn" type="button" id="sD">Fill in the default</button>' : '') + '</div>' +
     (l ? '<div class="see" style="margin-top:14px"><b>Before</b><span style="overflow-wrap:anywhere">' + esc(setWord(x, l.val)) + '</span><div class="mut">Changed ' + when(l.ms) + ' · ' + esc(l.by) + (l.why ? ' · ' + esc(l.why) : '') + '</div>' + (l.put ? '<div class="acts"><button class="btn sm" type="button" id="sU">Put this back</button></div>' : '') + '</div>' : '') +
     '<p style="margin:12px 0 0">The automatic jobs follow within about 5 minutes.</p></section>';
   scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawSettings(); };
-  var bad = function (t) { el('sE').textContent = t; }, done = function (r) { toast(r.same ? 'Nothing was changed' : r.undo ? 'Put back' : 'Saved'); openSettings(); };
+  var bad = function (t) { el('sE').textContent = t; }, done = function (r) { toast(r.same ? 'Nothing was changed' : r.waiting ? 'Sent to the other Owner' : r.undo ? 'Put back' : 'Saved'); openSettings(); };
   if (el('sD')) el('sD').onclick = function () { el('sI').innerHTML = setInput(x, x.def); };
   if (el('sU')) el('sU').onclick = function () { bad(''); save(el('sU'), 'appSettingSave', [TOKEN, { name: x.name, was: x.raw, undo: true }], done, bad); };
   el('sGo').onclick = function () {
     var v = setValue(x), f = { name: x.name, value: v, was: x.raw }; bad('');
     if (x.type === 'couriers' && !v) return bad('Choose at least one courier');
     if (!g.strict) return save(el('sGo'), 'appSettingSave', [TOKEN, f], done, bad);
-    f.why = el('sW').value.trim(); if (v === x.val) return bad('Nothing was changed'); if (f.why.length < 5) return bad('Write the reason (at least 5 letters)');
-    askPin({ title: 'Change ' + x.name + '?', text: setWord(x, x.val) + ' → ' + setWord(x, v || x.def), go: 'Change', call: function (p) { return ['appSettingSave', [TOKEN, f, p]]; }, done: done });
+    f.why = el('sW').value.trim(); if (x.type === 'shares') f.from = el('sF').value; if (v === x.val) return bad('Nothing was changed'); if (f.why.length < 5) return bad('Write the reason (at least 5 letters)');
+    askPin({ title: 'Change ' + x.name + '?', text: setWord(x, x.val) + ' → ' + setWord(x, v || x.def) + (f.from ? ' · from ' + monthWord(f.from) : '') + (ask ? ' · the other Owner must say yes too' : ''), go: ask ? 'Ask' : 'Change', call: function (p) { return ['appSettingSave', [TOKEN, f, p]]; }, done: done });
   };
 }
 

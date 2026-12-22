@@ -8353,7 +8353,7 @@ function openPnl(period) {
           closeAllocText(p.closed) +
           (p.closed.verifiedBy ? '<br>Verified by ' + esc(p.closed.verifiedBy) + ' · ' + esc(p.closed.verifiedAt) : '<br>Waiting for the other partner to verify') +
           (p.closed.canVerify ? '<br><button class="btn mini" id="plVerC" type="button" style="margin-top:6px"><i class="ti ti-check"></i>Verify this close</button>' : '') +
-          (p.canClose ? '<br><button class="btn mini" id="plReopen" type="button" style="margin-top:6px"><i class="ti ti-lock-open"></i>Reopen</button>' : '') + '</div>'
+          (p.closed.reopenAsk ? '<br>' + esc(p.closed.reopenAsk) + ' asked to reopen it · the other Owner says yes in Admin Panel → Settings' : p.canClose ? '<br><button class="btn mini" id="plReopen" type="button" style="margin-top:6px"><i class="ti ti-lock-open"></i>Reopen</button>' : '') + '</div>'
         : p.canClose && isMonth && cur < pkDay(new Date()).slice(0, 7) ? '<div class="pl-close"><i class="ti ti-lock pl-ci"></i><div class="pl-ct"><b>Close ' + esc(pnlLabel(cur)) + '</b><small>' + (p.open && p.open.n ? p.open.n + ' parcel' + (p.open.n > 1 ? 's' : '') + ' still with the courier · they count in the month they finish' : 'Every parcel is finished · lock the month and share the profit') + '</small></div><button class="btn pri" id="plCloseM" type="button">Close month</button></div>' : '') +
       '<div class="card"><div class="h"><b>Cash in the period</b></div>' + line('Money in', rs(p.cash.in), '', p.cash.courier != null ? 'courier payments ' + rs(p.cash.courier) + ' · advances & other ' + rs(p.cash.other) : '') + line('Money out', minus(p.cash.out), '', 'expenses, stock bought, owner draws') + '</div>' +
       '<div class="btns" style="margin-top:10px"><button class="btn" id="plClose">Close</button></div>';
@@ -8361,7 +8361,8 @@ function openPnl(period) {
     el('plClose').onclick = closePanel;
     var closeMonth = function (close) {
       if (close && !confirm('Close ' + pnlLabel(cur) + '? Its P&L is kept as it is now, and no entry can be added in it by hand.')) return;
-      api('appCloseMonth', [TOKEN, cur, close], function (r) { toast(close ? 'Closed' + (r.open ? ' · ' + r.open + ' parcels were still with the courier' : '') : 'Reopened'); viewClear(); openPnl(cur); },
+      var why = close ? '' : prompt('Why reopen ' + pnlLabel(cur) + '? The other Owner must say yes too.'); if (why === null) return;
+      api('appCloseMonth', [TOKEN, cur, close, { why: why }], function (r) { toast(r.waiting ? 'Sent to the other Owner' : close ? 'Closed' + (r.open ? ' · ' + r.open + ' parcels were still with the courier' : '') : 'Reopened'); viewClear(); openPnl(cur); },
         function (e) { toast((e && e.message) || 'Not saved'); });
     };
     if (el('plCloseM')) el('plCloseM').onclick = function () { openCloseMonth(cur); };
@@ -8572,7 +8573,7 @@ function acEquityCard(q, o, card) {
       return '<div class="eq-p"><div class="eq-h"><b>' + esc(p.name) + ' · ' + Math.round(p.pct) + '%</b><b class="num">' + acMoney(p.total) + '</b></div>' +
         acRow('Capital contributed', srcs, p.putIn, 1) +
         acRow('Capital withdrawn', '', p.capBack, -1) +
-        (p.profit ? '<div class="acx-row"><span>' + (p.profit < 0 ? 'Share of net loss' : 'Share of net income') + '<small>' + Math.round(p.pct) + '% of ' + acMoney(q.profit) + ' · ' + nClosed + ' closed month' + (nClosed > 1 ? 's' : '') + '</small></span><b class="num' + (p.profit < 0 ? '' : ' up') + '">' + (p.profit < 0 ? '−' : '+') + rs(Math.abs(p.profit)) + '</b></div>' : '') +
+        (p.profit ? '<div class="acx-row"><span>' + (p.profit < 0 ? 'Share of net loss' : 'Share of net income') + '<small>' + (q.mixed ? 'by each month\'s share' : Math.round(p.pct) + '% of ' + acMoney(q.profit)) + ' · ' + nClosed + ' closed month' + (nClosed > 1 ? 's' : '') + '</small></span><b class="num' + (p.profit < 0 ? '' : ' up') + '">' + (p.profit < 0 ? '−' : '+') + rs(Math.abs(p.profit)) + '</b></div>' : '') +
         acRow('Distributions', 'profit paid out', p.taken, -1) +
         '<div class="eq-sum"><span>Capital ' + acMoney(p.capital) + '</span><span>' + (p.profitLeft >= 0 ? 'Retained earnings ' : 'Distributed beyond earnings ') + acMoney(Math.abs(p.profitLeft)) + '</span>' +
         (p.profitLeft > 0 ? '<span class="eq-take">Available to distribute ' + rs(p.canTake) + '</span>' : '') +
@@ -9405,7 +9406,7 @@ function openEquityHistory(name) {
     '<div class="card eh-src"><b>Capital account summary</b>' +
     acRow('Paid personally (net)', 'business costs paid personally, less business receipts held', p.own, 1) + acRow('Card charges', 'recorded as capital', p.card, 1) + acRow('Deposits', 'capital contributed to the bank', p.invested, 1) +
     acRow('Capital withdrawn', '', p.capBack, -1) +
-    (p.profit ? '<div class="acx-row"><span>' + (p.profit < 0 ? 'Share of net loss' : 'Share of net income') + '<small>' + Math.round(p.pct) + '% of every closed month</small></span><b class="num' + (p.profit < 0 ? '' : ' up') + '">' + (p.profit < 0 ? '−' : '+') + rs(Math.abs(p.profit)) + '</b></div>' : '') +
+    (p.profit ? '<div class="acx-row"><span>' + (p.profit < 0 ? 'Share of net loss' : 'Share of net income') + '<small>' + (q.mixed ? 'by each month\'s share, closed months' : Math.round(p.pct) + '% of every closed month') + '</small></span><b class="num' + (p.profit < 0 ? '' : ' up') + '">' + (p.profit < 0 ? '−' : '+') + rs(Math.abs(p.profit)) + '</b></div>' : '') +
     acRow('Distributions', 'profit paid out', p.taken, -1) +
     (p.estimate ? '<div class="acx-row"><span>Months not closed yet<small>estimate · joins the balance when the month is closed</small></span><b class="num' + (p.estimate < 0 ? '' : ' up') + '">' + (p.estimate < 0 ? '−' : '+') + rs(Math.abs(p.estimate)) + '</b></div>' +
       '<div class="acx-row"><span><b>Equity with open months</b><small>estimate</small></span><b class="num">~ ' + acMoney(p.total + p.estimate) + '</b></div>' : '') + '</div>' +
@@ -10158,6 +10159,7 @@ function drawAlerts() {
       var a = alertsData[Number(r.getAttribute('data-al'))];
       // opened from the 🔔 list: closing what opens goes back to the list (one step), not Home
       var toList = function () { el('btnBell').click(); };
+      if (/admin\.html/.test(String(a.url))) { location.href = String(a.url); return; }
       if (a.p) { openParcel(a.p); return; } // the parcel page sits above the list; closing it shows the list again
       if (a.kind === 'sync') { openSyncStatus(); SHEET_BACK = toList; return; }
       var pr = (String(a.url).match(/pay=([^&]+)/) || [])[1];
