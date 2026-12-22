@@ -1463,7 +1463,7 @@ el('upd').onclick = function () { if (TOKEN) openSyncStatus(); };
 var PERMS = null; try { PERMS = JSON.parse(store('eh_perms') || 'null'); } catch (e) {}
 var ROLE = store('eh_role') || '';
 var TAB_PERM = { home: 'home.view', parcels: 'parcels.view', ndr: 'ndr.view', returns: 'returns.view', cash: 'cash.view' };
-var KIND_PERM = { ndr: 'ndr.view', courier: 'ndr.work', back: 'returns.view', late: 'parcels.view', nocn: 'parcels.view', nsa: 'parcels.view', brief: 'home.view', cash: 'cash.view',
+var KIND_PERM = { review: 'marketing.manage', lead: ['orders.create', 'customer.contact'], ndr: 'ndr.view', courier: 'ndr.work', back: 'returns.view', late: 'parcels.view', nocn: 'parcels.view', nsa: 'parcels.view', brief: 'home.view', cash: 'cash.view',
   money: 'finance.approve', mine: 'finance.add', stock: 'inventory.view', buy: 'purchases.edit', link: 'inventory.edit', goods: 'inventory.count', approve: 'inventory.approve', match: 'orders.book', claim: 'claims.decide', ads: 'reports.view', adcharge: 'finance.manage', security: 'roles.manage', sync: 'platform.view' };
 function can(p) { return !PERMS || PERMS.indexOf(p) !== -1; } // not known yet (old login): show all until the server answers
 function canTab(t) { return can(TAB_PERM[t]); }
@@ -1502,8 +1502,9 @@ function applyPerms() {
   el('btnAdmin').hidden = !window.EH_PWA || !(PERMS && ['platform.view', 'audit.view', 'team.manage', 'roles.manage', 'assignments.manage', 'settings.general', 'settings.operations', 'settings.finance'].some(can)); // its own page on the site (admin.html)
   el('btnAds').hidden = !(can('reports.view') || can('finance.view'));
   drGroups();
-  if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else toast('No screens are assigned to your role · contact your admin'); }
+  if (!canTab(curTab)) { var ft = firstTab(); if (ft) showTab(ft, true); else noTabCard(); }
 }
+function noTabCard() { el('view').innerHTML = '<div class="card empty"><i class="ti ti-lock"></i>' + (PERMS.length ? 'Your work is in the ☰ menu' : 'You have no access yet<br><small>Ask an Owner to give you a role</small>') + '</div>'; }
 // Data for the tabs this role has (the first one now, the others in the background)
 function loadAllowed() {
   if (can('home.view')) loadHome(false);
@@ -2329,6 +2330,9 @@ function openCourierSheet(sel, done) {
 var H = { month: 'this', range: null, courier: 'all', data: null, mem: {} };
 function homeKey() { return H.range ? 'home_' + rangeKey(H.range) + '_' + H.courier : 'home_' + (monthOf(H) || 'latest') + '_' + H.courier; }
 function loadHome(fresh) {
+  if (!can('home.view')) { // no role yet, or a role whose work is only in the menu: say so instead of loading for ever
+    noTabCard(); return;
+  }
   var key = homeKey();
   var cached = H.mem[key] || snap(key);
   if (cached) { H.data = cached; renderHome(cached); if (REP_AFTER) openReport(REP_AFTER); }
@@ -9957,16 +9961,16 @@ function openPurchase(po) {
       return '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><b>' + esc(l.name) + '</b><span class="num">' + rs(l.qty * l.price) + '</span></div>' +
         '<div class="prow-2"><span>' + l.qty + ' × ' + rs(l.price) + (share ? ' · landed ' + rs(l.price * (1 + share)) : '') + ' · received ' + l.received + (l.rejected ? ' (' + l.rejected + ' rejected)' : '') + '</span></div></div></div>';
     }).join('') + '</div>' +
-    '<div class="card" style="padding:0">' + row('Goods', rs(p.goods)) + (p.cargo ? row('Cargo / freight', rs(p.cargo)) : '') + (p.other ? row('Other charges', rs(p.other)) : '') + row('Paid', rs(p.paid)) + row('<b>To pay</b>', '<b>' + rs(p.toPay) + '</b>') +
+    '<div class="card" style="padding:0">' + row('Goods', rs(p.goods)) + (p.cargo ? row('Cargo / freight', rs(p.cargo)) : '') + (p.other ? row('Other charges', rs(p.other)) : '') + row('Paid', rs(p.paid)) + (p.waiting ? row('Waiting for approval', rs(p.waiting)) : '') + row('<b>To pay</b>', '<b>' + rs(p.toPay) + '</b>') +
       (p.expected ? row('Expected delivery', esc(fmtYmd(p.expected)) + (p.status !== 'Received' && p.expected < pkDay(new Date()) ? ' <span style="color:var(--bad)">· late</span>' : '')) : '') + '</div>' +
     '<div class="card" style="padding:0"><div class="h" style="padding:12px 14px 0"><b>Invoices</b><button class="btn mini" id="poInv" type="button"><i class="ti ti-plus"></i>Invoice</button></div>' +
       ((p.invoices || []).length ? p.invoices.map(function (v) {
         return '<div class="prow"' + (v.photo ? ' data-inv="' + esc(v.no) + '"' : ' style="cursor:default"') + '><div class="prow-m"><div class="prow-1"><b>' + (v.photo ? '📎 ' : '') + '#' + esc(v.no) + '</b><span class="num">' + rs(v.amount) + '</span></div>' +
-          '<div class="prow-2"><span>' + esc(fmtYmd(v.date)) + ' · ' + (v.paid >= v.amount - 1 && v.amount ? 'paid' : v.paid ? 'paid ' + rs(v.paid) + ' · ' + rs(v.amount - v.paid) + ' left' : 'not paid') + '</span></div></div></div>';
+          '<div class="prow-2"><span>' + esc(fmtYmd(v.date)) + ' · ' + (v.paid >= v.amount - 1 && v.amount ? 'paid' : v.paid ? 'paid ' + rs(v.paid) + ' · ' + rs(v.amount - v.paid) + ' left' : 'not paid') + (v.waiting ? ' · ' + rs(v.waiting) + ' waiting for approval' : '') + '</span></div></div></div>';
       }).join('') : '<div class="empty">No invoice yet · add the supplier\'s bill</div>') + '</div>' +
     (p.note ? '<p style="color:var(--muted);font-size:12.5px">' + esc(p.note) + '</p>' : '') +
     (p.status === 'Ordered' ? '<div class="btns" style="margin-top:10px"><button class="btn" id="poCall"><i class="ti ti-phone"></i>Call supplier</button><button class="btn" id="poWa"><i class="ti ti-brand-whatsapp"></i>Send copy</button></div>' : '') +
-    '<div class="btns" style="margin-top:10px">' + (p.status !== 'Received' ? '<button class="btn pri" id="poRcv"><i class="ti ti-truck-loading"></i>Receive</button>' : '') + (p.toPay > 0 && can('purchases.pay') ? '<button class="btn" id="poPay"><i class="ti ti-cash"></i>Pay</button>' : '') + '</div>';
+    '<div class="btns" style="margin-top:10px">' + (p.status !== 'Received' ? '<button class="btn pri" id="poRcv"><i class="ti ti-truck-loading"></i>Receive</button>' : '') + (p.toPay - (p.waiting || 0) > 0 && can('purchases.pay') ? '<button class="btn" id="poPay"><i class="ti ti-cash"></i>Pay</button>' : '') + '</div>';
   openPanel(true);
   el('poBack').onclick = renderPurchases;
   if (el('poRcv')) el('poRcv').onclick = function () { openReceive(p); };
@@ -10030,10 +10034,10 @@ function openReceive(p) {
 }
 function openPayPurchase(p, invPick) {
   var acc = (PUR.data && PUR.data.from) || ['Business account'], st = { from: acc[0], receipt: '' };
-  var invs = p.invoices || [], open = invs.filter(function (v) { return v.amount - v.paid > 1; });
+  var invs = p.invoices || [], free = p.toPay - (p.waiting || 0), open = invs.filter(function (v) { return v.amount - v.paid - (v.waiting || 0) > 1; }); // free: not paid and not waiting for approval
   var pick = invPick != null ? invPick : open.length === 1 ? open[0].no : ''; // one unpaid invoice: chosen
-  var due = function () { var v = invs.filter(function (x) { return x.no === pick; })[0]; return Math.round(v ? Math.min(p.toPay, Math.max(0, v.amount - v.paid)) : p.toPay); };
-  el('panel').innerHTML = '<button class="btn mini" id="ppBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(p.po) + '</button><h3>Pay ' + esc(p.supplier) + '</h3><p>To pay ' + rs(p.toPay) + '</p>' +
+  var due = function () { var v = invs.filter(function (x) { return x.no === pick; })[0]; return Math.round(v ? Math.min(free, Math.max(0, v.amount - v.paid - (v.waiting || 0))) : free); };
+  el('panel').innerHTML = '<button class="btn mini" id="ppBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(p.po) + '</button><h3>Pay ' + esc(p.supplier) + '</h3><p>To pay ' + rs(free) + (p.waiting ? ' · ' + rs(p.waiting) + ' waits for approval' : '') + '</p>' +
     '<div class="fld"><label>For invoice</label><select id="ppInv"><option value="">No invoice / general payment</option>' + invs.map(function (v) {
       return '<option value="' + esc(v.no) + '"' + (v.no === pick ? ' selected' : '') + '>#' + esc(v.no) + ' · ' + rs(v.amount) + (v.paid ? ' · ' + (v.amount - v.paid > 1 ? rs(v.amount - v.paid) + ' left' : 'paid') : '') + '</option>';
     }).join('') + '<option value="__new">+ Add an invoice…</option></select></div>' +
@@ -10129,7 +10133,7 @@ function openBriefList(day, k) {
 }
 
 // ---------- 🔔 notification list (everything W1 sent; the dot = new since you last opened it) ----------
-var ALERT_ICON = { claim: ['file-alert', 'var(--red)'], nsa: ['map-pin-off', 'var(--amber)'], match: ['link', 'var(--amber)'], goods: ['package', 'var(--brand)'], approve: ['package-import', 'var(--amber)'], link: ['link', 'var(--amber)'], adcharge: ['credit-card', 'var(--brand)'], courier: ['message-reply', 'var(--blue)'], money: ['receipt', 'var(--amber)'], mine: ['circle-check', 'var(--green)'], buy: ['truck-delivery', 'var(--amber)'],
+var ALERT_ICON = { review: ['star', 'var(--amber)'], lead: ['shopping-cart-question', 'var(--red)'], claim: ['file-alert', 'var(--red)'], nsa: ['map-pin-off', 'var(--amber)'], match: ['link', 'var(--amber)'], goods: ['package', 'var(--brand)'], approve: ['package-import', 'var(--amber)'], link: ['link', 'var(--amber)'], adcharge: ['credit-card', 'var(--brand)'], courier: ['message-reply', 'var(--blue)'], money: ['receipt', 'var(--amber)'], mine: ['circle-check', 'var(--green)'], buy: ['truck-delivery', 'var(--amber)'],
   ads: ['speakerphone', 'var(--brand)'], security: ['lock', 'var(--red)'], stock: ['packages', 'var(--amber)'], cash: ['cash-banknote', 'var(--green)'], sync: ['alert-circle', 'var(--text)'], ndr: ['headset', 'var(--red)'], back: ['arrow-back-up', 'var(--amber)'], late: ['clock-exclamation', 'var(--amber)'], nocn: ['barcode-off', 'var(--amber)'], brief: ['sun', 'var(--brand)'], test: ['bell', 'var(--muted)'] };
 var alertsData = null;
 function loadAlerts(open) {
@@ -10254,10 +10258,11 @@ var PUSH_KINDS = [['ndr', 'NDR cases', 'Failed delivery, refused, stuck with cou
   ['money', 'Approvals', 'Expenses waiting for your approval · monthly bank check'], ['mine', 'My entries', 'Your expense was approved or rejected'],
   ['stock', 'Low stock', 'A product is low or out of stock'], ['buy', 'Purchases', 'A purchase is late from the supplier'],
   ['goods', 'Warehouse', 'Bilti expected, today\'s packing, weekly count, your reports'], ['approve', 'To approve', 'A bilti or damaged goods wait for your decision'],
+  ['lead', 'Unfinished orders', 'A customer half-filled the website order form: call them'], ['review', 'Reviews and referral', 'A new review, a friend\'s order, a reward to send'],
   ['link', 'Order lines to link', 'A hand-made order line: which product is it?'], ['nsa', 'Courier does not go there', 'An order to a city a courier sent back as Non-Service Area: book with the other courier'], ['match', 'Courier parcels to match', 'Booked in a courier portal, not in ORDI (reship / replacement)'], ['claim', 'Return claims', 'A return came back damaged / missing / wrong: claim from the courier or not'], ['ads', 'Ads', 'Daily: ad sets to scale or to stop'], ['adcharge', 'Meta charges', 'Meta charged the card · check the dollar rate'], ['security', 'Security', 'A login was locked after wrong PINs'],
   ['sync', 'System alerts', 'A sync stopped or failed · and when it is back']];
 function openPushPrefs() {
-  var kinds = PUSH_KINDS.filter(function (k) { return can(KIND_PERM[k[0]]); }); // only what this role gets
+  var kinds = PUSH_KINDS.filter(function (k) { return [].concat(KIND_PERM[k[0]]).every(can); }); // only what this role gets
   var cur = store('eh_push_types'), on = cur == null || cur === '' ? kinds.map(function (k) { return k[0]; }) : cur === 'none' ? [] : cur.split(',');
   el('panel').innerHTML = '<h3>Notifications</h3><p>Choose what this phone gets</p><div class="plist-box">' + kinds.map(function (k) {
     return '<label class="pref"><div><b>' + k[1] + '</b><small>' + k[2] + '</small></div><input type="checkbox" data-kind="' + k[0] + '"' + (on.indexOf(k[0]) !== -1 ? ' checked' : '') + '><span class="sw"></span></label>';
