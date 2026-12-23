@@ -312,7 +312,8 @@ body{overscroll-behavior-y:contain}
 .hd-cards .td-card{grid-column:1/-1;background:var(--card);padding:13px 16px;display:flex;align-items:center;gap:14px;width:100%}
 .td-card>b{font-size:30px;font-weight:500;line-height:1}.td-card>span{flex:1;min-width:0}.td-card small{display:block;font-size:13px;font-weight:500}.td-card em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}.td-card>i{color:var(--faint);font-size:17px}
 .td-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}.td-live.off{background:var(--faint)}
-.td-tab{width:100%;border-collapse:collapse;font-size:13.5px}.td-tab th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:4px 0 8px}.td-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}.td-tab th:first-child,.td-tab td:first-child{text-align:left}.td-tab td:last-child,.td-tab tr.sum td{font-weight:600}.td-tab .z{color:var(--faint);font-weight:400}
+.td-kp{display:grid;grid-template-columns:auto auto auto;gap:8px;margin:4px 0 8px}.td-kp b{display:block;font-size:19px;font-weight:500}.td-kp small{font-size:12px;color:var(--muted)}
+.td-tab{width:100%;border-collapse:collapse;font-size:13.5px}.td-tab th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:4px 0 8px}.td-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}.td-tab th:first-child,.td-tab td:first-child{text-align:left}.td-tab tr.sum td{font-weight:600}.td-tab tr~tr th{padding-top:18px}.td-tab .av{color:var(--muted)}.td-tab td+td,.td-tab th+th{padding-left:8px}
 /* Home dashboard (2026-10-28): tall money card + 2 small, Quick create, trend */
 .hd-cards{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;margin-bottom:18px}
 .hd-cards button{border:0;text-align:left;font:inherit;color:var(--text);cursor:pointer;border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 6px 16px rgba(15,23,42,.08)}
@@ -2545,14 +2546,14 @@ function homeCards(d) {
 // the time the order came, whatever period / courier is chosen on top. Asked again every minute while Home or the list is
 // open (server answer kept 40 s); nothing runs while the app is hidden or locked.
 var TD = { data: null, at: 0, busy: false, bad: false };
-var TD_FROM = [['Meta', 'Meta', 'Facebook + Instagram'], ['TikTok', 'TikTok', ''], ['Google', 'Google', ''], ['Snapchat', 'Snapchat', ''], ['Direct', 'Direct / unknown', '']];
-var TD_PLACE = { web: 'Website', wa: 'WhatsApp', other: 'Phone / other' };
+var TD_FROM = [['Meta', 'Meta'], ['TikTok', 'TikTok'], ['Google', 'Google'], ['Snapchat', 'Snapchat'], ['Direct', 'Direct']];
+var TD_PLACE = { web: 'Website', wa: 'WhatsApp', other: 'Phone' };
 function todayFresh() { return !!TD.data && !TD.bad && Date.now() - TD.at < 180000 && pkDay(new Date(TD.data.at)) === pkDay(new Date()); }
 function todayDiff(d) { var x = d.total - d.before; return 'Yesterday by this time ' + d.before + (x ? ' · ' + (x > 0 ? '▲ ' : '▼ ') + Math.abs(x) : ''); }
 function todayCard() {
   var d = TD.data && pkDay(new Date(TD.data.at)) === pkDay(new Date()) ? TD.data : null; // yesterday's count never shows as today's
   var parts = d ? TD_FROM.filter(function (f) { return d.by[f[0]].all; }).map(function (f) { return (f[0] === 'Direct' ? 'Direct' : f[1]) + ' ' + d.by[f[0]].all; }) : [];
-  return '<b class="num">' + (d ? d.total : '…') + '</b><span><small><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>Orders today</small><em>' +
+  return '<b class="num">' + (d ? d.total : '…') + '</b><span><small><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>Orders today' + (d && d.sum.sale ? ' · ' + rs(d.sum.sale) : '') + '</small><em>' +
     (d ? esc(parts.join(' · ') || 'No orders yet') + '</em><em>' + todayDiff(d) : TD.bad ? 'Not loaded yet' : 'Loading') + '</em></span><i class="ti ti-chevron-right"></i>';
 }
 function todayPanelOpen() { return el('overlay').classList.contains('show') && el('panel').getAttribute('data-view') === 'today'; }
@@ -2570,17 +2571,23 @@ function drawToday(first) {
   var d = TD.data, p = el('panel'), keep = first ? 0 : p.scrollTop, h = '<h3>Orders today</h3>';
   if (!d) h += TD.bad ? '<div class="card empty">Could not load · trying again in a minute</div>' : skList(4);
   else {
-    var cols = ['web', 'wa'].concat(d.sum.other ? ['other'] : []), n = function (x) { return '<td class="num' + (x ? '' : ' z') + '">' + x + '</td>'; };
-    var line = function (name, sub, r, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + name + (sub ? '<br><small class="mnote">' + sub + '</small>' : '') + '</td>' + cols.map(function (k) { return n(r[k]); }).join('') + n(r.all) + '</tr>'; };
-    h += '<div class="card"><div class="h"><b class="num">' + d.total + ' orders</b><span>' + esc(d.day) + '</span></div><p class="mnote"><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>' + todayDiff(d) + ' · full day yesterday ' + d.beforeAll + '</p>' +
-      '<table class="td-tab"><tr><th>Came from</th>' + cols.map(function (k) { return '<th>' + TD_PLACE[k] + '</th>'; }).join('') + '<th>Total</th></tr>' +
-      TD_FROM.filter(function (f) { return f[0] !== 'Snapchat' || d.by.Snapchat.all; }).map(function (f) { return line(f[1], f[2], d.by[f[0]]); }).join('') + line('Total', '', d.sum, 'sum') + '</table>' +
-      (d.cancelled ? '<p class="mnote">' + d.cancelled + ' of these cancelled</p>' : '') +
+    var P = Object.keys(TD_PLACE), avg = function (r) { return r.n ? n0(r.sale / r.n) : '–'; };
+    var line = function (name, sub, r, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + name + (sub ? '<br><small class="mnote">' + sub + '</small>' : '') + '</td><td class="num">' + r.all + '</td><td class="num">' + n0(r.sale) + '</td><td class="num av">' + avg(r) + '</td></tr>'; };
+    var head = function (t) { return '<tr><th>' + t + '</th><th>Orders</th><th>Sales Rs</th><th>Average</th></tr>'; };
+    h += '<div class="card"><div class="h"><b><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>' + esc(d.day) + '</b></div>' +
+      '<div class="td-kp"><div><b class="num">' + d.total + '</b><small>Orders</small></div><div><b class="num">' + rs(d.sum.sale) + '</b><small>Sales</small></div><div><b class="num">' + (d.sum.n ? 'Rs ' : '') + avg(d.sum) + '</b><small>Average order</small></div></div>' +
+      '<p class="mnote">Yesterday by this time ' + d.before + ' · ' + rs(d.beforeSale) + '<br>Full day yesterday ' + d.beforeAll + ' · ' + rs(d.beforeAllSale) + '</p>' +
+      '<table class="td-tab">' + head('Came from') +
+      TD_FROM.filter(function (f) { return /^(Meta|TikTok)$/.test(f[0]) || d.by[f[0]].all; }).map(function (f) { var r = d.by[f[0]];
+        return line(f[1], [P.filter(function (k) { return r[k]; }).map(function (k) { return TD_PLACE[k] + ' ' + r[k]; }).join(' · '), r.guess && f[0] !== 'Direct' ? r.guess + ' without an ad click' : ''].filter(Boolean).join('<br>'), r); }).join('') +
+      line('Total', '', d.sum, 'sum') + head('Placed on') + P.filter(function (k) { return k !== 'other' || d.sum.other; }).map(function (k) { return line(TD_PLACE[k], '', d.places[k]); }).join('') + '</table>' +
+      (d.cancelled ? '<p class="mnote">' + d.cancelled + ' of these cancelled (not in sales)</p>' : '') +
+      (d.noAmount ? '<p class="mnote">' + d.noAmount + ' just made: amount follows in a few minutes</p>' : '') +
       (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' +
-      '<p class="mnote">The platform is certain only where an ad click was found. Ads Manager may show a different number.</p>' +
+      '<p class="mnote">' + (d.sum.guess ? 'Orders that came without an ad click count as ' + esc(d.rest) + ' (Admin Panel → Settings). ' : '') + 'Ads Manager may show a different number.</p>' +
       (d.list.length ? '<div class="card">' + d.list.map(function (o) {
         return '<div class="row"><span><b style="color:var(--text)">' + esc(o.ref || 'Being created') + '</b>' + (o.cancelled ? ' <i class="late-t">Cancelled</i>' : '') + '<br><small>' + esc([o.time, o.city, o.total ? rs(o.total) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
-          '<span style="text-align:right">' + (o.from === 'Direct' ? 'Direct' : esc(o.from)) + '<br><small>' + TD_PLACE[o.place] + '</small></span></div>'; }).join('') + '</div>' : '');
+          '<span style="text-align:right">' + esc(o.from) + '<br><small>' + TD_PLACE[o.place] + (o.guess && o.from !== 'Direct' ? ' · no ad click' : '') + '</small></span></div>'; }).join('') + '</div>' : '');
   }
   p.innerHTML = h; openPanel(true); p.setAttribute('data-view', 'today'); p.scrollTop = keep;
 }
