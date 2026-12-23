@@ -11081,14 +11081,15 @@ function drawPacking() {
     return '<div class="pkl-o"><div class="prow"' + (open ? ' data-p="' + esc(o.ref) + '"' : '') + ' style="--c:var(--brand)"><span class="prow-d"></span><div class="prow-m">' +
       '<div class="prow-1"><b>' + esc(o.ref) + ' · ' + esc(o.name) + '</b>' + (o.total ? '<span class="num">' + rs(o.total) + '</span>' : '') + '</div>' +
       '<div class="prow-2"><span>' + esc(o.items.map(function (x) { return x.qty + 'x ' + x.name; }).join(', ')) + '</span></div>' +
-      '<div class="prow-2"><span>' + esc([o.city, o.date].filter(Boolean).join(' · ')) + '</span></div></div></div>' +
+      '<div class="prow-2"><span>' + esc([o.city, o.date].filter(Boolean).join(' · ')) + '</span></div>' +
+      (o.repl ? '<div class="prow-2"><span style="color:var(--amber)">' + esc('Replaces ' + o.repl.of + ' · ' + o.repl.courier + ' ' + o.repl.cn) + '</span></div>' : '') + '</div></div>' +
       (o.sug ? '<div class="sg">' + sugBox(o, mode) + '</div>' : '') + '</div>';
   };
   // By courier: today's (or all) orders grouped by the suggested courier
   var groups = function () {
     var g = {}, order = [];
     list.forEach(function (o) {
-      var p = sugPick(o, mode), k = !p || p.kind === 'none' || p.kind === 'try' ? 'Check first' : p.kind === 'either' ? 'Either is fine' : 'Book with ' + p.pick.name;
+      var p = o.repl ? null : sugPick(o, mode), k = o.repl ? 'Already booked · replacement' : !p || p.kind === 'none' || p.kind === 'try' ? 'Check first' : p.kind === 'either' ? 'Either is fine' : 'Book with ' + p.pick.name;
       if (!g[k]) { g[k] = []; order.push(k); } g[k].push(o);
     });
     order.sort(function (a, b) { return (/^Book/.test(b) ? 2 : /^Either/.test(b) ? 1 : 0) - (/^Book/.test(a) ? 2 : /^Either/.test(a) ? 1 : 0) || g[b].length - g[a].length; });
@@ -11106,7 +11107,7 @@ function drawPacking() {
   var same = /^Packing list$/.test(el('panel').getAttribute('data-title') || '') && el('overlay').classList.contains('show');
   var keep = same ? el('panel').scrollTop : (PK.sc != null ? PK.sc : 0); PK.sc = null;
   el('panel').innerHTML = '<h3>Packing list</h3><p>' + list.length + ' order' + (list.length === 1 ? '' : 's') + ' · ' + pcs + ' piece' + (pcs === 1 ? '' : 's') + '</p>' +
-    '<p class="mnote">Confirmed orders not booked yet: get these ready. Booked parcels are on the courier\'s load sheet.</p>' +
+    '<p class="mnote">Confirmed orders not booked yet: get these ready. Booked parcels are on the courier\'s load sheet; a booked replacement stays here until the courier picks it up.</p>' +
     '<div class="chips"><button class="chip' + (PK.f === 'today' ? ' on' : '') + '" data-pk="today" type="button">Today · ' + mine.length + '</button><button class="chip' + (PK.f === 'all' ? ' on' : '') + '" data-pk="all" type="button">All confirmed · ' + all.length + '</button>' +
     (hasSug ? '<button class="chip' + (PK.v === 'courier' ? ' on' : '') + '" data-pkv="1" type="button"><i class="ti ti-truck-delivery"></i> By courier</button>' : '') + '</div>' + modeBar +
     (list.length ? (PK.v === 'courier' && hasSug ? groups() :
@@ -11831,7 +11832,7 @@ function openReplaceForm(p) {
       if (!f.out.length) { toast('Add what goes out'); return; }
       if (f.collectBack && !back.length) { toast('Tick what the rider must pick up'); return; }
       api('appReplaceSave', [TOKEN, { order: p.ref, reason: f.reason, collectBack: f.collectBack, back: back, out: f.out, pay: f.pay, collect: f.collect == null ? auto() : f.collect, note: f.note }],
-        function (r) { RPD = r.data; RPS.res = null; RPS.q = ''; rpCount(); var x = r.data.list[0]; if (RPD.canBook && x) rpBook(x); else drawReplace(); toast(RPD.canBook ? 'Saved · now book it with the courier' : 'Saved · sent to the owner to book'); },
+        function (r) { RPD = r.data; RPS.res = null; RPS.q = ''; rpCount(); var x = r.data.list.filter(function (y) { return y.id === r.id; })[0]; if (RPD.canBook && x) rpBook(x); else drawReplace(); toast(RPD.canBook ? 'Saved · now book it with the courier' : 'Saved · sent to the owner to book'); },
         function (e) { toast((e && e.message) || 'Not saved'); });
     };
   };
