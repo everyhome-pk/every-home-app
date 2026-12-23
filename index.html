@@ -313,7 +313,8 @@ body{overscroll-behavior-y:contain}
 .td-card>b{font-size:30px;font-weight:500;line-height:1}.td-card>span{flex:1;min-width:0}.td-card small{display:block;font-size:13px;font-weight:500}.td-card em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}.td-card>i{color:var(--faint);font-size:17px}
 .td-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}.td-live.off{background:var(--faint)}
 .td-kp{display:grid;grid-template-columns:auto auto auto;gap:8px;margin:4px 0 8px}.td-kp b{display:block;font-size:19px;font-weight:500}.td-kp small{font-size:12px;color:var(--muted)}
-.td-tab{width:100%;border-collapse:collapse;font-size:13.5px}.td-tab th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:4px 0 8px}.td-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}.td-tab th:first-child,.td-tab td:first-child{text-align:left}.td-tab tr.sum td{font-weight:600}.td-tab tr~tr th{padding-top:18px}.td-tab .av{color:var(--muted)}.td-tab td+td,.td-tab th+th{padding-left:8px}
+.td-ck{display:inline-block;font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:8px;background:var(--line);color:var(--muted);margin:2px 6px 2px 0}.td-o .td-ck{margin:3px 0 0}.td-ck.ok{color:var(--green)}.td-ck.bad{color:var(--red)}.td-ck.warn{color:var(--amber)}.td-o{cursor:pointer}.td-why{margin-top:-6px;padding:0 0 10px;line-height:1.6}
+.td-tab{width:100%;border-collapse:collapse;font-size:13.5px}.td-tab th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:4px 0 8px}.td-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}.td-tab th:first-child,.td-tab td:first-child{text-align:left}.td-tab tr.sum td{font-weight:600}.td-tab tr~tr th{padding-top:18px}.td-tab .av{color:var(--muted)}.td-tab td+td,.td-tab th+th{padding-left:8px}.td-tab th{white-space:nowrap}.td-pick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 12px;padding:2px}.td-pick::-webkit-scrollbar{display:none}.td-day{cursor:pointer}
 /* Home dashboard (2026-10-28): tall money card + 2 small, Quick create, trend */
 .hd-cards{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;margin-bottom:18px}
 .hd-cards button{border:0;text-align:left;font:inherit;color:var(--text);cursor:pointer;border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 6px 16px rgba(15,23,42,.08)}
@@ -2545,9 +2546,31 @@ function homeCards(d) {
 // Orders received today, live (owner 2026-12-23): total + platforms on Home, tap = platform by place + the orders. Counts by
 // the time the order came, whatever period / courier is chosen on top. Asked again every minute while Home or the list is
 // open (server answer kept 40 s); nothing runs while the app is hidden or locked.
-var TD = { data: null, at: 0, busy: false, bad: false };
+var TD = { data: null, at: 0, busy: false, bad: false, open: {}, pick: 'today', own: null, past: {}, err: '' };
+// proof of the platform (app/AppOrderSource.js): word on the order, class
+var TD_CHECK = { verified: ['Verified', 'ok'], one: ['One source', ''], conflict: ['Conflict', 'bad'], none: ['No proof', 'warn'] };
+var TD_EV = { sent: 'sent', test: 'sent as a test', wait: 'trying again', fail: 'not sent' };
+function todayChecks(r) { return Object.keys(TD_CHECK).filter(function (k) { return r[k]; }).map(function (k) { return TD_CHECK[k][0] + ' ' + r[k]; }).join(' · '); }
 var TD_FROM = [['Meta', 'Meta'], ['TikTok', 'TikTok'], ['Google', 'Google'], ['Snapchat', 'Snapchat'], ['Direct', 'Direct']];
-var TD_PLACE = { web: 'Website', wa: 'WhatsApp', other: 'Phone' };
+var TD_PLACE = { web: 'Website', wa: 'WhatsApp', other: 'Phone', unk: 'Place not known' };
+var TD_PICK = [['today', 'Today'], ['yday', 'Yesterday'], ['d7', 'Last 7 days'], ['month', 'This month'], ['last', 'Last month'], ['own', 'Choose dates']];
+// the chosen dates { from, to }; null = today (the live count)
+function todayRange() {
+  var t = pkDay(new Date()), k = TD.pick;
+  if (k === 'yday') return { from: hdDayAdd(t, -1), to: hdDayAdd(t, -1) };
+  if (k === 'd7') return { from: hdDayAdd(t, -6), to: t };
+  if (k === 'month') return t.slice(8) === '01' ? null : { from: t.slice(0, 8) + '01', to: t };
+  if (k === 'last') { var e = hdDayAdd(t.slice(0, 8) + '01', -1); return { from: e.slice(0, 8) + '01', to: e }; }
+  return k === 'own' && TD.own && !(TD.own.from === t && TD.own.to === t) ? TD.own : null;
+}
+function todayPast(again) { // another period: asked when chosen, again after a minute while it is open and still running
+  var r = todayRange(); if (!r) return;
+  var k = r.from + r.to, c = TD.past[k] = TD.past[k] || {};
+  if (c.busy || (c.data && (!c.data.live || !again && Date.now() - c.at < 60000))) return;
+  c.busy = true;
+  var end = function (d, e) { c.busy = false; if (d) { c.data = d; c.at = Date.now(); } c.err = d ? '' : (e && e.message) || 'Could not load'; if (todayPanelOpen()) drawToday(); };
+  google.script.run.withSuccessHandler(function (d) { var ok = d && d.range && d.range.from === r.from && d.range.to === r.to; end(ok ? d : null, ok ? null : { message: 'Other dates are not ready on the server yet' }); }).withFailureHandler(function (e) { end(null, e); authFail(e); }).getAppToday(TOKEN, r);
+}
 function todayFresh() { return !!TD.data && !TD.bad && Date.now() - TD.at < 180000 && pkDay(new Date(TD.data.at)) === pkDay(new Date()); }
 function todayDiff(d) { var x = d.total - d.before; return 'Yesterday by this time ' + d.before + (x ? ' · ' + (x > 0 ? '▲ ' : '▼ ') + Math.abs(x) : ''); }
 function todayCard() {
@@ -2564,32 +2587,62 @@ function todayLoad() {
   var end = function (ok) { TD.busy = false; TD.bad = !ok; TD.at = Date.now(); todayDraw(); };
   google.script.run.withSuccessHandler(function (d) { TD.data = d; end(true); }).withFailureHandler(function (e) { end(false); authFail(e); }).getAppToday(TOKEN); // quiet: no loading bar every minute
 }
-setInterval(function () { if (curTab === 'home' || todayPanelOpen()) todayLoad(); }, 60000);
+setInterval(function () { if (curTab === 'home' || todayPanelOpen()) todayLoad(); if (!document.hidden && TOKEN && !LOCKED && todayPanelOpen()) todayPast(true); }, 60000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && (curTab === 'home' || todayPanelOpen())) todayLoad(); });
-function openToday() { drawToday(true); todayLoad(); }
+function openToday() { TD.pick = 'today'; drawToday(true); todayLoad(); }
 function drawToday(first) {
-  var d = TD.data, p = el('panel'), keep = first ? 0 : p.scrollTop, h = '<h3>Orders today</h3>';
-  if (!d) h += TD.bad ? '<div class="card empty">Could not load · trying again in a minute</div>' : skList(4);
+  if (!first && el('tdFrom') && document.activeElement && /^td(From|To)$/.test(document.activeElement.id)) return; // dates being typed: the next refresh draws it
+  var rg = todayRange(), c0 = rg ? TD.past[rg.from + rg.to] || {} : null, d = rg ? c0.data : TD.data, p = el('panel'), keep = first ? 0 : p.scrollTop, ask = TD.pick === 'own' && !TD.own, t0 = pkDay(new Date());
+  var own = TD.own || { from: hdDayAdd(t0, -6), to: t0 }, chs = p.querySelector('.td-pick'), chx = chs && !first ? chs.scrollLeft : 0;
+  var h = '<h3>' + (TD.pick === 'today' ? 'Orders today' : 'Orders by source') + '</h3><div class="td-pick">' + TD_PICK.map(function (x) { return '<button class="chip' + (x[0] === TD.pick ? ' on' : '') + '" type="button" data-tp="' + x[0] + '" aria-pressed="' + (x[0] === TD.pick) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    (TD.pick === 'own' ? '<div class="card" data-keep><div class="grid"><div class="fld"><label>From</label><input id="tdFrom" type="date" max="' + t0 + '" value="' + own.from + '"></div><div class="fld"><label>To</label><input id="tdTo" type="date" max="' + t0 + '" value="' + own.to + '"></div></div><div class="err" id="tdErr">' + esc(TD.err) + '</div><button class="btn pri" id="tdShow" type="button">Show</button></div>' : '');
+  if (ask) h += '';
+  else if (!d) h += rg && c0.err ? '<div class="card empty">' + esc(c0.err) + '<br><button class="btn" id="tdAgain" type="button" style="margin-top:10px">Try again</button></div>' : !rg && TD.bad ? '<div class="card empty">Could not load · trying again in a minute</div>' : skList(4);
   else {
     var P = Object.keys(TD_PLACE), avg = function (r) { return r.n ? n0(r.sale / r.n) : '–'; };
     var line = function (name, sub, r, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + name + (sub ? '<br><small class="mnote">' + sub + '</small>' : '') + '</td><td class="num">' + r.all + '</td><td class="num">' + n0(r.sale) + '</td><td class="num av">' + avg(r) + '</td></tr>'; };
     var head = function (t) { return '<tr><th>' + t + '</th><th>Orders</th><th>Sales Rs</th><th>Average</th></tr>'; };
-    h += '<div class="card"><div class="h"><b><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>' + esc(d.day) + '</b></div>' +
+    h += '<div class="card" data-keep><div class="h"><b>' + (rg ? '' : '<i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>') + esc(d.day) + '</b></div>' +
       '<div class="td-kp"><div><b class="num">' + d.total + '</b><small>Orders</small></div><div><b class="num">' + rs(d.sum.sale) + '</b><small>Sales</small></div><div><b class="num">' + (d.sum.n ? 'Rs ' : '') + avg(d.sum) + '</b><small>Average order</small></div></div>' +
-      '<p class="mnote">Yesterday by this time ' + d.before + ' · ' + rs(d.beforeSale) + '<br>Full day yesterday ' + d.beforeAll + ' · ' + rs(d.beforeAllSale) + '</p>' +
+      (!rg ? '<p class="mnote">Yesterday by this time ' + d.before + ' · ' + rs(d.beforeSale) + '<br>Full day yesterday ' + d.beforeAll + ' · ' + rs(d.beforeAllSale) + '</p>'
+        : d.hasBefore ? '<p class="mnote">' + (d.nDays > 1 ? 'The ' + d.nDays + ' days before' : 'The day before') + (d.live ? ', up to this time' : '') + ': ' + d.before + ' · ' + rs(d.beforeSale) + '</p>' : '') +
       '<table class="td-tab">' + head('Came from') +
       TD_FROM.filter(function (f) { return /^(Meta|TikTok)$/.test(f[0]) || d.by[f[0]].all; }).map(function (f) { var r = d.by[f[0]];
-        return line(f[1], [P.filter(function (k) { return r[k]; }).map(function (k) { return TD_PLACE[k] + ' ' + r[k]; }).join(' · '), r.guess && f[0] !== 'Direct' ? r.guess + ' without an ad click' : ''].filter(Boolean).join('<br>'), r); }).join('') +
-      line('Total', '', d.sum, 'sum') + head('Placed on') + P.filter(function (k) { return k !== 'other' || d.sum.other; }).map(function (k) { return line(TD_PLACE[k], '', d.places[k]); }).join('') + '</table>' +
+        return line(f[1], [P.filter(function (k) { return r[k]; }).map(function (k) { return TD_PLACE[k] + ' ' + r[k]; }).join(' · '), todayChecks(r)].filter(Boolean).join('<br>'), r); }).join('') +
+      line('Total', '', d.sum, 'sum') + head('Placed on') + P.filter(function (k) { return /^w/.test(k) || d.sum[k]; }).map(function (k) { return line(TD_PLACE[k], '', d.places[k]); }).join('') + '</table>' +
       (d.cancelled ? '<p class="mnote">' + d.cancelled + ' of these cancelled (not in sales)</p>' : '') +
       (d.noAmount ? '<p class="mnote">' + d.noAmount + ' just made: amount follows in a few minutes</p>' : '') +
       (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' +
-      '<p class="mnote">' + (d.sum.guess ? 'Orders that came without an ad click count as ' + esc(d.rest) + ' (Admin Panel → Settings). ' : '') + 'Ads Manager may show a different number.</p>' +
-      (d.list.length ? '<div class="card">' + d.list.map(function (o) {
-        return '<div class="row"><span><b style="color:var(--text)">' + esc(o.ref || 'Being created') + '</b>' + (o.cancelled ? ' <i class="late-t">Cancelled</i>' : '') + '<br><small>' + esc([o.time, o.city, o.total ? rs(o.total) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
-          '<span style="text-align:right">' + esc(o.from) + '<br><small>' + TD_PLACE[o.place] + (o.guess && o.from !== 'Direct' ? ' · no ad click' : '') + '</small></span></div>'; }).join('') + '</div>' : '');
+      (d.days.length ? '<div class="card" data-keep><div class="h"><b>Day by day</b></div><table class="td-tab"><tr><th>Day</th><th>Orders</th><th>Meta</th><th>TikTok</th><th>Sales Rs</th></tr>' + d.days.map(function (x) {
+        return '<tr class="td-day" role="button" tabindex="0" data-day="' + x.d + '"><td>' + esc(x.name) + (x.none ? '<br><small class="mnote">' + x.none + ' no proof</small>' : '') + '</td><td class="num">' + x.all + '</td><td class="num">' + x.Meta + '</td><td class="num">' + x.TikTok + '</td><td class="num">' + n0(x.sale) + '</td></tr>'; }).join('') + '</table></div>' : '') +
+      '<div class="card" data-keep><div class="h"><b>How sure is this?</b></div>' + (d.adSince ? '<p class="mnote">' + (d.adSince === '-' ? 'No ad data is saved for these dates.' : 'Ad data is saved since ' + esc(d.adSince) + '. Earlier orders mostly show No proof.') + '</p>' : '') + '<p class="mnote">' + Object.keys(TD_CHECK).map(function (k) { return '<i class="td-ck ' + TD_CHECK[k][1] + '">' + TD_CHECK[k][0] + ' ' + d.sum[k] + '</i>' + { verified: 'two different proofs agree', one: 'only one proof found', conflict: 'proofs name different platforms', none: 'nothing found, counted as ' + esc(d.rest) }[k]; }).join('<br>') +
+      '</p><p class="mnote">Purchase events sent by ORDI: Meta ' + d.sent.Meta + ' · TikTok ' + d.sent.TikTok + '<br>Orders from Shopify checkout are sent by Shopify\'s own apps and are not in this number.' + (d.shopify ? '' : '<br>Shopify\'s visit record could not be read just now.') + '</p></div>' +
+      (d.list.length ? '<div class="card" data-keep>' + d.list.map(function (o) {
+        var c = TD_CHECK[o.check], id = o.ref || String(o.at), op = TD.open[id];
+        return '<div class="row td-o" role="button" tabindex="0" aria-expanded="' + !!op + '" data-td="' + esc(id) + '"><span><b style="color:var(--text)">' + esc(o.ref || 'Being created') + '</b>' + (o.cancelled ? ' <i class="late-t">Cancelled</i>' : '') + '<br><small>' + esc([o.time, o.city, o.total ? rs(o.total) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+          '<span style="text-align:right">' + esc(o.from) + '<br><small>' + TD_PLACE[o.place] + '</small><br><i class="td-ck ' + c[1] + '">' + c[0] + '</i></span></div>' +
+          (op ? '<div class="mnote td-why">' + (o.why.length ? o.why.map(function (w) { return esc(w[0]) + ': ' + esc(w[1]); }).join('<br>') : 'No proof found, counted as ' + esc(o.from)) +
+            '<br>Purchase event: ' + (o.ev.length ? o.ev.map(function (e) { return e[0] + ' ' + TD_EV[e[1]]; }).join(' · ') : 'no record in ORDI') + '</div>' : ''); }).join('') + (d.more ? '<p class="mnote">' + d.more + ' older orders are counted above but not listed. Choose fewer days to see them.</p>' : '') + '</div>' : '');
   }
   p.innerHTML = h; openPanel(true); p.setAttribute('data-view', 'today'); p.scrollTop = keep;
+  if (p.querySelector('.td-pick')) p.querySelector('.td-pick').scrollLeft = chx;
+  var go = function (k) { if (document.activeElement) document.activeElement.blur(); TD.pick = k; TD.err = ''; drawToday(); p.scrollTop = 0; todayPast(); };
+  Array.prototype.forEach.call(p.querySelectorAll('[data-tp]'), function (b) { b.onclick = function () { go(b.getAttribute('data-tp')); }; });
+  Array.prototype.forEach.call(p.querySelectorAll('.td-day'), function (b) {
+    var f = function () { var k = b.getAttribute('data-day'); TD.own = { from: k, to: k }; go('own'); };
+    b.onclick = f; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  });
+  if (el('tdAgain')) el('tdAgain').onclick = function () { c0.err = ''; todayPast(); drawToday(); };
+  if (el('tdShow')) el('tdShow').onclick = function () {
+    var a = el('tdFrom').value, b = el('tdTo').value, x; if (a > b) { x = a; a = b; b = x; }
+    x = !a || !b ? 'Choose both dates' : b > t0 ? 'The last date is in the future' : (Date.parse(b) - Date.parse(a)) / 86400000 >= 92 ? 'At most 92 days at a time' : '';
+    if (x) { el('tdErr').textContent = x; return; }
+    TD.own = { from: a, to: b }; go('own');
+  };
+  Array.prototype.forEach.call(p.querySelectorAll('.td-o'), function (r) {
+    var t = function () { var k = r.getAttribute('data-td'); TD.open[k] = !TD.open[k]; drawToday(); };
+    r.onclick = t; r.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } };
+  });
 }
 // Quick create: the first 4 this person may use, in this order (each opens a screen the app already has)
 var HD_QUICK = [
