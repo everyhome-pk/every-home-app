@@ -202,7 +202,7 @@ function start() {
   var mine = SECTIONS.filter(function (s) { return can(s.perm); }), want = location.hash.slice(1);
   el('nav').innerHTML = mine.map(function (s) { return '<button type="button" data-s="' + s.id + '"><i class="ti ti-' + s.icon + '"></i>' + s.name + '</button>'; }).join('');
   if (!mine.length) { el('main').innerHTML = '<div class="card empty">The Admin Panel is not part of your role.</div>'; return; }
-  open(mine.some(function (s) { return s.id === want; }) ? want : mine[0].id);
+  open(mine.some(function (s) { return s.id === want; }) ? want : mine[0].id); ttFinish();
 }
 function open(id) {
   var s = SECTIONS.filter(function (x) { return x.id === id && can(x.perm); })[0]; if (!s) return;
@@ -623,15 +623,27 @@ var KEYS = {
   traxPortal: { ids: ['traxPortal'], f: [['Email', 't'], ['Password', 'p']], hint: 'The login you use on sonic.pk. ORDI only reads the payments list with it. If you change the password at Trax, change it here the same day.' },
   shopify: { ids: ['shopify'], f: [['Client ID', 't'], ['Client secret', 'p']], hint: 'Shopify Dev Dashboard → the ORDI app → Settings. A new secret must also go to the developer the same day, or a confirmed order is told a few minutes later instead of at once.' },
   metaAds: { ids: ['metaAds'], f: [['Access token', 'p']], hint: 'Meta Business settings → System users → Generate token (ads_read).' },
-  tiktok: { ids: ['tiktok'], f: [['Access token', 'p']], hint: 'TikTok API for Business → the app → access token (Reporting).' },
-  tiktokEvents: { ids: ['tiktokEvents'], f: [['Access token', 'p']], hint: 'TikTok Events Manager → the pixel → Settings → Events API → Generate access token. This is not the TikTok Ads token.' },
+  tiktokEvents: { ids: ['tiktokEvents'], f: [['Access token', 'p']], hint: 'TikTok Events Manager → the pixel → Settings → Events API → Generate access token. This is not the TikTok Ads login.' },
   push: { ids: ['push'], f: [['The whole text of the .json key file', 'a']], hint: 'Firebase → Project settings → Service accounts → Generate new private key. Open the file, copy all of it, paste it here, then delete the file.' }
 };
 function keyHtml(c, now) {
-  if (!c.key || !KEYS[c.id]) return '';
+  var tt = c.id === 'tiktok';
+  if (!c.key || !(KEYS[c.id] || tt)) return '';
   return '<div style="padding:0 0 12px">' + (c.keys || []).map(function (k) {
     var t = k.name + ': ', w = ago(k.at, now) + ' · ' + k.by, m = { Waiting: ['amber', 'being tried now, up to 5 minutes · ' + w], Done: ['mut', 'changed ' + w], Refused: ['red', k.note + '. The old one stays · ' + w] }[k.state] || ['red', (k.note || 'Not changed') + ' · ' + w];
-    return '<small style="display:block;margin-bottom:6px" class="' + m[0] + '">' + esc(t + m[1]) + '</small>'; }).join('') + '<button class="btn sm" type="button" data-key="' + c.id + '" data-name="' + esc(c.name) + '">' + (c.state === 'none' ? 'Enter ' : 'Change ') + (c.id === 'traxPortal' ? 'login' : 'key') + '</button></div>';
+    return '<small style="display:block;margin-bottom:6px" class="' + m[0] + '">' + esc(t + m[1]) + '</small>'; }).join('') + (tt ? '<button class="btn sm" type="button" data-act="tiktok">' + (c.until ? 'Connect TikTok again' : 'Connect TikTok') + '</button></div>' : '<button class="btn sm" type="button" data-key="' + c.id + '" data-name="' + esc(c.name) + '">' + (c.state === 'none' ? 'Enter ' : 'Change ') + (c.id === 'traxPortal' ? 'login' : 'key') + '</button></div>');
+}
+/** The owner is back from TikTok's yes / no page with ?code&state (TTBACK, taken out of the address at once). */
+var TTBACK = (function () {
+  var q = new URLSearchParams(location.search); if (!q.get('code') && !q.get('error')) return null;
+  history.replaceState(null, '', location.pathname + '#conn');
+  return { code: q.get('code') || '', state: q.get('state') || '' };
+})();
+function ttFinish() {
+  var f = TTBACK; TTBACK = null; if (!f) return;
+  if (!f.code) { toast('TikTok was not connected'); return; }
+  toast('Connecting TikTok…');
+  api('appTikTokFinish', [TOKEN, f], function () { toast('TikTok said yes. It is tried within 5 minutes'); if (CUR === 'conn') openConn(); }, function (m) { if (CUR === 'conn') el('main').insertAdjacentHTML('afterbegin', '<div class="card" role="alert" style="margin-bottom:12px"><b class="red">TikTok is not connected</b><p style="margin:4px 0 0">' + esc(m) + '</p></div>'); else toast(m); });
 }
 /** Something asked from here (Run now, a test): how it went. */
 function askedHtml(a, now) {
@@ -648,6 +660,8 @@ function actHtml(c, d) {
 function doAct(b, what) {
   if (what === 'test') { save(b, 'appPanelRun', [TOKEN, 'test'], function () { toast('Comes to your phones within 5 minutes'); openConn(); }); return; }
   if (what === 'hook') { askPin({ title: 'Connect Shopify instant confirmation?', text: 'Shopify then tells ORDI at once when an order is confirmed or cancelled.', go: 'Connect', call: function (p) { return ['appHookConnect', [TOKEN, p]]; }, done: function (r) { toast(r.same ? 'It was already connected. It shows here after the next order' : 'Connected. It shows here after the next order'); openConn(); } }); return; }
+  if (what === 'tiktok') { askPin({ title: 'Connect TikTok?', text: 'TikTok opens now. Log in with the account that runs the ads and press Authorize. ORDI only reads the spend; TikTok asks for this again every 30 days.', go: 'Open TikTok',
+    call: function (p) { return ['appTikTokStart', [TOKEN, location.origin + location.pathname, p]]; }, done: function (r) { if (/^https:\/\/business-api\.tiktok\.com\//.test(r.url || '')) location.href = r.url; else toast('TikTok did not open. Try again'); } }); return; }
   var brief = what === 'brief';
   askPin({ title: brief ? 'Send the morning brief now?' : 'Make the courier sheets?', text: brief ? 'Everyone who gets the morning brief gets it once more, within 5 minutes.' : 'One Google sheet for each courier that has none yet.', go: brief ? 'Send' : 'Make', call: function (p) { return ['appPanelRun', [TOKEN, what, p]]; }, done: function () { toast('Asked · within 5 minutes'); openConn(); } });
 }
@@ -712,7 +726,7 @@ function copyRow(name, small, id, extra) { return '<div class="r" style="align-i
 function connHtml(d) {
   var bad = d.list.filter(function (c) { return c.state === 'bad' || c.state === 'warn'; }), W = { ok: 'Working', none: 'Not set up', wait: 'Not checked yet' };
   return '<div class="sum' + (bad.length ? ' bad' : '') + '"><i class="ti ti-' + (bad.length ? 'alert-circle' : 'circle-check') + '"></i><div>' + (bad.length ? 'Needs a look: ' + esc(bad.map(function (c) { return c.name; }).join(', ')) : 'Nothing needs a look') + '</div></div><div class="grid"><section class="card"><h3>Services</h3><p>When each one last worked</p>' +
-    d.list.map(function (c) { return '<div class="r"><span>' + esc(c.name) + '<small>' + esc(c.about) + (c.today ? ' · ' + c.today + ' instant today' : '') + '</small>' + (c.err ? '<small class="red">' + esc(c.err) + '</small>' : '') + (c.note ? '<small class="amber">' + esc(c.note) + '</small>' : '') + '</span><b style="text-align:right"' +
+    d.list.map(function (c) { return '<div class="r"><span>' + esc(c.name) + '<small>' + esc(c.about) + (c.today ? ' · ' + c.today + ' instant today' : '') + '</small>' + (c.err ? '<small class="red">' + esc(c.err) + '</small>' : '') + (c.note ? '<small class="amber">' + esc(c.note) + '</small>' : '') + (c.until > d.now ? '<small class="' + (c.until - d.now < 3 * 86400000 ? 'amber' : 'mut') + '">Login ends ' + when(c.until).split(',')[0] + '</small>' : '') + '</span><b style="text-align:right"' +
       ' class="' + ({ bad: 'red', warn: 'amber', off: 'amber', none: 'mut', wait: 'mut' }[c.state] || '') + '">' + esc(c.word || W[c.state]) + (c.ms || c.at ? '<small>' + esc(c.ms ? ago(c.ms, d.now) : c.at) + '</small>' : '') + '</b></div>' + keyHtml(c, d.now) + actHtml(c, d); }).join('') + '</section>' +
     '<div class="grid" style="grid-template-columns:minmax(0,1fr)">' + (d.links ? '<section class="card"><h3>Links for instant updates</h3><p>Each link is a secret, like a key. Paste it only in the place named here.</p>' + d.links.filter(function (l) { return l.id !== 'shop'; }).map(function (l) { return copyRow(l.name, WHERE[l.id] || '', l.id); }).join('') + copyRow('WhatsApp messages', WHERE.wa, 'wa', ' id="cnWa" hidden') + '</section>' : '') +
     (d.acts ? '<section class="card"><h3>Courier request sheets</h3><p>Only for a courier who works in a Google sheet and not on the courier page. A sheet that is already there is kept.</p>' + askedHtml(d.acts.sheets, d.now) + '<button class="btn sm" type="button" data-act="sheets">Make the sheets</button></section>' : '') +
