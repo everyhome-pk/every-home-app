@@ -308,6 +308,11 @@ body{overscroll-behavior-y:contain}
 .row:first-of-type{border-top:0}
 .row span{color:var(--muted)}.row b{font-weight:600}
 .act{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+/* Home: orders received today, live (2026-12-23) */
+.hd-cards .td-card{grid-column:1/-1;background:var(--card);padding:13px 16px;display:flex;align-items:center;gap:14px;width:100%}
+.td-card>b{font-size:30px;font-weight:500;line-height:1}.td-card>span{flex:1;min-width:0}.td-card small{display:block;font-size:13px;font-weight:500}.td-card em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}.td-card>i{color:var(--faint);font-size:17px}
+.td-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}.td-live.off{background:var(--faint)}
+.td-tab{width:100%;border-collapse:collapse;font-size:13.5px}.td-tab th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:4px 0 8px}.td-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}.td-tab th:first-child,.td-tab td:first-child{text-align:left}.td-tab td:last-child,.td-tab tr.sum td{font-weight:600}.td-tab .z{color:var(--faint);font-weight:400}
 /* Home dashboard (2026-10-28): tall money card + 2 small, Quick create, trend */
 .hd-cards{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;margin-bottom:18px}
 .hd-cards button{border:0;text-align:left;font:inherit;color:var(--text);cursor:pointer;border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 6px 16px rgba(15,23,42,.08)}
@@ -2528,13 +2533,56 @@ function homeCards(d) {
   else if (can('cash.view')) tall = '<div><small>Net payout</small><b class="num">' + rs(c.net || 0) + '</b></div>' + cod;
   else tall = '<div><small>Shipped</small><b class="num">' + k.booked + '</b></div><div><small>On the way</small><b class="num">' + k.onTheWay + '</b><span>' + k.notBooked + ' not booked yet</span></div>';
   var tallGo = can('finance.profit') ? 'pnl' : can('cash.view') ? 'cash' : 'parcels:moving';
-  return '<div class="hd-cards">' +
+  return '<div class="hd-cards">' + (can('orders.live') ? '<button class="td-card" id="tdCard" type="button">' + todayCard() + '</button>' : '') +
     '<button class="hd-tall" data-hd="' + tallGo + '">' + tall + '</button>' +
     '<button class="hd-small hd-blue" data-hd="parcels"><span class="hd-n"><b class="num">' + k.orders + '</b><i class="ti ti-chevron-right"></i></span><small>Orders</small><span>' + (dlt(k.orders, p && p.orders) || '&nbsp;') + '</span></button>' +
     (k.success == null
       ? '<button class="hd-small hd-amber" data-hd="success"><span class="hd-n"><b class="hd-none">No results yet</b><i class="ti ti-chevron-right"></i></span><small>Delivery rate</small><span>' + (k.onTheWay || 0) + ' on the way</span></button>'
       : '<button class="hd-small hd-amber" data-hd="success"><span class="hd-n"><b class="num">' + pct(k.success) + '</b><i class="ti ti-chevron-right"></i></span><small>Delivery rate</small><span>' + k.delivered + ' delivered · ' + k.returned + ' returned</span></button>') +
     '</div>';
+}
+// Orders received today, live (owner 2026-12-23): total + platforms on Home, tap = platform by place + the orders. Counts by
+// the time the order came, whatever period / courier is chosen on top. Asked again every minute while Home or the list is
+// open (server answer kept 40 s); nothing runs while the app is hidden or locked.
+var TD = { data: null, at: 0, busy: false, bad: false };
+var TD_FROM = [['Meta', 'Meta', 'Facebook + Instagram'], ['TikTok', 'TikTok', ''], ['Google', 'Google', ''], ['Snapchat', 'Snapchat', ''], ['Direct', 'Direct / unknown', '']];
+var TD_PLACE = { web: 'Website', wa: 'WhatsApp', other: 'Phone / other' };
+function todayFresh() { return !!TD.data && !TD.bad && Date.now() - TD.at < 180000 && pkDay(new Date(TD.data.at)) === pkDay(new Date()); }
+function todayDiff(d) { var x = d.total - d.before; return 'Yesterday by this time ' + d.before + (x ? ' · ' + (x > 0 ? '▲ ' : '▼ ') + Math.abs(x) : ''); }
+function todayCard() {
+  var d = TD.data && pkDay(new Date(TD.data.at)) === pkDay(new Date()) ? TD.data : null; // yesterday's count never shows as today's
+  var parts = d ? TD_FROM.filter(function (f) { return d.by[f[0]].all; }).map(function (f) { return (f[0] === 'Direct' ? 'Direct' : f[1]) + ' ' + d.by[f[0]].all; }) : [];
+  return '<b class="num">' + (d ? d.total : '…') + '</b><span><small><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>Orders today</small><em>' +
+    (d ? esc(parts.join(' · ') || 'No orders yet') + '</em><em>' + todayDiff(d) : TD.bad ? 'Not loaded yet' : 'Loading') + '</em></span><i class="ti ti-chevron-right"></i>';
+}
+function todayPanelOpen() { return el('overlay').classList.contains('show') && el('panel').getAttribute('data-view') === 'today'; }
+function todayDraw() { if (el('tdCard')) el('tdCard').innerHTML = todayCard(); if (todayPanelOpen()) drawToday(); }
+function todayLoad() {
+  if (!TOKEN || LOCKED || document.hidden || !can('orders.live') || TD.busy || Date.now() - TD.at < 45000) return;
+  TD.busy = true;
+  var end = function (ok) { TD.busy = false; TD.bad = !ok; TD.at = Date.now(); todayDraw(); };
+  google.script.run.withSuccessHandler(function (d) { TD.data = d; end(true); }).withFailureHandler(function (e) { end(false); authFail(e); }).getAppToday(TOKEN); // quiet: no loading bar every minute
+}
+setInterval(function () { if (curTab === 'home' || todayPanelOpen()) todayLoad(); }, 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (curTab === 'home' || todayPanelOpen())) todayLoad(); });
+function openToday() { drawToday(true); todayLoad(); }
+function drawToday(first) {
+  var d = TD.data, p = el('panel'), keep = first ? 0 : p.scrollTop, h = '<h3>Orders today</h3>';
+  if (!d) h += TD.bad ? '<div class="card empty">Could not load · trying again in a minute</div>' : skList(4);
+  else {
+    var cols = ['web', 'wa'].concat(d.sum.other ? ['other'] : []), n = function (x) { return '<td class="num' + (x ? '' : ' z') + '">' + x + '</td>'; };
+    var line = function (name, sub, r, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + name + (sub ? '<br><small class="mnote">' + sub + '</small>' : '') + '</td>' + cols.map(function (k) { return n(r[k]); }).join('') + n(r.all) + '</tr>'; };
+    h += '<div class="card"><div class="h"><b class="num">' + d.total + ' orders</b><span>' + esc(d.day) + '</span></div><p class="mnote"><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>' + todayDiff(d) + ' · full day yesterday ' + d.beforeAll + '</p>' +
+      '<table class="td-tab"><tr><th>Came from</th>' + cols.map(function (k) { return '<th>' + TD_PLACE[k] + '</th>'; }).join('') + '<th>Total</th></tr>' +
+      TD_FROM.filter(function (f) { return f[0] !== 'Snapchat' || d.by.Snapchat.all; }).map(function (f) { return line(f[1], f[2], d.by[f[0]]); }).join('') + line('Total', '', d.sum, 'sum') + '</table>' +
+      (d.cancelled ? '<p class="mnote">' + d.cancelled + ' of these cancelled</p>' : '') +
+      (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' +
+      '<p class="mnote">The platform is certain only where an ad click was found. Ads Manager may show a different number.</p>' +
+      (d.list.length ? '<div class="card">' + d.list.map(function (o) {
+        return '<div class="row"><span><b style="color:var(--text)">' + esc(o.ref || 'Being created') + '</b>' + (o.cancelled ? ' <i class="late-t">Cancelled</i>' : '') + '<br><small>' + esc([o.time, o.city, o.total ? rs(o.total) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+          '<span style="text-align:right">' + (o.from === 'Direct' ? 'Direct' : esc(o.from)) + '<br><small>' + TD_PLACE[o.place] + '</small></span></div>'; }).join('') + '</div>' : '');
+  }
+  p.innerHTML = h; openPanel(true); p.setAttribute('data-view', 'today'); p.scrollTop = keep;
 }
 // Quick create: the first 4 this person may use, in this order (each opens a screen the app already has)
 var HD_QUICK = [
@@ -2847,6 +2895,7 @@ function hdOpenPick(d, redraw) {
 function homeDash(d) { return '<div id="hdash">' + homeCards(d) + homeQuick() + '<div id="hdTrend">' + homeTrend(d) + '</div></div>'; }
 function homeDashWire(d) {
   var box = el('hdash'); if (!box) return;
+  if (el('tdCard')) { el('tdCard').onclick = openToday; todayLoad(); }
   box.querySelectorAll('[data-hq]').forEach(function (b) { b.onclick = function () { var q = HD_QUICK.filter(function (x) { return x[0] === b.getAttribute('data-hq'); })[0]; if (q) q[4](); }; });
   box.querySelectorAll('[data-hd]').forEach(function (b) { b.onclick = function () { var g = b.getAttribute('data-hd'); if (g === 'pnl') openPnl(homePnlPeriod(d)); else if (g === 'success') openReport('success'); else go(g); }; });
   var wireTrend = function () {
