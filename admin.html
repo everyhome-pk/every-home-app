@@ -48,7 +48,7 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
 .btn.red{color:var(--red)}.btn.sm{min-height:36px;padding:0 12px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 0;min-height:56px}.pp:first-child{border-top:0}.pp>span{min-width:0;flex:1}.pp b{font-weight:500;overflow-wrap:anywhere}.pp small{display:block;color:var(--muted);font-size:12.5px}.pp i{color:var(--muted)}
 .tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;background:var(--brand-bg);color:var(--brand);white-space:nowrap}.tag.red{background:var(--red-bg);color:var(--red)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.grey{background:var(--bg);color:var(--muted)}
-.f{margin-top:14px}.f>label,.f>b{display:block;font-weight:500;margin-bottom:6px}.f input[type=text],.f input[type=tel],.f input[type=password],.f input[type=time],.f textarea,.f select{width:100%;max-width:380px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}.f textarea{display:block;height:auto;max-width:560px;padding:10px 12px;line-height:1.45;resize:vertical}.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--brand);outline-offset:-1px}.f small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.f{margin-top:14px}.f>label,.f>b{display:block;font-weight:500;margin-bottom:6px}.f input[type=text],.f input[type=tel],.f input[type=password],.f input[type=time],.f input[type=date],.f textarea,.f select{width:100%;max-width:380px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}.f textarea{display:block;height:auto;max-width:560px;padding:10px 12px;line-height:1.45;resize:vertical}.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--brand);outline-offset:-1px}.f small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
 .see{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}.see b{display:block;font-weight:500;margin-bottom:3px}.see ul{margin:0;padding-left:17px}.see li{margin-top:2px}.see ul+b{margin-top:9px}
 .tick{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.tick input{width:18px;height:18px;margin:1px 0 0;accent-color:#00857A;flex:none}.tick span{min-width:0}.tick small{color:var(--muted);font-size:12.5px}
 .errl{color:var(--red);min-height:20px;margin-top:8px}
@@ -57,6 +57,7 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
 .login{max-width:360px;margin:9vh auto 0;padding:0 16px}.login .card{padding:22px 20px}.login h2{font-size:19px;font-weight:600;margin:0}.login p{color:var(--muted);margin:4px 0 14px}
 .login label{display:block;font-weight:500;margin:12px 0 5px}.login input{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}.login input:focus{outline:2px solid var(--brand);outline-offset:-1px}
 .login .btn{width:100%;margin-top:16px;min-height:46px}.login .err{color:var(--red);min-height:20px;margin-top:10px}.login a{color:var(--brand)}
+.lgl{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:12px}.lgl select,.lgl input{max-width:none!important;min-width:0}.lgl .btn{justify-self:start}
 @media (min-width:860px){
   .shell{display:grid;grid-template-columns:216px minmax(0,1fr);align-items:start}
   .nav{flex-direction:column;position:sticky;top:61px;padding:16px 10px 16px 16px}.nav button{justify-content:flex-start}
@@ -143,6 +144,8 @@ var SECTIONS = [
   { id: 'team', name: 'Team', icon: 'users-group', perm: 'team.manage', open: openTeam },
   { id: 'roles', name: 'Roles', icon: 'key', perm: 'roles.manage', open: openRoles },
   { id: 'duties', name: 'Responsibilities', icon: 'clipboard-check', perm: 'assignments.manage', open: openDuties },
+  { id: 'staff', name: 'Employees', icon: 'id-badge-2', perm: 'payroll.manage', open: openStaff },
+  { id: 'ledger', name: 'Partners\' ledger', icon: 'scale', perm: 'finance.close', open: openLedger },
   { id: 'settings', name: 'Settings', icon: 'settings', perm: ['settings.general', 'settings.operations', 'settings.finance'], open: openSettings },
   { id: 'conn', name: 'Connections', icon: 'plug-connected', perm: ['settings.general', 'platform.view'], open: openConn },
   { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
@@ -308,6 +311,133 @@ function drawPerson(u) {
   if (has.length) T.remove[1] += ' ' + has.length + (has.length === 1 ? ' responsibility becomes' : ' responsibilities become') + ' empty; to give them to someone first, use Hand over below.';
   el('main').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-a'), t = T[a], w = yes && owner && a !== 'logout';
     askPin({ title: t[0], text: t[1] + (w ? ask : ''), go: w ? 'Ask' : t[2], call: function (p) { return ['appTeamAction', [TOKEN, u.id, a, p]]; }, done: done(t[3]) }); }; });
+}
+
+// ---------- Employees (records only; the login, role and PIN stay in Team) ----------
+var SF = null;
+function openStaff() { el('main').innerHTML = head('Employees', 'Loading…') + '<div id="hx"><div class="sk"></div></div>'; el('rf').onclick = openStaff; var q = ++SEQ; api('getAdminStaff', [TOKEN], function (d) { if (q === SEQ) { SF = d; drawStaff(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } }); }
+function dayY(d) { return d ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(d + 'T00:00:00Z')) : ''; }
+function drawStaff() {
+  var gone = function (x) { return x.left && x.left < SF.today; }, on = SF.list.filter(function (x) { return !gone(x); }), off = SF.list.filter(gone);
+  var card = function (l) { return '<section class="card" style="margin-bottom:12px">' + l.map(function (x) {
+    return '<button class="pp" type="button" data-e="' + esc(x.id) + '"><span><b>' + esc(x.name) + '</b><small>' + esc([x.work, 'joined ' + dayY(x.joined), x.left ? 'last day ' + dayY(x.left) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+      (gone(x) ? '<em class="tag grey" style="font-style:normal">Left</em>' : x.login === 'suspended' || x.login === 'removed' ? '<em class="tag amber" style="font-style:normal">Login ' + x.login + '</em>' : '') + '<i class="ti ti-chevron-right"></i></button>'; }).join('') + '</section>'; };
+  el('main').innerHTML = head('Employees', on.length + (on.length === 1 ? ' person' : ' people') + ' now' + (off.length ? ' · ' + off.length + ' left' : '')) + (on.length ? card(on) : '<div class="card empty">No employee yet. A record stays even when the login is removed.</div>') + (off.length ? card(off) : '') +
+    '<div class="acts"><button class="btn pri" type="button" id="add"><i class="ti ti-user-plus"></i>Add employee</button></div>';
+  el('rf').onclick = openStaff; el('add').onclick = function () { SEQ++; drawEmp(null); };
+  el('main').querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { SEQ++; drawEmp(SF.list.filter(function (x) { return x.id === b.getAttribute('data-e'); })[0]); }; });
+}
+function drawEmp(x) {
+  var v = x || { name: '', user: '', joined: SF.today, left: '', work: '', note: '' }, us = SF.users.slice();
+  if (v.user && !us.some(function (u) { return u.id === v.user; })) us.unshift({ id: v.user, name: v.name + ' (login ' + (x.login || 'removed') + ')', role: '' });
+  var f = function (id, label, type, val, small, max) { return '<div class="f"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" value="' + esc(val) + '"' + (max ? ' maxlength="' + max + '"' : '') + ' autocomplete="off">' + (small ? '<small>' + small + '</small>' : '') + '</div>'; };
+  var word = function (h, s) { if (!s) return 'empty'; if (h.field === 'Login') { var u = SF.users.filter(function (y) { return y.id === s; })[0]; return u ? u.name : s; } return h.field === 'Joined' || h.field === 'Last day' ? dayY(s) : s; };
+  el('main').innerHTML = backBtn('Employees') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + (x ? esc(x.name) : 'Add employee') + '</h2><p>' + (x ? 'Employee ' + esc(x.id) : 'This gives no login and no rights. For that, use Team.') + '</p></div></div><section class="card">' +
+    f('eNm', 'Name', 'text', v.name, '', 60) + '<div class="f"><label for="eUs">Login in the app</label><select id="eUs"><option value="">No login</option>' + us.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === v.user ? ' selected' : '') + '>' + esc(u.name + (u.role ? ' · ' + u.role : '')) + '</option>'; }).join('') + '</select></div>' +
+    f('eWk', 'Work', 'text', v.work, '', 60) + f('eJo', 'Joined', 'date', v.joined) + (x ? f('eLe', 'Last day', 'date', v.left, 'Leave empty while they work here. The record always stays.') : '') + f('eNo', 'Note (optional)', 'text', v.note, '', 200) +
+    '<div class="errl" id="pE" role="alert"></div><button class="btn pri" type="button" id="eGo">' + (x ? 'Save' : 'Add employee') + '</button></section>' +
+    (x && x.hist.length ? '<section class="card" style="margin-top:12px"><h3>Changes</h3>' + x.hist.map(function (h) { return row(h.field + ': ' + word(h, h.was) + ' → ' + word(h, h.now), when(h.ms) + ' · ' + h.by, ''); }).join('') + '</section>' : '');
+  scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawStaff(); };
+  el('eGo').onclick = function () {
+    var g = { name: el('eNm').value.trim(), user: el('eUs').value, work: el('eWk').value.trim(), joined: el('eJo').value, left: x ? el('eLe').value : '', note: el('eNo').value.trim() }; el('pE').textContent = '';
+    if (!g.name) { el('pE').textContent = 'Write the name'; return; } if (!g.joined) { el('pE').textContent = 'Choose the day they joined'; return; } if (g.left && g.left < g.joined) { el('pE').textContent = 'The last day is before the day they joined'; return; }
+    if (x) { g.id = x.id; g.key = x.key; }
+    askPin({ title: x ? 'Save ' + g.name + '?' : 'Add ' + g.name + '?', text: 'Only Owners see this.', go: x ? 'Save' : 'Add', call: function (p) { return ['appStaffSave', [TOKEN, g, p]]; }, done: function (r) { toast(r.same ? 'Nothing was changed' : r.added ? 'Added' : 'Saved'); openStaff(); } });
+  };
+}
+
+// ---------- Partners' ledger: money between the two partners themselves, never the business ----------
+var LG = null;
+function openLedger() { el('main').innerHTML = head('Partners\' ledger', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openLedger; var q = ++SEQ; api('getAdminLedger', [TOKEN], function (d) { if (q === SEQ) { LG = d; drawLedger(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m.replace(/^NOT_ALLOWED · /, '')); } }); }
+function rsL(n) { return 'Rs ' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function lgName(id, start) { if (id === LG.me) return start ? 'You' : 'you'; var p = LG.partners.filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
+function lgText(x) {
+  var a = lgName(x.from, true), b = lgName(x.to);
+  if (x.kind === 'Opening') return 'Opening balance: ' + (x.to === LG.me ? 'you owe ' : lgName(x.to) + ' owes ') + lgName(x.from);
+  if (x.kind === 'Reversal') { var o = LG.rows.filter(function (r) { return r.id === x.of; })[0]; return 'Cancels: ' + (o ? lgText(o) : x.of); }
+  return a + (x.kind === 'Lent' ? ' lent to ' : x.kind === 'Repaid' ? ' paid back to ' : ' settled from profit with ') + b;
+}
+function lgRow(x, acts) {
+  var out = x.rev === 'Accepted' || x.state === 'Refused' || x.state === 'Taken back';
+  return '<div class="r" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><b style="white-space:normal' + (out ? ';text-decoration:line-through;opacity:.65' : '') + '">' + esc(lgText(x)) + '</b><b style="white-space:nowrap' + (out ? ';text-decoration:line-through;opacity:.65' : '') + '">' + rsL(x.amount) + '</b></div><small>' +
+    esc([dayY(x.date), x.note, x.kind === 'Settled' ? 'Finance ' + x.of : '', 'written by ' + lgName(x.by) + ' ' + when(x.at)].filter(Boolean).join(' · ')) + '</small>' + (x.why ? '<small>Reason: ' + esc(x.why) + '</small>' : '') +
+    (x.lost ? '<small style="color:var(--red)">Its Profit distribution is no longer approved in Finance · check, and cancel this entry if needed</small>' : '') +
+    (x.rev === 'Accepted' ? '<em class="tag grey" style="font-style:normal">Cancelled</em> ' : x.rev === 'Waiting' ? '<em class="tag amber" style="font-style:normal">Cancel waits for a yes</em> ' : out ? '<em class="tag grey" style="font-style:normal">' + x.state + '</em> ' : '') +
+    (x.photo || (acts && x.state === 'Accepted' && !x.rev && x.kind !== 'Reversal') ? '<div class="acts" style="margin-top:6px">' + (x.photo ? '<button class="btn sm" type="button" data-ph="' + esc(x.id) + '"><i class="ti ti-photo"></i>Photo</button>' : '') +
+      (acts && x.state === 'Accepted' && !x.rev && x.kind !== 'Reversal' ? '<button class="btn sm" type="button" ' + (x.kind === 'Opening' ? 'data-rp' : 'data-rv="' + esc(x.id) + '"') + '>' + (x.kind === 'Opening' ? 'Replace' : 'Wrong entry') + '</button>' : '') + '</div>' : '') + '<div data-box="' + esc(x.id) + '"></div></div>';
+}
+function drawLedger() {
+  var o = LG.partners.filter(function (p) { return p.id !== LG.me; })[0], wait = [], rest = [];
+  LG.rows.forEach(function (x) { if (x.state !== 'Waiting') { rest.push(x); return; } var g = wait.filter(function (w) { return w.id === x.group; })[0]; if (!g) wait.push(g = { id: x.group, by: x.by, rows: [] }); g.rows.unshift(x); });
+  el('main').innerHTML = head('Partners\' ledger', 'Only you and ' + o.name + ' · not part of the business accounts') +
+    '<section class="card" style="margin-bottom:12px"><p style="margin:0;color:var(--muted)">' + (LG.owed > 0 ? esc(o.name) + ' owes you' : LG.owed < 0 ? 'You owe ' + esc(o.name) : 'Nobody owes anything') + '</p>' + (LG.owed ? '<div style="font-size:28px;font-weight:600;margin-top:2px">' + rsL(Math.abs(LG.owed)) + '</div>' : '') + (wait.length ? '<small style="color:var(--muted)">What waits for a yes is not counted here</small>' : '') + '</section>' +
+    (LG.otherGone ? '<div class="card" style="margin-bottom:12px;color:var(--red)">' + esc(o.name) + ' cannot log in now, so nobody can say yes to new entries.</div>' : '') +
+    wait.map(function (w, i) { var mine = w.by === LG.me; return '<section class="card" style="margin-bottom:12px"><h3>' + (mine ? 'Waits for ' + esc(o.name) + '\'s yes' : 'Needs your yes') + '</h3>' + w.rows.map(function (x) { return lgRow(x, false); }).join('') +
+      '<div class="acts">' + (mine ? '<button class="btn sm" type="button" data-no="' + i + '">Take back</button>' : '<button class="btn sm pri" type="button" data-yes="' + i + '">Say yes</button><button class="btn sm red" type="button" data-no="' + i + '">Refuse</button>') + '</div><div id="nb' + i + '"></div></section>'; }).join('') +
+    '<div class="acts" style="margin:0 0 12px"><button class="btn pri" type="button" id="lNew"' + (LG.otherGone ? ' disabled' : '') + '><i class="ti ti-plus"></i>New entry</button></div>' +
+    (rest.length ? '<section class="card"><h3>Entries</h3>' + rest.map(function (x) { return lgRow(x, !LG.otherGone); }).join('') + '</section>' : wait.length ? '' : '<div class="card empty">Nothing written yet. Start with an opening balance, or write the old entries one by one.</div>');
+  el('rf').onclick = openLedger; el('lNew').onclick = function () { SEQ++; drawLgNew(); };
+  var each = function (a, f) { el('main').querySelectorAll('[' + a + ']').forEach(function (b) { b.onclick = function () { f(b, b.getAttribute(a)); }; }); };
+  each('data-yes', function (b, i) { var w = wait[+i]; askPin({ title: 'Say yes?', text: w.rows.map(function (x) { return lgText(x) + ', ' + rsL(x.amount) + ', ' + dayY(x.date); }).slice(0, 4).join('. ') + (w.rows.length > 4 ? '. And ' + (w.rows.length - 4) + ' more.' : '.'), go: 'Say yes', call: function (p) { return ['appLedgerDecide', [TOKEN, w.id, true, '', p]]; }, done: function () { toast('Done'); openLedger(); } }); });
+  each('data-no', function (b, i) { var w = wait[+i], mine = w.by === LG.me; if (mine) { save(b, 'appLedgerDecide', [TOKEN, w.id, false, '', ''], function () { toast('Taken back'); openLedger(); }); return; }
+    lgWhy(el('nb' + i), 'Why not?', 'Refuse', function (why, go) { save(go, 'appLedgerDecide', [TOKEN, w.id, false, why, ''], function () { toast('Refused'); openLedger(); }, lgErr); }); });
+  each('data-rv', function (b, id) { var req = lgReq(); lgWhy(el('main').querySelector('[data-box="' + id + '"]'), 'What is wrong with it?', 'Ask to cancel it', function (why, go) { save(go, 'appLedgerReverse', [TOKEN, id, why, req], function () { toast('Asked · ' + o.name + ' must say yes'); openLedger(); }, lgErr); }); });
+  each('data-rp', function () { SEQ++; drawLgReplace(); });
+  each('data-ph', function (b, id) { var box = el('main').querySelector('[data-box="' + id + '"]'); if (box.innerHTML) { box.innerHTML = ''; return; } save(b, 'getAdminLedgerPhoto', [TOKEN, id], function (r) { b.disabled = false; b.innerHTML = '<i class="ti ti-photo"></i>Photo'; box.innerHTML = '<img alt="Photo of this entry" style="display:block;max-width:100%;max-height:420px;border-radius:10px;margin-top:8px" src="data:' + esc(r.type) + ';base64,' + r.data + '">'; }); });
+}
+function lgReq() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function lgErr(m) { el('pE').textContent = m; }
+/** A reason asked in place, under the entry it is about. */
+function lgWhy(box, label, go, fn) {
+  if (el('lWhy')) { var was = el('lWhyB').parentNode; was.innerHTML = ''; if (was === box) return; }
+  box.innerHTML = '<div id="lWhyB"><div class="f"><label for="lWhy">' + label + '</label><input id="lWhy" type="text" maxlength="200" autocomplete="off"></div><div class="errl" id="pE" role="alert"></div><button class="btn sm pri" type="button" id="lWhyGo">' + go + '</button></div>';
+  el('lWhy').focus(); el('lWhyGo').onclick = function () { var t = el('lWhy').value.trim(); if (t.length < 5) { lgErr('Write a few words'); return; } lgErr(''); fn(t, el('lWhyGo')); };
+}
+function lgWho(id, val, attr) { return '<select ' + (attr || 'id="' + id + '"') + '>' + LG.partners.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === val ? ' selected' : '') + '>' + esc(p.name) + (p.id === LG.me ? ' (you)' : '') + '</option>'; }).join('') + '</select>'; }
+function drawLgNew() {
+  var photo = '', req = lgReq(), o = LG.partners.filter(function (p) { return p.id !== LG.me; })[0], kinds = [['Lent', 'Loan given'], ['Repaid', 'Loan paid back'], ['Settled', 'Settled from profit']].concat(LG.rows.some(function (x) { return x.kind === 'Opening' && (x.state === 'Waiting' || x.state === 'Accepted') && x.rev !== 'Accepted'; }) ? [] : [['Opening', 'Opening balance (what is owed at the start)']]);
+  el('main').innerHTML = backBtn('Partners\' ledger') + '<div class="hd" style="margin-bottom:10px"><div><h2>New entry</h2><p>It counts after ' + esc(o.name) + ' says yes</p></div></div><section class="card">' +
+    '<div class="f" style="margin-top:0"><label for="lKi">What is it?</label><select id="lKi">' + kinds.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('') + '</select><small id="lKn"></small></div>' +
+    '<div class="f" id="lOfB"><label for="lOf">Profit distribution in Finance</label><select id="lOf"><option value="">Choose…</option>' + LG.payouts.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(lgName(p.who, true) + ' · ' + dayY(p.date) + ' · ' + rsL(p.left) + ' left') + '</option>'; }).join('') + '</select>' + (LG.payouts.length ? '' : '<small>There is none yet. Write the Profit distribution in Finance first.</small>') + '</div>' +
+    '<div class="f" id="lFrB"><label for="lFr" id="lFrL"></label>' + lgWho('lFr', LG.me) + '</div><div class="f"><label for="lAm">Amount (Rs)</label><input id="lAm" type="text" inputmode="decimal" maxlength="14" autocomplete="off"></div>' +
+    '<div class="f"><label for="lDa">Day</label><input id="lDa" type="date" max="' + LG.today + '" value="' + LG.today + '"' + (LG.open ? ' min="' + LG.open.date + '"' : '') + '><small id="lDn"></small></div><div class="f"><label for="lNo">Note (optional)</label><input id="lNo" type="text" maxlength="200" autocomplete="off"></div>' +
+    '<div class="f"><input id="lPh" type="file" accept="image/*" hidden><button class="btn" type="button" id="lPb"><i class="ti ti-photo-plus"></i>Photo (optional)</button><img id="lPi" alt="Chosen photo" hidden style="display:block;max-width:100%;max-height:180px;border-radius:10px;margin-top:8px"></div>' +
+    '<div class="see" id="lSay" hidden></div><div class="errl" id="pE" role="alert"></div><button class="btn pri" type="button" id="lGo">Send to ' + esc(o.name) + '</button></section>';
+  scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawLedger(); };
+  var get = function () { var k = el('lKi').value, p = LG.payouts.filter(function (x) { return x.id === el('lOf').value; })[0], f = k === 'Settled' ? (p ? p.who : '') : el('lFr').value; return { req: req, kind: k, date: el('lDa').value, from: f, amount: el('lAm').value.replace(/[,\s]/g, ''), note: el('lNo').value.trim(), of: k === 'Settled' ? el('lOf').value : '', photo: photo }; };
+  var see = function () { var g = get(), k = g.kind, n = Number(g.amount); el('lOfB').hidden = k !== 'Settled'; el('lFrB').hidden = k === 'Settled'; el('lFrL').textContent = k === 'Lent' ? 'Who gave the money?' : k === 'Repaid' ? 'Who paid back?' : 'Who is owed?';
+    el('lKn').textContent = k === 'Opening' ? 'Everything before this day is inside it' : k === 'Settled' ? 'The payout itself stays in Finance; this only lowers what they owe' : ''; el('lDn').textContent = LG.open ? 'Not before the opening balance (' + dayY(LG.open.date) + ')' : '';
+    var full = n > 0 && g.from; el('lSay').hidden = !full; if (full) el('lSay').textContent = lgText({ kind: k, from: g.from, to: LG.partners.filter(function (p) { return p.id !== g.from; })[0].id }) + ': ' + rsL(n); };
+  see(); ['lKi', 'lOf', 'lFr'].forEach(function (i) { el(i).onchange = see; }); el('lAm').oninput = see;
+  el('lPb').onclick = function () { el('lPh').click(); };
+  el('lPh').onchange = function () { var file = el('lPh').files && el('lPh').files[0]; if (!file) return; var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () { var z = Math.min(1, 1280 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * z); cv.height = Math.round(img.height * z); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); photo = cv.toDataURL('image/jpeg', 0.72); URL.revokeObjectURL(url); el('lPi').src = photo; el('lPi').hidden = false; };
+    img.onerror = function () { toast('Choose a photo (JPG / PNG)'); }; img.src = url; };
+  el('lGo').onclick = function () { var g = get(); lgErr(''); if (g.kind === 'Settled' && !g.of) return lgErr('Choose the Profit distribution'); if (!(Number(g.amount) > 0)) return lgErr('Enter the amount'); if (!g.date) return lgErr('Choose the day');
+    save(el('lGo'), 'appLedgerAdd', [TOKEN, g], function () { toast('Sent · ' + o.name + ' must say yes'); openLedger(); }, lgErr); };
+}
+/** The opening balance goes out and the old details (or a corrected balance) come in, as one request. */
+function drawLgReplace() {
+  var op = LG.open, req = lgReq(), o = LG.partners.filter(function (p) { return p.id !== LG.me; })[0], mode = 'details', L = [{ kind: 'Lent', date: '', from: op.from, amount: '', note: '' }], one = { kind: 'Opening', date: op.date, from: op.from, amount: String(op.amount) };
+  el('main').innerHTML = backBtn('Partners\' ledger') + '<div class="hd" style="margin-bottom:10px"><div><h2>Replace the opening balance</h2><p>' + esc(lgText(op).replace('Opening balance: you', 'You').replace('Opening balance: ', '')) + ' ' + rsL(op.amount) + ' · ' + dayY(op.date) + '</p></div></div><section class="card"><div class="chips" id="lMo"><button type="button" data-m="details">Write the old details</button><button type="button" data-m="one">Correct the balance</button></div><div id="lLi"></div>' +
+    '<div class="see" id="lSay" role="status"></div><div class="f"><label for="lWy">Reason</label><input id="lWy" type="text" maxlength="200" autocomplete="off"><small id="lWn"></small></div><div class="errl" id="pE" role="alert"></div><button class="btn pri" type="button" id="lGo">Send to ' + esc(o.name) + '</button></section>';
+  scrollTo(0, 0); el('bk').onclick = function () { SEQ++; drawLedger(); };
+  var list = function () { return mode === 'one' ? [one] : L; }, num = function (s) { return Number(String(s).replace(/[,\s]/g, '')) || 0; };
+  var sum = function () { return Math.round(list().reduce(function (s, x) { return s + (x.from === op.from ? 1 : -1) * num(x.amount); }, 0) * 100) / 100; };
+  var see = function () { var d = Math.round((sum() - op.amount) * 100) / 100; el('lSay').textContent = 'New total ' + rsL(sum()) + (d ? ' · ' + rsL(Math.abs(d)) + (d > 0 ? ' more' : ' less') + ' than the opening balance' : ' · same as the opening balance'); el('lWn').textContent = d || mode === 'one' ? 'Needed: ' + o.name + ' sees it' : 'Not needed: the total is the same'; };
+  var draw = function () {
+    el('lMo').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === mode); });
+    el('lLi').innerHTML = list().map(function (x, i) { var n = function (k) { return 'data-i="' + i + '" data-k="' + k + '"'; }, lab = function (t) { return ' aria-label="' + t + (mode === 'one' ? '' : ', line ' + (i + 1)) + '"'; };
+      return '<div class="f lgl">' + (mode === 'one' ? '' : '<select ' + n('kind') + lab('What') + '><option value="Lent"' + (x.kind === 'Lent' ? ' selected' : '') + '>Loan given by</option><option value="Repaid"' + (x.kind === 'Repaid' ? ' selected' : '') + '>Paid back by</option></select>') + lgWho('', x.from, n('from') + lab(mode === 'one' ? 'Who is owed' : 'Who')) +
+        '<input type="date" value="' + esc(x.date) + '" ' + n('date') + lab('Day') + '><input type="text" inputmode="decimal" placeholder="Amount" value="' + esc(x.amount) + '" ' + n('amount') + lab('Amount') + ' maxlength="14">' + (mode === 'one' ? '' : '<input type="text" placeholder="Note" value="' + esc(x.note) + '" ' + n('note') + lab('Note') + ' maxlength="200">' + (L.length > 1 ? '<button class="btn sm" type="button" data-x="' + i + '" aria-label="Remove line ' + (i + 1) + '"><i class="ti ti-trash"></i></button>' : '')) + '</div>'; }).join('') +
+      (mode === 'one' ? '<small style="color:var(--muted)">The person here is the one who is owed</small>' : '<div class="acts"><button class="btn sm" type="button" id="lAdd"><i class="ti ti-plus"></i>One more line</button></div>');
+    el('lLi').querySelectorAll('[data-k]').forEach(function (z) { z.oninput = z.onchange = function () { list()[+z.getAttribute('data-i')][z.getAttribute('data-k')] = z.value; see(); }; });
+    el('lLi').querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { L.splice(+b.getAttribute('data-x'), 1); draw(); }; });
+    if (el('lAdd')) el('lAdd').onclick = function () { if (L.length >= 60) { toast('60 lines at most'); return; } L.push({ kind: 'Lent', date: '', from: op.from, amount: '', note: '' }); draw(); };
+    see();
+  };
+  draw(); el('lMo').onclick = function (e) { var b = e.target.closest('[data-m]'); if (b) { mode = b.getAttribute('data-m'); lgErr(''); draw(); } };
+  el('lGo').onclick = function () { lgErr(''); save(el('lGo'), 'appLedgerReplace', [TOKEN, { req: req, open: op.id, lines: list().map(function (x) { return { kind: x.kind, date: x.date, from: x.from, amount: num(x.amount), note: x.note || '' }; }), why: el('lWy').value.trim() }], function () { toast('Sent · ' + o.name + ' must say yes'); openLedger(); }, lgErr); };
 }
 
 // ---------- Responsibilities ----------
