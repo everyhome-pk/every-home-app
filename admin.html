@@ -85,7 +85,7 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-22'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-23'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -494,6 +494,7 @@ var KEYS = {
   shopify: { ids: ['shopify'], f: [['Client ID', 't'], ['Client secret', 'p']], hint: 'Shopify Dev Dashboard → the ORDI app → Settings. A new secret must also go to the developer the same day, or a confirmed order is told a few minutes later instead of at once.' },
   metaAds: { ids: ['metaAds'], f: [['Access token', 'p']], hint: 'Meta Business settings → System users → Generate token (ads_read).' },
   tiktok: { ids: ['tiktok'], f: [['Access token', 'p']], hint: 'TikTok API for Business → the app → access token (Reporting).' },
+  tiktokEvents: { ids: ['tiktokEvents'], f: [['Access token', 'p']], hint: 'TikTok Events Manager → the pixel → Settings → Events API → Generate access token. This is not the TikTok Ads token.' },
   push: { ids: ['push'], f: [['The whole text of the .json key file', 'a']], hint: 'Firebase → Project settings → Service accounts → Generate new private key. Open the file, copy all of it, paste it here, then delete the file.' }
 };
 function keyHtml(c, now) {
