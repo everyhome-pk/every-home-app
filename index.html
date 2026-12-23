@@ -8704,7 +8704,7 @@ function acEquityCard(q, o, card) {
     }).join('') +
     (notClosed.length ? '<div class="eq-open"><b>Unallocated (months not closed) · ' + acMoney(q.estimate) + '</b><small>' + notClosed.map(function (m) { return esc(fnMonthName(m.month).slice(0, 3)) + ' ' + acStage(m); }).join(' · ') + '</small></div>' : '') +
     (fr ? '<details class="ac-fold" style="margin-top:6px"><summary><b>Distributable cash</b><span>' + rs(fr.free) + '</span></summary>' +
-      '<div class="acx-row"><span>In the bank</span><b class="num">' + acMoney(fr.bank) + '</b></div>' + acRow('Cash reserve · next 30 days', 'ads ' + rs(fr.ads) + ' · expenses & stock ' + rs(fr.spend) + (fr.card ? ' · card bills ' + rs(fr.card) : '') + ' (last 30 days pace)', fr.keep, -1) +
+      '<div class="acx-row"><span>In the bank</span><b class="num">' + acMoney(fr.bank) + '</b></div>' + acRow('Cash reserve · next 30 days', 'ads ' + rs(fr.ads) + ' · expenses & stock ' + rs(fr.spend) + (fr.card ? ' · card bills ' + rs(fr.card) : '') + ' (last 30 days pace)', fr.keep, -1) + (fr.loan ? acRow('Loans owed', 'borrowed money · to be paid back', fr.loan, -1) : '') +
       '<small class="mnote eq-n">Each partner can be paid their retained earnings, up to their % of this</small></details>' : '') +
     (o ? '<details class="ac-fold" style="margin-top:6px"><summary><b>' + esc(o.owner) + ' · paid personally for the business</b><span>' + acMoney(o.paid + o.moved + o.invested - o.back - o.kept) + '</span></summary>' + acOwnerRows(o) +
       '<div class="btns" style="margin-top:8px"><button class="btn" type="button" data-acc="' + esc(o.name) + '"><i class="ti ti-list"></i>All entries</button></div></details>' : '') +
@@ -8872,7 +8872,7 @@ function renderAccounts() {
         s: q.months.filter(function (m) { return m.stage !== 'closed'; }).map(function (m) { return esc(fnMonthName(m.month).slice(0, 3)) + ' ' + acStage(m); }).join(' · '), v: acMoney(q.estimate), v2: 'estimate' }) : '') +
       '</div>' : acOwnerCard(o)) +
     (fr ? '<details class="bk-fold"><summary>Distributable cash<span class="num">' + rs(fr.free) + '</span></summary>' +
-      '<div class="acx-row"><span>In the bank</span><b class="num">' + acMoney(fr.bank) + '</b></div>' + acRow('Cash reserve · next 30 days', 'ads ' + rs(fr.ads) + ' · expenses & stock ' + rs(fr.spend) + (fr.card ? ' · card ' + rs(fr.card) : '') + ' (last 30 days pace)', fr.keep, -1) +
+      '<div class="acx-row"><span>In the bank</span><b class="num">' + acMoney(fr.bank) + '</b></div>' + acRow('Cash reserve · next 30 days', 'ads ' + rs(fr.ads) + ' · expenses & stock ' + rs(fr.spend) + (fr.card ? ' · card ' + rs(fr.card) : '') + ' (last 30 days pace)', fr.keep, -1) + (fr.loan ? acRow('Loans owed', 'borrowed money · to be paid back', fr.loan, -1) : '') +
       '<small class="mnote eq-n">Each partner can be paid their retained earnings, up to their % of this</small></details>' : '') +
     (o && q ? '<details class="bk-fold"><summary>' + esc(o.owner) + ' · paid personally<span class="num">' + acMoney(o.paid + o.moved + o.invested - o.back - o.kept) + '</span></summary>' + acOwnerRows(o) +
       '<button class="pp-more" type="button" data-acc="' + esc(o.name) + '" style="padding:8px 0 2px">Transactions ›</button></details>' : '') +
@@ -9470,7 +9470,7 @@ function drawCloseMonth(q) {
           rc(p, i, 'keep', 'Keep in business', 'Stays in your name · take it any time later') +
           rc(p, i, 'capital', 'Move to capital', 'Becomes your capital · shares later losses too') +
           rc(p, i, 'pay', 'Take now', 'Paid out with this close') + '</div>' + payBox : '') + '</div>';
-    }).join('') + (payTotal && q.free != null && payTotal > q.free ? '<div class="tk" style="margin-top:8px;color:var(--amber)"><i class="ti ti-alert-triangle"></i> Money free to take out is ' + rs(Math.max(0, q.free)) + ' (bank less the next 30 days\' needs)</div>' : '') + '</div>';
+    }).join('') + (payTotal && q.free != null && payTotal > q.free ? '<div class="tk" style="margin-top:8px;color:var(--amber)"><i class="ti ti-alert-triangle"></i> Money free to take out is ' + rs(Math.max(0, q.free)) + ' (bank less the next 30 days\' needs and loans owed)</div>' : '') + '</div>';
     var payBad = P.some(function (p) { return st.choice[p.name] === 'pay' && !(Number((st.pay[p.name] || {}).amount) > 0); });
     var bad = blocked || (st.own && Math.abs(left) > 2) || st.reserve < 0 || st.reserve > Math.max(0, net) || payBad;
     el('panel').innerHTML = '<button class="btn mini" id="mcBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Profit & loss</button><h3>Close ' + esc(pnlLabel(month)) + '</h3>' +
