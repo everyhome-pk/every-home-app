@@ -1872,6 +1872,8 @@ function openParcel(key, given) {
     card('Money', (p.adv ? row('Order total', rs(p.total)) + row('Paid in advance', rs(p.adv) + (p.advMethod ? ' · ' + esc(p.advMethod) : '')) + row('COD to collect', p.due > 0 ? rs(p.due) : 'None (prepaid)') : row('COD', rs(p.total))) + (p.charge ? row('Courier fees', rs(p.charge) + chargeParts(p.cb)) : '') + (p.cb && (p.cb[5] + p.cb[6]) ? row('Taxes (WHT + SST)', rs(p.cb[5] + p.cb[6])) : '') +
       (cash ? row('Settlement', esc(cash.note || cash.cat)) + row(cash.returned ? 'Courier fees' : 'Net payout', rs(cash.returned ? cash.charges : cash.net)) + (cash.over ? row('Above rate card', rs(cash.over)) : '') : ''),
       cash ? '<button class="pp-more" style="width:auto;padding:0" data-ppr="' + esc(p.cn) + '">Receipt ›</button>' : '') +
+    // the customer wants COD after all (owner 2026-12-24): tags, amount and history in one tap
+    (toCodOk(p) ? '<button class="btn" id="pdCod" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-exchange"></i>Change to COD</button>' : '') +
     // full advance before booking gets the WhatsApp-confirmation discount (owner 2026-11-30)
     (!p.cn && !p.done && p.stage !== 'cancelled' && can('cash.edit') && !(p.adv > 0) && !(p.advc && p.advc.st !== 'no') ? '<button class="btn pri" id="pdAdvD" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-discount"></i>Advance + discount</button>' : '') +
     (!p.done && can('cash.edit') && (p.due == null || p.due > 0) && !(p.advc && p.advc.st !== 'no' && !(p.adv > 0)) ? '<button class="btn" id="pdAdv" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-cash"></i>Record advance payment</button>' : '') +
@@ -1898,6 +1900,7 @@ function openParcel(key, given) {
   if (el('pdch')) caseHistory(p.cn);
   advcWire(p);
   if (el('pdAdv')) el('pdAdv').onclick = function () { openAdvance(p); };
+  if (el('pdCod')) el('pdCod').onclick = function () { openToCod(p); };
   if (el('pdAdvD')) el('pdAdvD').onclick = function () { openAdvDisc(p); };
   if (el('pdAsk')) el('pdAsk').onclick = function () { openPageAsk(p); };
   if (el('pdProof')) el('pdProof').onclick = function () { openProofAsk(p); };
@@ -8121,6 +8124,49 @@ function openAdvance(p) {
       closePanel(); openParcel(p.cn || p.ref); loadParcels(true);
     }, function (e) { el('avGo').disabled = false; el('avErr').textContent = (e && e.message) || 'Not saved'; });
   };
+}
+
+// ---------- Change to COD (owner 2026-12-24): an advance order whose customer wants to pay on delivery; done in Shopify at once ----------
+function toCodOk(p) {
+  return can('orders.tag') && p.ref && !p.cn && !p.done && (p.stage === 'pending' || p.stage === 'confirmed') && !(p.adv > 0) && !(p.advc && p.advc.st !== 'no') &&
+    tagList(p.tags).some(function (t) { return /advance (pending|payment)/i.test(t); });
+}
+function openToCod(p) {
+  var head = '<h3>Change to COD</h3><p>' + esc(p.ref) + (p.name ? ' · ' + esc(p.name) : '') + '</p>';
+  el('panel').innerHTML = head + '<div class="sk" id="tcSk" style="height:120px"></div>';
+  openPanel();
+  var closed = function (t) { el('panel').innerHTML = head + '<p class="mnote">' + esc(t) + '</p><div class="btns"><button class="btn" id="tcNo">Close</button></div>'; el('tcNo').onclick = closePanel; };
+  api('getAppToCod', [TOKEN, p.ref], function (q) {
+    if (!el('tcSk')) return;
+    if (q.why) return closed(q.why);
+    var add = q.pick, sv = q.savings || [];
+    var opts = sv.map(function (d) { return [d, 'Add back ' + rs(d)]; }).concat(sv.length && q.keep ? [[0, 'Same price']] : []);
+    el('panel').innerHTML = head +
+      (opts.length > 1 ? '<div class="fld"><label>Advance saving</label><div class="chips wrapc" id="tcO"></div></div>' : '') +
+      (sv.length > 1 ? '<p class="mnote">Two savings fit this total. Check the COD price on the website.</p>' : '') +
+      '<div class="pp-card" style="margin:0 0 12px"><div class="acx-row" style="border-top:0"><span>Advance price</span><b>' + rs(q.total) + '</b></div>' +
+      (sv.length ? '<div class="acx-row"><span>Advance saving added back</span><b id="tcA"></b></div>' : '') +
+      '<div class="acx-row"><span><b>COD to collect</b></span><b style="font-size:18px" id="tcT"></b></div></div>' +
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">' + (q.added ? 'The saving is already added back. ' : '') + 'The order becomes Confirmed and ready to book. The customer gets no message: tell them the COD amount on the call.</p>' +
+      '<div class="err" id="tcErr"></div><div class="btns"><button class="btn" id="tcNo" type="button">Cancel</button><button class="btn pri" id="tcGo" type="button">Change to COD</button></div>';
+    var draw = function () {
+      if (el('tcO')) el('tcO').innerHTML = opts.map(function (o) { return '<button class="chip' + (o[0] === add ? ' on' : '') + '" type="button" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('');
+      if (el('tcA')) el('tcA').textContent = add ? '+ ' + rs(add) : 'No';
+      el('tcT').textContent = rs(q.total + add);
+    };
+    draw();
+    if (el('tcO')) el('tcO').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b || el('tcGo').disabled) return; add = Number(b.getAttribute('data-v')); draw(); };
+    el('tcNo').onclick = closePanel;
+    el('tcGo').onclick = function () {
+      el('tcGo').disabled = true; el('tcGo').textContent = 'Changing…'; el('tcErr').textContent = '';
+      api('appChangeToCod', [TOKEN, { ref: p.ref, total: q.total, add: add }], function (r) {
+        p.total = r.total; p.due = r.total; p.tags = (r.tags || []).join(', '); p.flags = r.flags || []; p.advc = null;
+        if (r.conf === 'Confirmed') p.stage = 'confirmed';
+        toast('✅ Changed to COD · collect ' + rs(r.total));
+        closePanel(); openParcel(p.cn || p.ref, p); loadParcels(true);
+      }, function (e) { if (!el('tcGo')) return; el('tcGo').disabled = false; el('tcGo').textContent = 'Change to COD'; el('tcErr').textContent = (e && e.message) || 'Not changed · try again'; });
+    };
+  }, function (e) { if (el('tcSk')) closed((e && e.message) || 'Could not load the order'); });
 }
 
 // ---------- Advance + discount: full advance before booking, discount from Store Settings; W1 edits the Shopify order
