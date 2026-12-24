@@ -1179,7 +1179,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-23'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-24'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -11535,10 +11535,15 @@ function rfCard(x) {
     '<br><small class="mnote">for ' + esc(x.ref) + (x.sent ? ' · sent ' + esc(fmtDate(x.sent)) + (x.by ? ' by ' + esc(x.by) : '') : ' · not sent yet') + '</small></div>' +
     (x.wa ? '<a class="btn ' + (x.sent ? '' : 'pri') + '" target="_blank" data-rfw="' + esc(x.id) + '" href="' + esc(waLink(x.wa, x.text)) + '"><i class="ti ti-brand-whatsapp"></i>' + (x.sent ? 'Send again' : 'WhatsApp bhejein') + '</a>' : '') + '</div>';
   else if (x.reward === 'Credit') rw = '<small class="mnote">Reward code for ' + esc(x.ref) + ' is being made in Shopify</small>';
+  else if (x.reward === 'Stopped') rw = '<small class="mnote">Code <b class="mono">' + esc(x.rcode) + '</b> is stopped · now send ' + rs(RVD.refCash) + ' to ' + esc(x.ref) + '</small>';
   else if (x.reward === 'Cash') rw = '<small class="mnote">' + esc(x.ref) + ' got ' + rs(RVD.refCash) + ' cash · ' + esc(fmtDate(x.paid)) + (x.paidBy ? ' by ' + esc(x.paidBy) : '') + '</small>';
   else if (/^None/.test(x.reward)) rw = '<small class="mnote">No reward · ' + esc(x.reward.replace(/^None · /, '')) + '</small>';
   else rw = '<small class="mnote">' + (x.isNew ? esc(x.ref) + ' gets the reward when this parcel is delivered' : esc(x.note || 'Not a new customer: no reward')) + '</small>';
-  var cash = x.reward === 'Credit' ? '<div class="btns" style="margin-top:8px"><button class="btn" type="button" data-rfc="' + esc(x.id) + '"><i class="ti ti-cash"></i>Wanted cash · JazzCash ' + rs(RVD.refCash) + ' sent</button></div>' : '';
+  // cash instead of the code (owner 2026-12-24): the code is stopped first, the paid button only comes after that
+  var bs = '<div class="btns" style="margin-top:8px">', cash = '';
+  if (x.used) { rw = '<small class="mnote">Reward code <b class="mono">' + esc(x.rcode) + '</b> of ' + esc(x.ref) + '</small>'; cash = '<div class="err"><i class="ti ti-alert-triangle"></i> ' + esc(x.note) + ' · do not pay cash</div>' + (x.live ? bs + '<button class="btn" type="button" data-rfs="' + esc(x.id) + '"><i class="ti ti-refresh"></i>Check again</button></div>' : ''); }
+  else if (x.reward === 'Credit' && x.live) cash = bs + '<button class="btn" type="button" data-rfs="' + esc(x.id) + '"><i class="ti ti-cash"></i>Wants cash · stop the code</button></div>';
+  else if (x.reward === 'Stopped') cash = bs + '<button class="btn" type="button" data-rfb="' + esc(x.id) + '">Give the code back</button><button class="btn pri" type="button" data-rfc="' + esc(x.id) + '"><i class="ti ti-cash"></i>JazzCash ' + rs(RVD.refCash) + ' sent</button></div>';
   return '<div class="card rv-c" id="rf_' + esc(x.id) + '"><div><b>#' + esc(x.order) + '</b> · ' + esc(x.friend) + (x.city ? ' · ' + esc(x.city) : '') + ' · ' + rs(x.total) +
     '<br><small class="mnote">' + esc(st) + ' · code of ' + esc(x.ref) + ' (' + esc(x.code) + ')' + (x.isNew ? ' · new customer' : '') + '</small></div>' +
     '<div style="margin-top:8px">' + rw + '</div>' + cash + '</div>';
@@ -11565,12 +11570,12 @@ function rfSection(d) {
   var L = d.refs || [], I = d.invites || [];
   var head = rfReport(d) + (I.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral codes to send · ' + I.length + '</div>' + I.slice(0, 30).map(rfInvite).join('') : '');
   if (!L.length) return '<div id="rvRefs"></div>' + head;
-  var send = L.filter(function (x) { return x.reward === 'Credit' && x.live && !x.sent; });
+  var send = L.filter(function (x) { return x.reward === 'Stopped' || (x.reward === 'Credit' && x.live && !x.sent && !x.used); });
   var rest = L.filter(function (x) { return send.indexOf(x) < 0; }).slice(0, 40);
   return '<div id="rvRefs"></div>' + head + (send.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral rewards to send · ' + send.length + '</div>' + send.map(rfCard).join('') : '') +
     (rest.length ? '<div class="sl-h" style="margin:16px 0 6px">Referral orders · ' + rest.length + '</div>' + rest.map(rfCard).join('') : '');
 }
-// customer wanted cash: which account + wallet fee, then Finance Expense · Referral reward (W1 switches the code off)
+// customer wanted cash and the code is stopped: which account + wallet fee, then Finance Expense · Referral reward
 function rfCashForm(b) {
   var id = b.getAttribute('data-rfc'), card = b.closest('.rv-c');
   var old = card.querySelector('.rv-form'); if (old) { old.remove(); return; }
@@ -11582,7 +11587,7 @@ function rfCashForm(b) {
   card.appendChild(f);
   var inp = f.querySelector('input');
   function fee() { return Number(inp.value.replace(/\D/g, '')) || 0; }
-  function sum() { var x = fee(); f.querySelector('[data-sum]').textContent = rs(cash + x) + ' leaves ' + from + ' · Finance: Referral reward' + (x ? ' + Bank & fees' : '') + ' · the reward code is switched off'; }
+  function sum() { var x = fee(); f.querySelector('[data-sum]').textContent = rs(cash + x) + ' leaves ' + from + ' · Finance: Referral reward' + (x ? ' + Bank & fees' : '') + ' · the reward code is already stopped'; }
   f.querySelectorAll('[data-a]').forEach(function (x) { x.onclick = function () { from = x.getAttribute('data-a'); f.querySelectorAll('[data-a]').forEach(function (y) { y.classList.toggle('on', y === x); }); sum(); }; });
   inp.oninput = sum; sum();
   f.querySelector('[data-x]').onclick = function () { f.remove(); };
@@ -11616,6 +11621,11 @@ function drawReviews(focus) {
   P.querySelectorAll('[data-rfw]').forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-rfw'); setTimeout(function () { api('appRefRewardSent', [TOKEN, id], function (d) { RVD = d; rvCount(); }, function () {}); }, 300); }); });
   P.querySelectorAll('[data-rfi]').forEach(function (b) { b.addEventListener('click', function () { var c = b.getAttribute('data-rfi'); setTimeout(function () { api('appRefCodeSent', [TOKEN, c], function (d) { RVD = d; rvCount(); drawReviews(); }, function () {}); }, 300); }); });
   P.querySelectorAll('[data-rfc]').forEach(function (b) { b.onclick = function () { rfCashForm(b); }; });
+  P.querySelectorAll('[data-rfs],[data-rfb]').forEach(function (b) { b.onclick = function () {
+    var back = b.hasAttribute('data-rfb'), id = b.getAttribute(back ? 'data-rfb' : 'data-rfs'); b.disabled = true;
+    api('appRefRewardStop', [TOKEN, id, back], function (d) { RVD = d; rvCount(); drawReviews(); var x = (d.refs || []).filter(function (y) { return y.id === id; })[0] || {};
+      toast(back ? 'The code works again' : x.used ? 'Code already used · do not pay' : 'Code stopped · now send the cash'); }, function (e) { b.disabled = false; toast((e && e.message) || 'Not saved'); });
+  }; });
   P.querySelectorAll('[data-rrm]').forEach(function (b) { b.onclick = function () { RV_M = Math.max(0, Math.min(d.months.length - 1, RV_M + Number(b.getAttribute('data-rrm')))); drawReviews(); }; });
   // a waiting review's photo opens by itself (decide from what the customer sent)
   wait.slice(0, 3).forEach(function (r) { var b = P.querySelector('#rv_' + r.id + ' [data-rvf="photo"]'); if (b) rvMedia(b); });
