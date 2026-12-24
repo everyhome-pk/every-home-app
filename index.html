@@ -964,6 +964,65 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 .cpu-sent{display:block;font-size:11.5px;color:var(--green);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root{--sg-ok:#00665E;--sg-ok-bg:#E6F4F2;--sg-warn:#8A4A00;--sg-warn-bg:#FDF1E3;--sg-grey-bg:#EEF1F1}:root[data-mode="dark"]{--sg-ok:#5FD6C3;--sg-ok-bg:#12302C;--sg-warn:#F5B46A;--sg-warn-bg:#33240F;--sg-grey-bg:#1E2828}.pkl-o{border-bottom:1px solid var(--line)}.pkl-o:last-child{border-bottom:0}.sg{padding:0 14px 12px 30px}.sg-b{border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;line-height:1.45;margin-top:6px}.sg-b b{font-size:13.5px}.sg-m{display:block;font-weight:600;font-size:12.5px;margin:1px 0 3px;color:var(--text)}
 .sg-why{align-self:flex-start;background:none;border:0;padding:2px 0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}.sg-n{display:block;font-size:12px;color:var(--muted)}.sg-r{margin-top:6px;font-size:12.5px;color:var(--red)}.sg-mode{display:flex;flex-direction:column;gap:6px;margin:10px 0}.sg-mode>span{font-size:12px;font-weight:600;color:var(--muted)}.sg-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--line);border-radius:22px;padding:4px}.sg-seg button{height:34px;border:0;border-radius:18px;background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.sg-seg button.on{background:var(--brand);color:#fff;font-weight:600}.sg-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.sg-t{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px}.sg-t.on{border:2px solid var(--brand)}.sg-t small{font-size:11.5px;font-weight:700;color:var(--sg-ok)}.sg-t b{font-size:15px}.sg-t em{font-style:normal;font-size:24px;font-weight:700}.sg-t span{font-size:12.5px;color:var(--muted);line-height:1.5}
+/* new NDR screen, the list (switch New NDR screen); its teal only here until the whole app's colour is decided */
+#tab-ndr.nx,.page.nx-pg{--nx-p:#00756B;--nx-sel:#E1F1EF;--nx-hov:#EDF6F4;--nx-ink:#0C2321;--nx-2:#28403D;--nx-3:#4C615E;--nx-ln:#E3EBEA;--nx-bd:#CFDBD9;--nx-hd:#F8FBFA;--nx-red:#B42318;--nx-redb:#FDECEA;--nx-amb:#8A4B00;--nx-ambb:#FDF1DC;--nx-gry:#EBF1F0;--nx-grn:#166534;--nx-grnb:#E5F4EA;--nx-us:#D3EAE6;--nx-talk:#F3F6F6}
+#tab-ndr.nx{background:var(--card);color:var(--nx-ink);margin:0 -16px;min-height:calc(100vh - 150px);line-height:20px;font-variant-numeric:tabular-nums}
+[data-mode="dark"] #tab-ndr.nx,[data-mode="dark"] .page.nx-pg{--nx-p:#4FC9BA;--nx-sel:#17342F;--nx-hov:#172433;--nx-ink:#E6EAF0;--nx-2:#CBD5E1;--nx-3:#9FB0C3;--nx-ln:#1F2A3C;--nx-bd:#33425A;--nx-hd:#162031;--nx-red:#FF9B8F;--nx-redb:#3A1A17;--nx-amb:#F5B46A;--nx-ambb:#33240F;--nx-gry:#1F2B3D;--nx-grn:#6EE7A0;--nx-grnb:#12301F;--nx-us:#1B4540;--nx-talk:#0F1726}
+.nx button,.nx select{font-family:inherit}
+.nx button:focus-visible,.nx a:focus-visible,.nx select:focus-visible{outline:2px solid var(--nx-p);outline-offset:1px}
+#nxHead{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 4px 0 16px}#nxHead h1{margin:0;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.018em}.nx-called{display:none;color:var(--nx-3)}
+.nx-ib{position:relative;margin-left:auto;width:48px;height:48px;border:0;background:none;color:var(--nx-ink);font-size:22px;cursor:pointer}.nx-on{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:4px;background:var(--nx-red)}
+#tab-ndr.nx>.search{display:none;margin:0 16px 8px !important;border-radius:8px;box-shadow:none;border:1px solid var(--nx-bd);background:var(--card)}#tab-ndr.nx.nx-open>.search{display:flex}
+#nxFilt{display:none;gap:8px;padding:0 16px 8px}.nx-open #nxFilt{display:flex}
+#nxFilt select,#nxFilt button{height:44px;padding:0 12px;border:1px solid var(--nx-bd);border-radius:8px;background-color:var(--card);color:var(--nx-2);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;min-width:0}#nxFilt button[aria-pressed="true"]{border-color:var(--nx-p);background-color:var(--nx-sel);color:var(--nx-p)}
+#nxTabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 4px;border-bottom:1px solid var(--nx-ln);position:relative}#nxTabs::-webkit-scrollbar{display:none}
+#nxTabs button{flex:none;height:48px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--nx-3);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}#nxTabs button[aria-pressed="true"]{color:var(--nx-p);border-color:var(--nx-p);font-weight:600}#nxTabs span{font-weight:400}
+.nx-ctx{padding:12px 16px 0}.nx-ctx button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--nx-p);border-radius:8px;background:var(--nx-sel);color:var(--nx-p);font-size:14px;font-weight:500;cursor:pointer}
+.nx .ob-top{padding:12px 16px 0}
+.nx-cr{display:flex;border-bottom:1px solid var(--nx-ln);background:var(--nx-hd)}.nx-cr a{flex:none;display:flex;align-items:center;justify-content:center;width:56px;min-height:48px;color:var(--nx-p);font-size:22px;text-decoration:none}.nx-cr a:focus-visible{outline:2px solid var(--nx-p);outline-offset:-2px}.nx-cl button{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 0 0 16px;border:0;background:none;color:var(--nx-3);font-size:14px;text-align:left;cursor:pointer}.nx-cl b{color:var(--nx-ink);font-weight:600}.nx-cl em{font-style:normal;font-weight:600;color:var(--nx-red)}.nx-cl button .ti{margin-left:auto}.nx-cl button>*{white-space:nowrap}
+.nx-h{margin:0;padding:24px 16px 8px;font-size:14px;line-height:20px;font-weight:600;color:var(--nx-ink)}.nx-h-asks,.nx-h-noact,.nx-h-noreply{color:var(--nx-red)}.nx-h-stop,.nx-h-back,.nx-h-replied{color:var(--nx-amb)}
+.nx .nx-r .wa-in{align-items:center;gap:0;min-height:96px;padding:8px 4px 8px 16px;background:var(--card) !important}.nx .nx-r:hover .wa-in{filter:none}.nx-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nx-1,.nx-2{display:flex;align-items:center}.nx-1 .num,.nx-2 b{margin-left:auto;padding-left:8px;flex:none;font-weight:600}.nx-1 .num{font-size:14px}.nx-2{color:var(--nx-2)}.nx-2 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-2 b,.nx-old{color:var(--nx-red);font-weight:600}
+.nx-3{color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-3.nx-call,.nx-t .k-w .nx-call{color:var(--nx-p);font-weight:500}.nx-draft{color:var(--nx-red) !important}
+.nx-ref{padding:0;border:0;background:none;color:inherit;font-size:16px;line-height:24px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}.nx-dot{flex:none;display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:4px;background:var(--nx-p)}
+a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;color:var(--nx-p);font-size:22px;text-decoration:none}.nx-r>.wa-in>.nx-m:last-child{margin-right:12px}
+.nx-none{padding:64px 24px;text-align:center;font-size:16px;line-height:24px;color:var(--nx-3)}.nx-none p{margin:0 0 16px}.nx-none button{height:44px;padding:0 16px;border:1px solid var(--nx-bd);border-radius:8px;background:none;color:var(--nx-p);font-size:14px;font-weight:600;cursor:pointer}
+.nx-foot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:16px;font-size:12px;color:var(--nx-3)}.nx-foot button{padding:0;border:0;background:none;color:inherit;font-size:12px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.nx-tot{display:none}
+@media (min-width:1024px){
+  #tab-ndr.nx{display:grid;grid-template-columns:minmax(0,1fr) auto;max-width:none;margin:0;min-height:0;border:1px solid var(--nx-ln);border-radius:12px;overflow:hidden}#tab-ndr.nx[hidden]{display:none}#tab-ndr.nx>*{grid-column:1/-1;min-width:0}
+  #tab-ndr.nx>#ndrBrief{grid-row:1}#tab-ndr.nx>#nxHead,#tab-ndr.nx>.search{grid-row:2}#tab-ndr.nx>#nchips{grid-row:5}#tab-ndr.nx>#ncour{grid-row:6}#tab-ndr.nx>#nlist{grid-row:7}
+  #tab-ndr.nx>#nxHead{grid-column:1;padding:0 24px}.nx-called{display:block}.nx-called2,.nx-ib{display:none}
+  #tab-ndr.nx>.search{display:flex;grid-column:2;align-self:center;width:300px;margin:0 16px 0 0 !important;padding-top:0;padding-bottom:0;height:36px}
+  #tab-ndr.nx>#nxTabs{grid-column:1;grid-row:3;padding:0 12px}#tab-ndr.nx>#nxFilt{display:flex;grid-column:2;grid-row:3;align-items:center;padding:0 16px 0 8px;border-bottom:1px solid var(--nx-ln)}#nxTabs button{height:44px}#nxFilt select,#nxFilt button{height:32px}
+  .nx #nlist{container-type:inline-size}#tab-ndr.nx #nlist section{margin:0;max-width:none}.nx-h{padding:20px 24px 8px}.nx-cl button{padding:0 0 0 24px;min-height:40px}.nx-cr a{min-height:40px}
+  .nx-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px}.nx-t th,.nx-t td{height:40px;padding:0 8px;text-align:left;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--nx-ln)}.nx-t thead th{font-size:12px;font-weight:500;color:var(--nx-3);background:var(--nx-hd)}
+  .nx-t tr>:first-child{padding-left:24px}.nx-t tr>:last-child{padding-right:16px}.nx-t tbody tr{cursor:pointer}.nx-t tbody tr:hover>*{background:var(--nx-hov)}
+  .nx-t .nx-ref{font-size:14px;font-weight:500;color:var(--nx-p)}.nx-t .k-n,.nx-t .k-a,.nx-t .k-m{text-align:right}.nx-t .k-p{text-align:center}
+  .k-o{width:118px}.k-t{width:142px}.k-c{width:84px}.k-n{width:48px}.k-a{width:74px}.k-s{width:170px}.k-m{width:88px}.k-u{width:112px}.k-y{width:104px}.k-h{width:88px}.k-p{width:60px}
+  .nx-t a.nx-call{width:32px;height:28px;margin:0 auto;border:1px solid var(--nx-bd);border-radius:8px;font-size:16px;background:var(--card)}
+  .nx-tag{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:24px;padding:0 8px;border-radius:12px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.nx-tag::before{content:"";flex:none;width:6px;height:6px;border-radius:3px;background:currentColor}
+  .tn-red{color:var(--nx-red);background:var(--nx-redb)}.tn-amber{color:var(--nx-amb);background:var(--nx-ambb)}.tn-grey{color:var(--nx-3);background:var(--nx-gry)}.tn-green{color:var(--nx-grn);background:var(--nx-grnb)}
+  .nx-foot{padding:8px 24px;background:var(--nx-hd)}.nx-tot{display:block;margin-left:auto}
+  .nx-cy{display:none}
+  @container (max-width:1230px){.k-h,.k-c{display:none}}
+  @container (max-width:1020px){.k-u,.k-n,.k-y{display:none}.nx-cy{display:inline}}
+  @container (max-width:760px){.k-a,.k-p{display:none}.k-s{width:150px}}
+  body:has(#tab-ndr.nx:not([hidden])) .wrap,body:has(#tab-ndr.nx:not([hidden])) .top{max-width:1480px}
+  /* a case is open: the list is a narrow column (two-line rows, nothing hidden), the chat takes the rest */
+  body.nx-side{--nxl:clamp(328px,30vw,440px)}
+  body.nx-side .wrap,body.nx-side .top{max-width:none;width:var(--nxl);margin:0;padding-left:16px;padding-right:16px}body.nx-side .top{right:auto}
+  body.nx-side .page{left:calc(232px + var(--nxl));width:auto;box-shadow:none;border-color:var(--nx-ln,var(--line))}
+  body.nx-side #tab-ndr.nx{margin:0;grid-template-columns:auto minmax(0,1fr)}
+  body.nx-side #tab-ndr.nx>#nxHead{padding:0 0 0 16px}body.nx-side .nx-called{display:none}body.nx-side #tab-ndr.nx>.search{width:auto;margin:0 16px !important}
+  body.nx-side #tab-ndr.nx>#nxTabs{grid-column:1/-1;padding:0 8px}body.nx-side #nxTabs button{flex:1 1 auto;height:52px;padding:0 2px;font-size:13px;line-height:18px}body.nx-side #nxTabs button span{display:block}
+  body.nx-side #tab-ndr.nx>#nxFilt{grid-column:1/-1;grid-row:4;padding:8px 16px}body.nx-side #nxFilt select{flex:1}body.nx-side #nxFilt button{flex:none}
+  body.nx-side .nx-h{padding:16px 16px 4px}body.nx-side .nx-cl button{padding-left:16px}body.nx-side .nx-foot{padding:8px 16px}
+  body.nx-side .nx .nx-r .wa-in{min-height:80px;padding:8px 16px;cursor:pointer}body.nx-side .nx-r>.wa-in>.nx-m:last-child{margin-right:0}body.nx-side .nx .nx-r .nx-call:not(.nx-3){display:none}
+  body.nx-side .nx .nx-r:hover .wa-in{background:var(--nx-hov) !important}body.nx-side .nx .nx-r.nx-sel .wa-in,body.nx-side .nx .nx-r.sel .wa-in{background:var(--nx-sel) !important}
+  .nx-pg .cb{max-width:min(82%,560px)}
+}
+@media (min-width:1024px) and (max-width:1279px){body.nx-side #nxTabs button{font-size:12px}body.nx-side #nxFilt select{padding:0 8px;font-size:13px}body.nx-side #nxFilt button{padding:0 8px;font-size:13px}}
+@media (min-width:1024px) and (max-width:1279px){#tab-ndr.nx>#nxTabs{grid-column:1/-1}#tab-ndr.nx>#nxFilt{grid-column:1/-1;grid-row:4;padding:8px 24px}}
 .wa-st{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin:2px 0 10px}.wa-st button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.wa-st .red{color:var(--red);font-weight:600}.wa-groups{display:flex;gap:16px;overflow-x:auto;padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:8px;scrollbar-width:none}.wa-groups::-webkit-scrollbar{display:none}.wa-g{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;flex:none}.wa-g small{font-size:12px;white-space:nowrap}.wa-gr{width:56px;height:56px;border-radius:28px;border:3px solid;box-sizing:border-box;display:flex;align-items:center;justify-content:center}.wa-gr span{width:46px;height:46px;border-radius:23px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}.wa-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.wa-chips::-webkit-scrollbar{display:none}.wa-chips button{flex:none;height:32px;padding:0 12px;border-radius:16px;border:0;background:var(--chip-bg,#F0F2F5);color:var(--muted);font:inherit;font-size:13px;cursor:pointer}.wa-chips button.on{background:#00857A;color:#fff;font-weight:600}.wa-chips b{font-weight:600}:root[data-mode="dark"] .wa-chips button{background:#202C33}:root[data-mode="dark"] .wa-chips button.on{background:#00A884;color:#0B141A}.wa-list{margin:0 -16px}#tab-ndr .wa-chips button:not(.on){background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}#nlist .wa-list{background:var(--card);border-top:1px solid var(--line);padding:6px 0 16px;min-height:calc(100vh - 380px)}#nlist .wa-r:not(.pin) .wa-in{background:var(--card)}.wa-r{position:relative;overflow:hidden;cursor:pointer}.wa-sw{position:absolute;inset:0;background:#1DAA61;color:#fff;display:flex;align-items:center;padding-left:22px;font-size:22px}.wa-in{position:relative;display:flex;gap:12px;padding:10px 16px;background:var(--bg,#fff);transition:transform .15s}.wa-r.pin .wa-in{background:var(--wa-pin,#FFF5F5)}:root[data-mode="dark"] .wa-r.pin .wa-in{background:#2A1A1A}.wa-r:hover .wa-in{filter:brightness(.98)}.wa-av{position:relative;width:50px;height:50px;border-radius:25px;background:#DFE5E7;color:#54656F;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}.wa-av em{position:absolute;right:-2px;bottom:-2px;width:18px;height:18px;border-radius:9px;border:2px solid var(--bg,#fff);color:#fff;font-size:9px;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}.wa-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--line);padding-bottom:10px}.wa-1,.wa-2{display:flex;justify-content:space-between;gap:8px;align-items:center}.wa-1 b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-1 small{font-size:12px;color:var(--muted);flex:none}.wa-1 small.un{color:#1DAA61;font-weight:600}.wa-p{font-size:13.5px;color:var(--ink2,#3B4A54);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-p b{font-weight:600}.wa-n{flex:none;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#1DAA61;color:#fff;font-size:12px;font-style:normal;font-weight:600;display:flex;align-items:center;justify-content:center}.wa-3{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa-red{color:var(--red)}.wa-call{color:#1DAA61}.wa-tk{vertical-align:-1px}.wa-tag{color:var(--amber);font-weight:600}.wa-acts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .page.wa-pg .pg-top{background:#008069;color:#fff;border:0}.page.wa-pg .pg-top .pg-back{color:#fff;background:transparent}.page.wa-pg #pgSub{color:#D1F4EC}.page.wa-pg .pg-t.tap{cursor:pointer;min-width:0}.page.wa-pg #pgSub .ws-now{display:block;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.page.wa-pg #pgSub .ws-now.bad{color:#FFD7D2}.page.wa-pg #pgSub .ws-d{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.page.wa-pg #pgTitle{color:#fff}:root[data-mode="dark"] .page.wa-pg .pg-top{background:#202C33}.pg-av{width:38px;height:38px;border-radius:19px;background:#DFE5E7;color:#54656F;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}.wa-hb{width:44px;height:44px;border:0;background:transparent;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:21px;text-decoration:none;cursor:pointer}.page.wa-pg .pg-body{background:var(--chat-bg,#EFEAE2)}.page.wa-pg .pg-bar{background:#F0F2F5;padding:8px 10px}:root[data-mode="dark"] .page.wa-pg .pg-bar{background:#1F2C33}.wa-bar{display:flex;gap:8px;align-items:center;width:100%}.wa-in2{flex:1;height:44px;border-radius:22px;border:0;background:#fff;color:#667781;font:inherit;font-size:14px;text-align:left;padding:0 16px;cursor:pointer}:root[data-mode="dark"] .wa-in2{background:#2A3942;color:#8696A0}.wa-in2.off{display:flex;align-items:center}.wa-rb,.wa-rb2{width:46px;height:46px;border-radius:23px;border:0;display:inline-flex;align-items:center;justify-content:center;font-size:21px;flex:none;text-decoration:none;cursor:pointer}.wa-rb{background:#008069;color:#fff}.wa-rb2{background:#fff;color:#54656F}:root[data-mode="dark"] .wa-rb2{background:#2A3942;color:#AEBAC1}.wl{align-self:center;margin:6px auto;max-width:88%;width:fit-content;text-align:center;background:#E1F3FB;color:#3B4A54;font-size:12px;padding:5px 10px;border-radius:8px}.wl.bad{background:#FDE8E8;color:#B42318}.wl.warn{background:#FFF1D6;color:#8A4A00}.wl.good{background:#DFF5E3;color:#1D6B36}:root[data-mode="dark"] .wl{background:#182229;color:#AEBAC1}:root[data-mode="dark"] .wl.bad{background:#3A1A1A;color:#F59A8F}:root[data-mode="dark"] .wl.warn{background:#33240F;color:#F5B46A}:root[data-mode="dark"] .wl.good{background:#11301E;color:#7FD49A}.cm.k{justify-content:flex-start}.cm.k .cb{background:#FFF6DA;border-top-left-radius:0}.cm.k .cb-w{color:#8A4A00}:root[data-mode="dark"] .cm.k .cb{background:#3A2F12}:root[data-mode="dark"] .cm.k .cb-w{color:#F5C46A}.cm.nt{justify-content:flex-end}.cm.nt .cb{background:#FFF1C2;border:1px dashed #D9A400}.cm.nt .cb-w{color:#8A4A00}:root[data-mode="dark"] .cm.nt .cb{background:#3A2F12}.page.wa-pg .pg-body{container:chatpg/inline-size}.ptk{padding:12px 14px 6px;border-bottom:1px solid var(--line)}.tkl{position:relative;margin:0;padding:3px 0;list-style:none;max-height:40vh;overflow-y:auto;scrollbar-width:thin}.tkl li{position:relative;display:flex;align-items:center;gap:8px;height:19px;font-size:11.5px;color:var(--text)}.tkl li:before{content:"";position:absolute;left:2.5px;top:-2px;bottom:-2px;width:2px;background:var(--line)}.tkl li.nd{margin-top:3px}.tkl li.er{cursor:pointer;color:var(--muted)}.tkl li.er:before{background:none;border-left:2px dotted var(--muted);width:0}.tkl .d{position:relative;z-index:1;flex:none;width:7px;height:7px;border-radius:50%;background:#B4B2A9}.tkl li.er .d{background:transparent}.tkl li.g .d{background:#1D9E75}.tkl li.d .d{background:#0F6E56}.tkl li.r .d{background:#E24B4A}.tkl li.a .d{background:#EF9F27}.tkl li.n .tx{color:var(--muted)}.tkl li.r .tx{color:var(--red)}.tkl li.a .tx{color:#B45309}.tkl .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tkl .tm{color:var(--muted);font-size:11px;white-space:nowrap}.tkl .tm b{font-weight:600;color:var(--text)}.pcd-dl{color:var(--muted);font-size:11.5px;white-space:nowrap}.rq{display:block;margin:2px 0 4px;padding:5px 8px 6px 10px;border-radius:7px;background:rgba(11,20,26,.05);border-left:4px solid #06CF9C;font-size:12.5px;line-height:1.3;cursor:pointer;max-width:100%;overflow:hidden}.rq b{display:block;font-weight:600;color:#06A07E;font-size:12px}.rq span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#667781;word-break:break-word}.rq.k{border-left-color:#53BDEB}.rq.k b{color:#2E8FC6}.rq-bar{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 6px 6px 8px;border-radius:10px;background:#fff}.rq-bar .rq{flex:1;margin:0;cursor:default}.rq-x{width:30px;height:30px;border:0;border-radius:50%;background:none;color:#8696A0;font-size:18px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}.rq-hit{animation:rqhit 1.4s ease}@keyframes rqhit{0%,40%{box-shadow:0 0 0 3px rgba(6,207,156,.55)}100%{box-shadow:0 0 0 0 rgba(6,207,156,0)}}.vn-fw{display:flex;align-items:center;gap:4px;margin:0 0 2px;font-size:12px;font-style:italic;color:#667781}.vn-fw svg{width:14px;height:14px}.vn-av.hp{background:#F7A64B;color:#fff}.vn-av.hp svg{width:22px;height:22px}.rq-menu{position:fixed;z-index:90;min-width:150px;padding:6px 0;border-radius:12px;background:#fff;box-shadow:0 8px 28px rgba(11,20,26,.22),0 2px 6px rgba(11,20,26,.12)}.rq-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;border:0;background:none;font:inherit;font-size:14px;color:#111B21;text-align:left;cursor:pointer}.rq-menu button:hover{background:#F5F6F6}.rq-menu button.bad{color:#D92D20}.cb.cb-dl{color:#667781;font-style:italic}.cb.cb-dl .ti-ban{font-size:14px;vertical-align:-2px}.rq-menu svg{width:18px;height:18px;color:#54656F}:root[data-mode="dark"] .rq{background:rgba(255,255,255,.06)}:root[data-mode="dark"] .rq span{color:#AEBAC1}:root[data-mode="dark"] .rq-bar,:root[data-mode="dark"] .rq-menu{background:#2A3942}:root[data-mode="dark"] .rq-menu button{color:#E9EDEF}:root[data-mode="dark"] .rq-menu button:hover{background:#202C33}.vr-ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:24px;background:var(--vr-bg,#fff);color:var(--vr-ink,#3B4A54);font-size:15px}.vr-dot{width:10px;height:10px;border-radius:50%;background:#EA0038;flex:none;animation:vrbl 1s ease-in-out infinite}@keyframes vrbl{50%{opacity:.25}}.vr-tm{font-variant-numeric:tabular-nums;min-width:38px}.vr-sl{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;color:#8696A0;font-size:14px;transition:transform .05s}.vr-sl svg{width:16px;height:16px}.vr-wv{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:3px;height:24px;overflow:hidden;min-width:0}.vr-wv i{width:3px;height:3px;border-radius:2px;background:#8696A0;transition:height .09s linear;flex:none}.vr-st{flex:1;color:#8696A0;font-size:14px}.vr-dot.wait{background:#8696A0;animation:none}.vr-mic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.vn-w{touch-action:none}@keyframes vrwv{0%,100%{height:5px}50%{height:20px}}.vr-del{width:38px;height:38px;border:0;background:none;color:#8696A0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.vr-del svg{width:22px;height:22px}.vr-go{width:44px;height:44px;border:0;border-radius:50%;background:#00A884;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}.vr-go svg{width:20px;height:20px}.vr-mic.rec{transform:scale(1.25);background:#EA0038 !important}:root[data-mode="dark"] .vr-ov{--vr-bg:#2A3942;--vr-ink:#E9EDEF}.sv-f{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(0,128,105,.10);color:#00664F;font-size:13px;font-weight:600}.sv-f span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-r{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:left;color:var(--text);cursor:pointer}.sv-a{width:38px;height:38px;border-radius:19px;background:#DFE5E7;color:#54656F;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}.sv-t{flex:1;min-width:0;display:flex;flex-direction:column}.sv-t b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sv-t small{color:var(--muted);font-size:12px}.sv-l{font-size:11px;font-weight:600;color:#008069;background:rgba(0,128,105,.10);padding:3px 8px;border-radius:10px;white-space:nowrap}.sv-r>.ti{color:var(--muted)}:root[data-mode="dark"] .sv-f{color:#7FE0C2}.vn{display:flex;align-items:center;gap:6px;width:272px;max-width:100%;padding:4px 0 0;--vn-bar:#B5C1C8;--vn-on:#53BDEB;--vn-ink:#54656F;--vn-t:#667781;--vn-av:#DFE5E7}.vn-pl{flex:none;width:34px;height:34px;padding:0;border:0;background:none;color:var(--vn-ink);display:flex;align-items:center;justify-content:center;cursor:pointer}.vn-pl svg{width:26px;height:26px}.vn-pl .pa,.vn.on .vn-pl .py{display:none}.vn.on .vn-pl .pa{display:block}.vn.ld .vn-pl svg{display:none}.vn.ld .vn-pl:after{content:"";width:20px;height:20px;border:2.5px solid var(--vn-bar);border-top-color:var(--vn-on);border-radius:50%;animation:vnsp .8s linear infinite}@keyframes vnsp{to{transform:rotate(360deg)}}.vn-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.vn-w{position:relative;display:flex;align-items:center;justify-content:space-between;height:28px;cursor:pointer;touch-action:none;outline:none}.vn-w i{width:2.5px;border-radius:2px;background:var(--vn-bar);flex:none}.vn-w i.p{background:var(--vn-on)}.vn-h{position:absolute;left:0;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--vn-on);pointer-events:none}.vn:not(.heard) .vn-h{background:#00A884}.vn-t{font-size:11px;line-height:1;color:var(--vn-t);font-variant-numeric:tabular-nums}.vn-av{position:relative;flex:none;width:42px;height:42px;margin-left:4px;padding:0;border:0;border-radius:50%;background:var(--vn-av);color:var(--vn-ink);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer}.vn-mic{position:absolute;left:-5px;bottom:-1px;width:18px;height:18px;color:#00A884;display:flex;align-items:center;justify-content:center}.vn-mic svg{width:16px;height:16px}.vn.heard .vn-mic{color:var(--vn-on)}.vn-r{display:none}.vn.on .vn-av{width:42px;height:26px;border-radius:13px;background:var(--vn-t);color:#fff;font-size:12px}.vn.on .vn-i,.vn.on .vn-mic{display:none}.vn.fwd .vn-mic{display:none}.vn.on .vn-r{display:inline}:root[data-mode="dark"] .vn{--vn-bar:#3B4A54;--vn-ink:#AEBAC1;--vn-t:#8696A0;--vn-av:#2A3942}.tkl{overscroll-behavior:contain}.tkl li.er{position:sticky;top:-3px;z-index:2;height:29px;padding-top:3px;background:var(--card)}.tkl li.er .tx{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--brand) 10%,var(--card));border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);font-weight:600;color:var(--brand)}.tkl li.er .tx i{font-size:13px}.tkl-ld li .tx{height:8px;flex:none;border-radius:4px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 40%,var(--card)) 50%,var(--line) 75%);background-size:200% 100%;animation:tkls 1.2s linear infinite}.tkl-ld li .d{background:var(--line)}.tkl-ld .lb{font-size:11px;color:var(--muted);margin:0 0 2px 15px}@keyframes tkls{from{background-position:200% 0}to{background-position:-200% 0}}:root[data-mode="dark"] .tkl li.a .tx{color:#FBBF24}.wa-r.ret-dim .wa-1 b,.wa-r.ret-dim .wa-p{color:var(--muted)}.pcpop-bg{position:absolute;inset:0;z-index:30;background:rgba(17,27,33,.18);animation:pcfade .15s ease}.pcpop{position:absolute;left:10px;right:10px;z-index:31;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(17,27,33,.22),0 2px 6px rgba(17,27,33,.10);padding:2px 14px 8px;overflow-y:auto;transform-origin:top center;animation:pcpop .16s ease}.pcpop .pcd-more{display:block;padding:0}.pcpop-h{display:flex;align-items:center;justify-content:space-between;padding:8px 0 6px;position:sticky;top:0;background:var(--card);z-index:1}.pcpop-h b{font-size:12.5px;font-weight:600}.pcpop-x{border:0;background:var(--bg);color:var(--muted);width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px}.pcd.popped .pcd-chev{transform:rotate(180deg)}@keyframes pcpop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}@keyframes pcfade{from{opacity:0}to{opacity:1}}.wag{display:flex;flex-direction:column}.pcd{position:sticky;top:-10px;z-index:3;margin:-10px -10px 10px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 6px rgba(17,27,33,.06)}.pcd-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 14px;font:inherit;text-align:left;color:var(--text);cursor:pointer}.pcd-1{flex:1;min-width:0;display:flex;flex-direction:column}.pcd-1 b{font-size:12.5px;font-weight:600}.pcd-1>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.pcd-m{color:var(--muted);font-size:11.5px}.pcd-red{color:var(--red);font-weight:600}.pcd-chev{color:var(--muted);font-size:18px;transition:transform .15s}.pcd.open .pcd-chev{transform:rotate(180deg)}.pcd.open{position:relative;top:auto}.pcd-more{display:none;padding:0 14px 6px}.pcd.open .pcd-more{display:block}.pcd-r{display:flex;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.4}.pcd-r>i{color:var(--muted);font-size:14px;margin-top:1px;flex:none;width:14px;text-align:center}.pcd-r>div{flex:1;min-width:0;overflow-wrap:anywhere}.pcd-copy{border:1px solid var(--line);background:var(--card);color:var(--brand);border-radius:8px;font:inherit;font-size:11px;padding:0 7px;margin-left:4px;cursor:pointer}.pcd-warn{display:block;color:var(--amber);font-size:11px;margin-top:1px}.pcd-warn i{margin-right:4px}.pcd-num{font-weight:600}.pcd-acts{display:flex;gap:8px;margin-top:5px}.pcd-r.pcd-ph{align-items:center}.pcd-ph>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pcd-ph .pcd-acts{margin:0 0 0 auto}.pcd-ph .pcd-acts{gap:6px}.pcd-acts a{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:14px;padding:2px 8px;font-size:11px;color:#008069;text-decoration:none}:root[data-mode="dark"] .pcd-acts a{color:#21C063}.pcd-all{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:2px;border:0;border-top:1px solid var(--line);background:none;padding:6px 0 0;font:inherit;font-size:12px;font-weight:600;color:var(--brand);cursor:pointer}@container chatpg (min-width:720px){.wag{flex-direction:row-reverse;align-items:flex-start;gap:14px}.wag>#chBox{flex:1;min-width:0}.pcd{width:310px;flex:none;margin:0;top:0;border:1px solid var(--line);border-radius:14px}.pcd .pcd-more{display:block}.pcd-chev{display:none}.pcd-dl{display:none}.pcd-h{cursor:default;pointer-events:none}}.cnew{display:flex;align-items:center;gap:8px;margin:6px 0}.cnew::before,.cnew::after{content:"";flex:1;height:1px;background:#C8D0D3}.cnew span{font-size:11.5px;color:#0A5B3F;font-weight:600}
 .wa-comp{display:flex;flex-direction:column;gap:8px;width:100%}.wa-cr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.wa-cr::-webkit-scrollbar{display:none}.wa-c{flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid #C8D0D3;background:#fff;color:#111B21;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.wa-c.on{background:#008069;border-color:#008069;color:#fff;font-weight:600}:root[data-mode="dark"] .wa-c{background:#2A3942;border-color:#2A3942;color:#E9EDEF}:root[data-mode="dark"] .wa-c.on{background:#00A884;border-color:#00A884;color:#111B21}.wa-dt input{border:0;background:transparent;font:inherit;font-size:12.5px;color:inherit;width:118px}.wa-in3{flex:1;height:44px;border-radius:22px;border:0;background:#fff;color:#111B21;font:inherit;font-size:15px;padding:0 16px;min-width:0}:root[data-mode="dark"] .wa-in3{background:#2A3942;color:#E9EDEF}.wa-rb[disabled]{opacity:.45}.wa-links{display:flex;gap:16px;justify-content:center;align-items:center}.wa-links button,.wa-links a{background:none;border:0;font:inherit;font-size:12.5px;font-weight:600;color:#0A5B3F;text-decoration:none;cursor:pointer;padding:4px 0}.wa-links #waNote{color:#8A4A00}.wa-links #waClose{color:var(--muted)}.wa-just{font-size:12.5px;color:#0A5B3F;font-weight:600}.wa-prev .cb{background:#FFFDF5!important;border:1.5px dashed #C9A227;color:#3B4A54;opacity:.95}.wa-prev .cb::before{display:none}.wp-h{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#8A6D00;text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}.wp-f{display:block;margin-top:5px;font-size:11.5px;color:#8696A0}:root[data-mode="dark"] .wp-h{color:#E2C15A}.wa-prev .cb-w{color:#54656F!important}
@@ -971,6 +1030,43 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
    an error of the player wraps beside it */
 .cb:has(> .vn + .cb-m){width:292px;box-sizing:border-box;padding-bottom:6px}.cb:has(> .vn + .cb-m) .vn{width:100%}
 .vn + .cb-m{height:11px;margin:-11px 52px 0 0;line-height:11px;pointer-events:none}.vn:has(+ .cb-m) .vn-t{max-width:calc(100% - 112px)}
+/* new NDR screen, the chat (switch New NDR screen) */
+.page.wa-pg.nx-pg{color:var(--nx-ink);font-variant-numeric:tabular-nums}.page.nx-pg button:focus-visible,.page.nx-pg a:focus-visible{outline:2px solid var(--nx-p);outline-offset:-2px}
+:root .page.wa-pg.nx-pg .pg-top{position:relative;z-index:5;background:var(--card);color:var(--nx-ink);gap:0;padding-right:4px;backdrop-filter:none}.page.wa-pg.nx-pg .pg-back,.nx-pg .wa-hb{width:44px;height:44px;border-radius:8px;color:var(--nx-2)}.page.wa-pg.nx-pg #pgTag{display:flex}
+.page.wa-pg.nx-pg #pgTitle{color:var(--nx-ink);font-size:16px;line-height:24px;font-weight:600}.page.wa-pg.nx-pg #pgSub{color:var(--nx-3);font-size:14px;line-height:20px}
+.page.wa-pg.nx-pg .pg-body{background:var(--nx-talk)}.nx-pg .pg-in{max-width:none;padding:0;min-height:100%}
+.nx-top{position:sticky;top:0;z-index:3;background:var(--card);border-bottom:1px solid var(--nx-ln)}.nx-pg .wa-acts{margin:0;padding:0 16px 12px;gap:8px}.nx-pg .wa-acts .btn{height:40px;font-size:14px;border-radius:8px;border:1px solid var(--nx-bd);background:var(--card);color:var(--nx-p);box-shadow:none}
+.nx-pg .pcd{position:static;margin:0;width:auto;border:0;border-radius:0;box-shadow:none;background:none}.nx-pg .pcd-h{display:block;padding:4px 16px 12px;font-size:14px;line-height:20px;color:var(--nx-ink);cursor:pointer;pointer-events:auto}
+.nx-c1{display:flex;align-items:center;gap:8px}.nx-c1 b{font-weight:500}.nx-c1 b:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-pg .pcd-chev{display:block;color:var(--nx-3)}.nx-c2{display:block;color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-pg .pcd .pcd-more{display:none;padding:0 16px 12px}.nx-pg .pcd.open .pcd-more{display:block;max-height:45vh;overflow:auto}.nx-pg .pcd-r{border:0;padding:4px 0;font-size:14px;line-height:20px;color:var(--nx-3)}.nx-pg .pcd-r>i{font-size:18px;width:20px}.nx-pg .pcd-num{font-weight:400}.nx-pg .pcd-m,.nx-pg .pcd-warn{font-size:12px;line-height:16px}
+.nx-pg .pcd-acts a,.nx-pg .pcd-copy{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--nx-bd);border-radius:8px;font-size:14px;color:var(--nx-p)}.nx-pg .pcd-all{border:0;justify-content:flex-start;min-height:40px;font-size:14px;color:var(--nx-p)}
+/* motion of the new chat: short, one direction, off for people who asked for less motion */
+@keyframes nxUp{from{opacity:0;transform:translateY(12px)}}@keyframes nxTurn{from{opacity:0;transform:translateX(28px)}}
+.nx-up .cb{animation:nxUp .2s ease-out}.page.nx-turn{animation:none}.page.nx-turn .pg-body,.page.nx-turn .pg-t{animation:nxTurn .22s ease-out}
+.nx-o .cb img{display:block;max-width:220px;width:100%;border-radius:8px;margin-bottom:4px}.nx-ob{align-self:flex-end;display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--nx-red)}.nx-ob:empty{display:none}.nx-ob button{min-height:40px;padding:0 8px;border:0;background:none;font:500 14px Inter,sans-serif;color:var(--nx-p);cursor:pointer}.nx-o[data-s=bad] .cb-m i{color:var(--nx-red)}.nx-pg .ch-wrap:has(.nx-o) .wl.wt{display:none}
+.nx-nw{position:sticky;bottom:12px;height:0;z-index:2;display:flex;justify-content:center;align-items:flex-end}.nx-nw button{height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--nx-p);color:#fff;font:500 14px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);animation:nxUp .2s ease-out}:root[data-mode="dark"] .nx-nw button{color:#0B1A18}
+@media (prefers-reduced-motion:reduce){.nx-up .cb,.page.nx-turn .pg-body,.page.nx-turn .pg-t,.nx-nw button{animation:none}}
+.page.nx-pg #chBox .ch-wrap{margin:0;padding:8px 16px 16px;background:none}.nx-pg .cd2{margin:16px auto 8px;padding:0;background:none;box-shadow:none;font-size:12px;line-height:16px;font-weight:500;color:var(--nx-3)}
+:root .nx-pg .wl{background:none;color:var(--nx-3);padding:0;margin:8px auto 0;font-size:12px;line-height:16px;max-width:100%}:root .nx-pg .wl.bad{background:none;color:var(--nx-red)}:root .nx-pg .wl.warn{background:none;color:var(--nx-amb)}:root .nx-pg .wl.good{background:none;color:var(--nx-grn)}
+.nx-pg .cm.g{margin-top:4px}.nx-pg .cm .cb::before{display:none}.nx-pg .cb{max-width:82%;box-sizing:border-box;padding:8px 12px;font-size:14px;line-height:20px;color:var(--nx-ink) !important;box-shadow:none !important}
+.nx-pg .cm.c .cb{background:var(--card);border-radius:4px 12px 12px 12px}.nx-pg .cm.u .cb{background:var(--nx-us);border-radius:12px 4px 12px 12px}.nx-pg .cm.g .cb{border-radius:12px !important}:root .nx-pg .cm.k .cb,:root .nx-pg .cm.nt .cb{background:var(--nx-ambb)}.nx-pg .cm.k .cb{border-radius:4px 12px 12px 12px;align-self:flex-start}.nx-pg .cm.nt .cb{border:0;border-radius:12px 4px 12px 12px;align-self:flex-end}
+.nx-pg .cb-w{margin:0;font-size:12px;line-height:16px;font-weight:500;color:var(--nx-3)}:root .nx-pg .cm.k .cb-w,:root .nx-pg .cm.nt .cb-w{color:var(--nx-amb)}.nx-pg .cb-s{font-size:12px;line-height:16px;opacity:1;color:var(--nx-3)}
+.nx-pg .cb-m{float:right;margin:4px 0 0 12px;font-size:12px;line-height:16px;color:var(--nx-3) !important}.nx-pg .cb-m .rd{color:var(--nx-p)}.nx-pg .cb::after{content:"";display:block;clear:both}.nx-pg .vn + .cb-m{float:none;margin:-11px 52px 0 0;line-height:11px}
+.nx-pg .cb-p{background:var(--nx-gry);color:var(--nx-p);border-radius:8px;min-height:44px;padding:0 16px;font-size:14px}.nx-pg .cmore{height:36px;margin:8px auto 0;border-color:var(--nx-bd);border-radius:8px;color:var(--nx-p);font-size:14px}
+.nx-pg .cnew{margin:16px 0 8px;border:0;padding:0;opacity:1}.nx-pg .cnew::before,.nx-pg .cnew::after{background:var(--nx-bd)}.nx-pg .cnew span{color:var(--nx-p);font-size:12px}
+:root .nx-pg .wa-prev .cb{background:transparent !important;border:1px dashed var(--nx-p);opacity:1}.nx-pg .wp-h{color:var(--nx-p) !important;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500}.nx-pg .wp-f{color:var(--nx-3);font-size:12px;line-height:16px}
+:root .page.wa-pg.nx-pg .pg-bar{background:var(--card);padding:8px 16px calc(12px + env(safe-area-inset-bottom))}:root .nx-pg .wa-in2,:root .nx-pg .wa-in3{background:var(--nx-gry);color:var(--nx-ink)}:root .nx-pg .wa-c{background:var(--nx-gry);border-color:transparent;color:var(--nx-ink)}:root .nx-pg .wa-c.on,.nx-pg .wa-rb{background:var(--nx-p);color:#fff}:root[data-mode="dark"] .nx-pg .wa-c.on,:root[data-mode="dark"] .nx-pg .wa-rb{color:#0B1A18}
+.nxb{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}.nxb>*{min-width:0}.nxb .wa-bar{gap:8px;padding:0;margin:0}.nxf{flex:1;min-width:0;width:100%;box-sizing:border-box;height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--nx-gry);color:var(--nx-ink);font-family:inherit;font-weight:400;font-size:16px;line-height:24px;outline:0}.nxf::placeholder{color:var(--nx-3);opacity:1}textarea.nxf{height:auto;min-height:72px;padding:12px 16px;border-radius:16px;resize:none}.nxf:focus-visible{box-shadow:0 0 0 2px var(--nx-p)}
+.nx-ask{text-align:left;color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.nx-go{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:48px;padding:0;border:0;border-radius:24px;background:var(--nx-p);color:#fff;font-size:20px;text-decoration:none;cursor:pointer}[data-mode="dark"] .nx-go{color:#0B1A18}.nx-send b{display:none;font-size:14px;font-weight:600}
+.nx-qt{font-size:12px;line-height:16px;color:var(--nx-3)}.nx-ch{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}.nx-ch .nxc{height:40px;min-width:0}.nx-ch .nxc>span{flex:1;justify-content:center;padding:0 4px;font-size:13px}@media (min-width:900px){.nx-ch{display:flex;flex-wrap:wrap}.nx-ch .nxc>span{padding:0 12px}}.nx-ch.nx-sl{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.nx-sl::-webkit-scrollbar{display:none}.nx-q{align-self:center;flex:none;font-size:14px;color:var(--nx-3)}
+.nxc{position:relative;flex:none;display:flex;align-items:center;height:44px;padding:0;border:0;background:none;font-family:inherit;font-weight:500;font-size:14px;line-height:20px;color:var(--nx-ink);cursor:pointer;white-space:nowrap}.nxc>span{display:flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;background:var(--nx-gry)}.nxc[aria-pressed="true"]>span,.nxc[data-on="true"]>span{background:var(--nx-p);color:#fff}[data-mode="dark"] .nxc[aria-pressed="true"]>span,[data-mode="dark"] .nxc[data-on="true"]>span{color:#0B1A18}.nxc>input{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;padding:0;border:0}
+.nx-ch.nx-sl .nxc>span{padding:0 12px}.nx-an{align-self:flex-start;display:flex;align-items:center;gap:8px;height:40px;margin:-6px 0;padding:0;border:0;background:none;font-family:inherit;font-weight:600;font-size:14px;line-height:20px;color:var(--nx-p);cursor:pointer}.nx-an i{font-size:16px}.nx-ad{display:flex;flex-direction:column;gap:8px}.nx-ad .nxf{flex:none}.nx-tx{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;font-family:inherit;font-weight:500;font-size:14px;line-height:20px;color:var(--nx-p);cursor:pointer}
+.nx-er{font-size:14px;line-height:20px;color:var(--nx-red)}#nxFail button{display:flex;gap:8px;width:100%;min-height:44px;align-items:center;padding:0 16px;border:0;background:var(--nx-redb);color:var(--nx-red);font-family:inherit;font-weight:500;font-size:14px;line-height:20px;text-align:left;cursor:pointer}#nxFail span{flex:1}.nx .nx-fail{color:var(--nx-red);font-weight:500}.nx-pg .nx-clip{display:flex;align-items:center;justify-content:center}
+@media(min-width:900px){.nx-send{padding:0 20px 0 16px}.nx-send b{display:block}}
+/* dark: scroll bars and pickers dark too; the voice player's grey parts readable on the dark bubbles */
+:root[data-mode="dark"]:has(#tab-ndr.nx:not([hidden])){color-scheme:dark}
+.nx-pg .vn-fw{color:var(--nx-3)}.page.nx-pg .vn{--vn-t:var(--nx-3)}:root[data-mode="dark"] .page.nx-pg .vn{--vn-bar:#7F92A8;--vn-ink:#CBD5E1;--vn-av:#33425A}:root[data-mode="dark"] .nx-pg .vn-i,:root[data-mode="dark"] .nx-pg .vn-i *{color:var(--nx-ink) !important}
+.nx-pg .wa-links a,.nx-pg .wa-links:not(:has(button)){display:none}.nx-pg .wa-just{color:var(--nx-p)}
 .rv-st{display:inline-flex;gap:1px;font-size:15px}.rv-tx{margin:8px 0 2px;font-size:14px;line-height:1.5}.rv-m{display:flex;gap:6px;margin-top:8px}.rv-play img.rv-img{max-width:100%;max-height:260px;border-radius:10px;margin-top:8px;cursor:zoom-in}.rv-play audio{width:100%;margin-top:8px}.rv-play video{width:100%;max-height:320px;border-radius:10px;margin-top:8px;background:#000}.rv-pay{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft,#E7F5F2)}.rv-pay .btn{flex:none;width:auto}.rv-ref{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}.rv-ref .btn{flex:none;width:auto}.rv-ref .ti-gift{color:#00857A}.rv-form{margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line)}.rv-form .lb{font-size:12px;color:var(--muted);margin:0 0 6px}.rv-acs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rv-acs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;color:inherit;cursor:pointer;text-align:left}.rv-acs button.on{background:#00857A;border-color:#00857A;color:#fff}.rv-fee{display:flex;align-items:center;gap:8px;margin-bottom:10px}.rv-fee input{width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:inherit}.rv-rep{padding:14px}.rv-rep .rr-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.rv-rep .rr-h button{border:0;background:none;color:inherit;font-size:20px;padding:2px 8px;cursor:pointer}.rv-rep .rr-h button:disabled{opacity:.25;cursor:default}.rv-rep .rr-big{font-size:24px;font-weight:600;margin:6px 0 2px}.rv-rep .rr-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.rv-rep .rr-g div{background:var(--soft,#E7F5F2);border-radius:10px;padding:8px;text-align:center;font-size:12px}.rv-rep .rr-g b{display:block;font-size:16px}.rv-rep .rr-l{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
 .ra-f .lb{font-size:12px;color:var(--muted);margin:12px 0 6px}.ra-f>input,.ra-f>textarea{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:15px}.ra-f>textarea{resize:vertical}.ra-f .inrow input{font-weight:500;font-size:15px}.ra-f .no-pick{width:100%}.ra-st{display:flex;gap:6px}.ra-st button{border:1px solid var(--line);background:var(--card);border-radius:12px;width:46px;height:42px;font-size:22px;color:var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center}.ra-st button.on{color:#E3A008;border-color:#E3A008}.ra-f [data-rm]{margin-top:6px}
 </style>
@@ -1018,7 +1114,10 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
   <section id="tab-ndr" hidden>
     <h1 class="vh">NDR &amp; stuck parcels</h1>
     <div id="ndrBrief" hidden></div>
+    <div id="nxHead" hidden></div>
     <div class="search" style="margin:0 0 10px"><i class="ti ti-search"></i><input id="nq" type="search" placeholder="Tracking ID, order #, phone or name" autocomplete="off"></div>
+    <div id="nxFilt" hidden></div>
+    <div id="nxTabs" role="group" aria-label="Cases" hidden></div>
     <div id="nchips"></div>
     <div id="ncour"></div>
     <div id="nlist"><div class="sk" style="height:170px;margin-bottom:10px"></div><div class="sk" style="height:170px"></div></div>
@@ -1106,6 +1205,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
     <button class="dr-i" id="btnBio" hidden><i class="ti ti-fingerprint"></i>Fingerprint login</button>
     <button class="dr-i" id="btnLock"><i class="ti ti-lock"></i>App lock · Off</button>
     <button class="dr-i" id="btnMode"><i class="ti ti-moon"></i>Dark mode</button>
+    <button class="dr-i" id="btnNdrNew" hidden><i class="ti ti-flask"></i><span>New NDR screen: off</span></button>
     <button class="dr-i" id="btnInstall" hidden><i class="ti ti-download"></i>Install app</button>
   </div>
   <button class="dr-i" id="btnOut"><i class="ti ti-logout"></i>Log out</button>
@@ -1507,6 +1607,7 @@ function applyPerms() {
   document.querySelectorAll('[data-rep]').forEach(function (b) {
     b.hidden = b.getAttribute('data-rep') === 'escalations' ? !can('ndr.view') : !(can('reports.view') && can('home.view'));
   });
+  el('btnNdrNew').hidden = !(PERMS && can('roles.manage') && can('ndr.view')); ndrNewLabel();
   el('btnDispatch').hidden = !can('parcels.view');
   el('btnNewOrder').hidden = !can('orders.create');
   el('btnLeads').hidden = !can('orders.create');
@@ -1585,7 +1686,8 @@ function phoneText(s) { var d = phoneDigits(s); return /^92\d{10}$/.test(d) ? '0
 // The Update form never opens by itself after a call (user 2026-11-09). The call is remembered: opening that case's form
 // within 30 minutes counts as this call (openNdrForm).
 var lastCall = null;
-document.addEventListener('click', function (e) { var a = e.target.closest('[data-call]'); if (a) lastCall = { cn: a.getAttribute('data-call'), t: Date.now() }; });
+document.addEventListener('click', function (e) { var a = e.target.closest('[data-call]'); if (!a) return; lastCall = { cn: a.getAttribute('data-call'), t: Date.now() };
+  if (ndrNew() && NX_WRITE && a.closest('#pgBar') && NX_WRITE.cn === lastCall.cn) setTimeout(function () { if (el('nxAsk')) waCompose(lastCall.cn); }, 300); });
 function trackBtn(cn, url) {
   if (!cn) return '';
   if (url) TRACK_URL[cn] = url;
@@ -1855,7 +1957,8 @@ function openParcel(key, given) {
     openPage({ title: 'Parcel', body: '<div class="sk" style="height:220px"></div>' });
     return api('getAppParcels', [{ token: TOKEN }], function (d) { P.data = d; snap('parcels', d); openParcel(key); });
   }
-  if (!p) { if (!el('page').hidden && el('pgTitle').textContent === 'Parcel') closePage(); toast('Parcel not found'); return; }
+  if (!p) { if (!el('page').hidden && el('pgTitle').textContent === 'Parcel') closePage(); toast('Parcel not found'); if (NX_SIDE) markRow(''); return; }
+  if (curTab === 'ndr' && ndrNew()) { N.openCn = key; nxMark(key); } // a finished case beside the new list: its row is the coloured one
   var s = STAGE[p.stage] || ['', 'var(--line)'];
   var cash = C.data && (C.data.parcels || []).filter(function (x) { return p.cn && x.cn === p.cn; })[0];
   var ndr = N.data && (N.data.cases || []).filter(function (x) { return p.cn && x.cn === p.cn; })[0];
@@ -2147,6 +2250,7 @@ addEventListener('keydown', function (e) {
 function pageLock() {
   var side = DESK.matches && !el('page').hidden; // desktop: the parcel page sits beside the list, the list keeps scrolling
   document.body.classList.toggle('pp-side', side);
+  nxSideSet(side && curTab === 'ndr' && ndrNew());
   var open = el('drawer').classList.contains('show') || el('overlay').classList.contains('show') || !el('menuBd').hidden || (!el('page').hidden && !side) ||
     ['login', 'profbox', 'pinbox', 'scanner'].some(function (id) { return !el(id).hidden; });
   document.body.classList.toggle('locked', open);
@@ -3367,6 +3471,7 @@ function loadParcels(fresh) {
     if (curTab === 'home' && H.data) renderHome(H.data);
     if (had) newPill((d.parcels || []).filter(function (p) { return !had.has(p.id); }).length, 'parcel', 'parcels');
     if (curTab === 'parcels') renderParcels();
+    if (curTab === 'ndr' && N.data && ndrNew()) renderNdr(); // what is left to collect comes from here
   });
 }
 function renderParcels() {
@@ -3663,7 +3768,8 @@ function noActTicket(t) { return !!t && /^🔁/.test(String(t.result || '')); }
 var badgeSeenNew = 0;
 function updateBadge() {
   var b = el('badge'); if (!N.data || !N.data.cases) return;
-  var todo = N.data.cases.filter(ndrCounts).length, fresh = curTab === 'ndr' ? 0 : newCases().length;
+  var todo = N.data.cases.filter(ndrNew() ? function (c) { return nxPlace(c)[0] === 'call'; } : ndrCounts).length, // new list: the same number as its To call tab
+    fresh = curTab === 'ndr' ? 0 : newCases().length;
   // the number is always "to do"; new cases make it pop once
   if (fresh > badgeSeenNew) { b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); }
   badgeSeenNew = fresh;
@@ -3677,7 +3783,7 @@ function loadNdr(fresh) {
     // sound / pill only for a parcel that was not on the NDR list at all before (user 2026-10-27: a case leaving the list
     // or an old case changing its type, e.g. attempt → return started, must not ring)
     var before = N.data && N.data.cases ? N.data.cases.map(function (c) { return c.cn; }) : null;
-    N.data = d; snap('ndr', d);
+    N.data = nxKeep(d); snap('ndr', d);
     var fr = newCases();
     var added = before ? fr.filter(function (c) { return before.indexOf(c.cn) === -1; }) : [];
     if (added.length && !newPill(added.length, 'case', 'ndr')) alertNew(added[0]);
@@ -3698,7 +3804,7 @@ function loadChats(force) {
     try { localStorage.setItem('ehv_ndrchats', JSON.stringify(CHATS)); } catch (e) {}
   }, function () { CHATS_AT = 0; });
 }
-function chatPut(cn, r) { if (!CHATS) CHATS = {}; CHATS[cn] = { events: (r.events || []).slice(0, 60), courier: r.courier, track: r.track || (CHATS[cn] || {}).track }; try { localStorage.setItem('ehv_ndrchats', JSON.stringify(CHATS)); } catch (e) {} }
+function chatPut(cn, r) { if (!CHATS) CHATS = {}; CHATS[cn] = { events: (r.events || []).slice(0, 60), courier: r.courier, track: r.track || (CHATS[cn] || {}).track, courierSeen: r.courierSeen || (CHATS[cn] || {}).courierSeen }; try { localStorage.setItem('ehv_ndrchats', JSON.stringify(CHATS)); } catch (e) {} }
 function alertNew(c) {
   toast('🔔 New case: ' + c.type);
   try { navigator.vibrate && navigator.vibrate(c.priority === '1' ? [200, 100, 200, 100, 300] : [150]); } catch (e) {}
@@ -3993,13 +4099,14 @@ function courierPulse() {
 }
 function renderNdr() {
   if (!N.data) return;
+  if (ndrShell()) { renderNdrNew(); drawNextBar(); ackInit(); return saveFilters(); }
   var cs = N.data.cases || [], seen = seenSet(), now = Date.now();
   // From a Home to-do line: only that kind of case (chip with ✕ clears it).
   var typed = N.type ? cs.filter(function (c) { return caseType(c) === N.type; }) : cs;
   el('nchips').innerHTML = N.last ? '<div class="fbar"><button class="pbtn ctx" data-fx="n"><span>On their last try</span><i class="ti ti-x"></i></button></div>' : N.type ? '<div class="fbar"><button class="pbtn ctx" data-fx="n"><span>' + esc(NDR_TYPES[N.type] || N.type) + '</span><i class="ti ti-x"></i></button></div>' : '';
   // score: saved in the last 7 days, oldest case nobody called yet, parcels on their last try
   var wk = N.data.week || { saved: 0, done: 0 };
-  var last = typed.filter(function (c) { return c.attempts && triesLeft(c) <= 1 && caseType(c) !== 'premature' && caseType(c) !== 'rto' && !c.watch; }).length;
+  var last = typed.filter(ndrLastTry).length;
   // calls today: cases called since midnight (Pakistan) vs cases that still need a call now (New + Call again)
   var today0 = Date.parse(pkDay(new Date()) + 'T00:00:00+05:00');
   var doneToday = cs.filter(function (c) { return c.lastCallMs >= today0; }).length;
@@ -4035,7 +4142,7 @@ function renderNdr() {
   el('ncour').innerHTML = ndrWaHead(typed, by, doneToday, wk, last) + (obars && !pageOnly() ? '<div class="ob-top">' + obars + '</div>' : '');
   // search: tracking ID, order #, phone (any way it is written) or name — across all tabs
   if (N.last) {
-    var lt = typed.filter(function (c) { return c.attempts && triesLeft(c) <= 1 && caseType(c) !== 'premature' && caseType(c) !== 'rto' && !c.watch; })
+    var lt = typed.filter(ndrLastTry)
       .sort(function (a, b) { return ndrRank(a) - ndrRank(b) || (b.hours || 0) - (a.hours || 0); });
     el('nlist').innerHTML = lt.length ? '<div class="wa-list">' + lt.map(function (c) { return waRow(c, false); }).join('') + '</div>' : '<div class="card empty"><i class="ti ti-circle-check"></i>No parcel is on its last try</div>';
     return saveFilters();
@@ -4176,10 +4283,9 @@ function waInit(n) { var p = String(n || '?').trim().split(/\s+/); return ((p[0]
 function waMine(c) { var me = String(typeof USER === 'string' ? USER : '').trim().toLowerCase().split(/\s+/)[0]; return !!me && String(c.handler || '').toLowerCase().indexOf(me) !== -1; }
 function waUnread(c) { var t = ticketOf(c), sl = ndrSlot(c)[1]; return isNewCase(c) || (sl === 'replied' && !(chatSeenAll()[c.cn])); }
 function ndrWaHead(typed, by, doneToday, wk, last) {
-  var cs = (N.data && N.data.couriers) || {}, now = Date.now();
+  var cs = (N.data && N.data.couriers) || {};
   var groups = Object.keys(cs).map(function (name) {
-    var tk = cs[name].tickets || {}, wait = 0, old = 0;
-    Object.keys(tk).forEach(function (cn) { var t = tk[cn]; if (noActTicket(t) || !/Sheet/.test(t.channel || '') || /Done/.test(t.result || '') || /^✅ Amal hua/.test(t.result || '')) return; if ((t.status || t.reply) && !t.reopen) return; wait++; if (t.sentMs && now - t.sentMs >= 86400000) old++; });
+    var w = courWaiting(name), wait = w.wait, old = w.old;
     var col = WA_COL[name] || '#54656F';
     return '<button type="button" class="wa-g" data-wag="' + esc(name) + '"><span class="wa-gr" style="border-color:' + (old ? 'var(--red)' : wait ? '#25D366' : 'var(--line)') + '"><span style="background:' + col + '">' + esc(String(name).slice(0, 2).toUpperCase()) + '</span></span>' +
       '<small>' + esc(name) + '<span class="wa-gs">' + (wait ? wait + ' waiting' : 'all answered') + (old ? ' · <b>' + old + ' late</b>' : '') + '</span></small></button>';
@@ -4287,7 +4393,8 @@ function waActions(c) {
   var sl = ndrSlot(c)[1], t = ticketOf(c), k = caseType(c), a = [];
   if (!can('ndr.work')) return a;
   a.push(['rec', c.cn, 'pencil', 'Update · what the customer said']);
-  if ((sl === 'stalled' || sl === 'transit') && c.watch) a.push(['late', c.cn, 'clock-exclamation', 'Ask ' + c.courier + ' · late delivery']);
+  if ((sl === 'stalled' || sl === 'transit') && c.watch) a.push(['late', c.cn, 'clock-exclamation', ndrNew() ? 'Ask ' + c.courier + ' where it is' : 'Ask ' + c.courier + ' · late delivery']);
+  if (ndrNew()) return a; // new screen: the rest is a message or an answer in the box
   if ((k === 'premature' || k === 'rto') && !(t && t.type === 'stop') && (N.data.couriers[c.courier] || {}).page) a.push(['stopret', c.cn, 'hand-stop', 'Stop the return']);
   if (sl === 'noact' && t) { a.push(['again', t.id, 'repeat', 'Send again to ' + c.courier]); a.push(['ret', c.cn, 'arrow-back-up', 'Let it return']); }
   return a;
@@ -4338,7 +4445,580 @@ function draftText(cn) {
   var w = String(d.st.words || '').trim(), a = (WA_ANS.filter(function (x) { return x[0] === d.st.ans; })[0] || [])[1];
   return w || (a ? String(a).replace(/<[^>]*>/g, '') : '') || 'not sent';
 }
+// ---------- new NDR screen, part 1: the list (2026-12-25; plan docs/research/ordi-ndr-build-plan-2026-12-25.md) ----------
+// Only with the switch (ndrNew). Whose turn a case is stays ndrSlot's / ndrView's rule: nxPlace only gives the tab and the
+// heading, nxRow the words of one row, nxShown what the search and filters leave; the drawing comes after them.
+var NX = { tab: 'call', cour: '', mine: false, open: false };
+var NX_TABS = [['call', 'To call'], ['courier', 'Courier'], ['wait', 'Waiting'], ['ret', 'Returning'], ['done', 'Done today']];
+var NX_GH = { call: [['stop', 'Return started'], ['back', 'Call back'], ['new', 'New']],
+  courier: [['asks', 'Courier asks you'], ['replied', 'Courier replied'], ['noact', 'Replied, nothing done'], ['noreply', 'No answer'], ['late', 'Late'], ['ready', 'In the courier list']] };
+var NX_EMPTY = { call: 'Nobody to call right now', courier: 'Nothing to decide for the couriers', wait: 'Nothing is waiting', ret: 'No parcel on its way back', done: 'No case closed today yet' };
+// the courier asks deliver again or return (Trax "Shipper Advise Requested") and we have not answered since
+function nxAsks(c) { var t = ticketOf(c); return !!c.scan && /shipper advi[sc]e/i.test(c.scan.raw || '') && !(t && t.sentMs && t.sentMs > c.scan.ms); }
+// we spoke last and it is under 24 h ago: the courier's turn, whatever the query on their page is called (owner 2026-12-25:
+// with the courier we only talk, no urgent, no kinds). NX_TOLD = a message just sent from this phone
+var NX_TOLD = {};
+function nxTold(c) {
+  var t = ticketOf(c), ours = t && t.channel && (!(t.status || t.reply) || t.reopen) ? Math.max(t.usMs || 0, t.sentMs || 0) : 0;
+  return Math.max(NX_TOLD[c.cn] || 0, ours) > Date.now() - 86400000;
+}
+function nxPlace(c) {
+  if (c.returning) return ['ret', 'ret'];
+  var v = ndrView(c), g = v[1];
+  if (v[0] === 'closed') return ['done', g];
+  if (v[0] === 'wait') return ['wait', g];
+  if (/^(replied|noact|noreply|new)$/.test(g) && nxTold(c)) return ['wait', 'told'];
+  var tk = g === 'new' && ticketOf(c); // never called, but we wrote to the courier: the talk is with them
+  if (tk && /Sheet/.test(tk.channel || '') && !/^(proof|claim|retlate)$/.test(tk.type)) return ['courier', tk.status || tk.reply ? 'replied' : 'noreply'];
+  if (g === 'premature' || g === 'rtostop') return ['call', 'stop'];
+  if (g === 'new' || g === 'again') return nxAsks(c) ? ['courier', 'asks'] : ['call', g === 'new' ? 'new' : 'back'];
+  if (g === 'stop') return ['wait', 'stop']; // asked: it waits for the courier; no answer in 24 h = noreply, back in Courier
+  if (g === 'stalled' || g === 'transit') return ['courier', 'late'];
+  return ['courier', g];
+}
+// what the courier still collects: the order's total less an advance (the parcels list knows it)
+function nxDue(c, due) { var d = due[c.cn]; return d == null ? Number(c.cod) || 0 : d; }
+function nxDueMap() { var m = {}; ((P.data && P.data.parcels) || []).forEach(function (p) { if (p.cn && p.adv) m[p.cn] = Math.max(0, Number(p.due) || 0); }); return m; }
+// one row: why = the courier's reason, st / tone = the state, sub = the phone's third line
+function nxRow(c, due) {
+  var pl = nxPlace(c), g = pl[1], t = ticketOf(c), said = t ? [t.status, t.reply].filter(Boolean).join(' – ') : '', d = nxDue(c, due);
+  var why = c.watch ? lateText(c.type) : niceReason(c.reason || c.courierStatus) || c.courierStatus || 'Delivery failed', st = '', tone = 'grey', sub = '';
+  why = why.charAt(0).toUpperCase() + why.slice(1);
+  if (g === 'stop' && pl[0] === 'call') { st = 'Return started'; tone = 'amber'; }
+  else if (g === 'back') { st = c.sent === 'Attempt failed' ? 'Failed again' : c.callBack ? 'Call back now' : 'Call again'; tone = 'amber'; }
+  else if (g === 'asks') { st = 'Deliver or return?'; tone = 'red'; sub = 'Deliver again or return it?'; }
+  else if (g === 'replied') { st = 'Courier replied'; tone = 'amber'; sub = said; }
+  else if (g === 'noact') { st = 'Replied, nothing done'; tone = 'red'; sub = said || st; }
+  else if (g === 'noreply') { st = /Escalated/.test(t && t.result || '') ? 'No answer 48 h' : 'No answer 24 h'; tone = 'red'; }
+  else if (g === 'late' && pl[0] === 'courier') { st = 'Late'; tone = 'amber'; sub = why; }
+  else if (g === 'ready') st = 'Not sent yet';
+  else if (g === 'later') st = 'Call back ' + cbAt(c.callBack);
+  else if (g === 'wait') st = c.callBack ? 'Call back ' + cbAt(c.callBack) : c.lastCallMs && /no answer|phone off/i.test(c.outcome || '') ? 'Call again ' + pkTime(c.lastCallMs + CALL_AGAIN_HOURS * 3600000) : 'Called';
+  else if (g === 'return') st = 'Coming back';
+  else if (/^(told|reattempt|late|check|stop)$/.test(g)) st = 'Waiting for ' + (c.courier || 'the courier');
+  if (g === 'ret') {
+    st = nxTold(c) ? 'Waiting for ' + (c.courier || 'the courier') : t && t.type === 'stop' ? (said ? 'Courier replied' : 'No answer 24 h') : c.early ? 'Returned early' : c.wanted ? 'Customer wanted it' : 'On its way back';
+    tone = c.early || c.wanted ? 'red' : 'grey'; sub = said || st;
+  }
+  var by = (N.data.calling || {})[c.cn], bad = NX_FAIL[c.cn] || nxOutBad(c.cn), dr = NX_SAVE[c.cn] ? '' : draftText(c.cn), old = (pl[0] === 'call' || pl[0] === 'courier') && c.hours >= 24;
+  return { cn: c.cn, ref: c.ref || c.cn, cour: c.courier || '', why: why, st: st, tone: tone, tab: pl[0], group: g,
+    // someone on the phone with this customer, or an answer typed and not sent, comes before everything else
+    sub: bad ? 'Not saved, open and send again' : by ? by.by.split(' ')[0] + ' is calling' : dr ? 'Draft: ' + dr : sub || (pl[0] === 'call' ? why : st), note: bad ? 'fail' : by ? 'call' : dr ? 'draft' : '',
+    tries: c.attempts || 0, hours: c.returning ? 0 : c.hours || 0, old: old, due: d, prepaid: !d && due[c.cn] != null, name: cleanName(c.name), city: shortCity(c.city),
+    own: String(c.handler || '').split(' ')[0], phone: c.phone || '', fresh: !c.returning && waUnread(c), closed: false };
+}
+function nxClosedRow(x) {
+  var ok = x.final === 'DELIVERED', st = ok ? 'Delivered' : x.final === 'RTO_DELIVERED' ? 'Returned' : /^RTO/.test(x.final) ? 'Returning' : x.final || 'Closed';
+  return { cn: x.cn, ref: x.ref || x.cn, cour: x.courier || '', why: x.outcome && !/^Not called/.test(x.outcome) ? x.outcome : 'Not called', st: st, tone: ok ? 'green' : 'grey', tab: 'done', group: 'done', sub: st + ', ' + x.at, note: '',
+    tries: x.attempts || 0, hours: (x.days || 0) * 24, old: false, due: x.cod || 0, prepaid: false, name: cleanName(x.name), city: shortCity(x.city), own: String(x.by || '').split(' ')[0], phone: '', fresh: false, closed: true };
+}
+function ndrLastTry(c) { return c.attempts && triesLeft(c) <= 1 && caseType(c) !== 'premature' && caseType(c) !== 'rto' && !c.watch; }
+// every row the filters leave, in its order, per tab. f = { cour, mine, last, type, q }
+function nxShown(f) {
+  var d = N.data, only = f.type || f.last, on = {}, due = nxDueMap(), out = { call: [], courier: [], wait: [], ret: [], done: [] };
+  var keep = function (c) { return (!f.cour || c.courier === f.cour) && (!f.mine || waMine({ handler: c.handler || c.by })) && (!f.q || shHit(shHay([c.ref, c.cn, c.name, c.city, c.phone]), f.q)); };
+  var gi = function (r) { return (NX_GH[r.tab] || []).map(function (g) { return g[0]; }).indexOf(r.group); };
+  (d.cases || []).slice().sort(function (a, b) { return ndrRank(a) - ndrRank(b) || triesLeft(a) - triesLeft(b) || (b.hours || 0) - (a.hours || 0); }).forEach(function (c) {
+    on[c.cn] = 1;
+    if (keep(c) && (!f.type || caseType(c) === f.type) && (!f.last || ndrLastTry(c))) { var r = nxRow(c, due); out[r.tab].push(r); }
+  });
+  if (!only) {
+    (d.returning || []).forEach(function (c) { if (!on[c.cn] && keep(c)) out.ret.push(nxRow(c, due)); });
+    (d.closed || []).forEach(function (x) { if (!on[x.cn] && keep(x)) out.done.push(nxClosedRow(x)); });
+  }
+  ['call', 'courier'].forEach(function (k) { out[k] = out[k].map(function (r, i) { return [r, i]; }).sort(function (a, b) { return gi(a[0]) - gi(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); });
+  return out;
+}
+// what a courier still has to answer on its page: { wait, old = over 24 h }
+function courWaiting(name) {
+  var tk = ((N.data.couriers || {})[name] || {}).tickets || {}, now = Date.now(), o = { wait: 0, old: 0 };
+  Object.keys(tk).forEach(function (cn) { var t = tk[cn]; if (noActTicket(t) || !/Sheet/.test(t.channel || '') || /Done/.test(t.result || '') || /^✅ Amal hua/.test(t.result || '')) return; if ((t.status || t.reply) && !t.reopen) return; o.wait++; if (t.sentMs && now - t.sentMs >= 86400000) o.old++; });
+  return o;
+}
+// --- drawing ---
+function nxMoney(r) { return r.prepaid ? 'Prepaid' : r.due ? rs(r.due) : ''; }
+function nxAge(r) { return r.hours < 1 ? '' : r.hours < 48 ? Math.round(r.hours) + ' h' : Math.floor(r.hours / 24) + ' d'; }
+function nxDot(r) { return r.fresh ? '<i class="nx-dot" role="img" aria-label="New"></i>' : ''; }
+// a late parcel is the courier's to trace: calling the customer does nothing (owner 2026-11-15)
+function nxCall(r) { return r.phone && !(r.tab === 'courier' && r.group === 'late') ? '<a class="nx-call" data-call="' + esc(r.cn) + '" href="' + telHref(r.phone) + '" aria-label="Call ' + esc(r.name || r.ref) + '"><i class="ti ti-phone"></i></a>' : ''; }
+function nxAttr(r, cls) { return ' class="' + cls + (r.closed ? '' : ' wa-r') + (N.openCn === r.cn ? ' nx-sel' : '') + '" ' + (r.closed ? 'data-p' : 'data-wacn') + '="' + esc(r.cn) + '"'; }
+function nxPhoneRow(r) {
+  return '<div' + nxAttr(r, 'nx-r') + '>' + (r.closed ? '' : '<div class="wa-sw"><i class="ti ti-phone"></i></div>') + '<div class="wa-in"><div class="nx-m">' +
+    '<div class="nx-1"><button type="button" class="nx-ref">' + esc(r.ref) + '</button>' + nxDot(r) + '<span class="num">' + nxMoney(r) + '</span></div>' +
+    '<div class="nx-2"><span>' + esc(r.cour + ' ' + r.cn) + '</span>' + (r.old ? '<b class="num">' + nxAge(r) + '</b>' : '') + '</div>' +
+    '<div class="nx-3' + (r.note ? ' nx-' + r.note : '') + '">' + esc([r.sub, r.city].filter(Boolean).join(', ')) + '</div></div>' + nxCall(r) + '</div></div>';
+}
+var NX_COLS = [['o', 'Order'], ['t', 'Tracking'], ['c', 'Courier'], ['w', 'Reason'], ['n', 'Tries'], ['a', 'Open for'], ['s', 'Status'], ['m', 'COD'], ['u', 'Customer'], ['y', 'City'], ['h', 'Handled by'], ['p', 'Call']];
+// computer: the wide table only while no case is open; beside an open one the list is a column of phone rows
+var NX_SIDE = false;
+function nxWide() { return DESK.matches && !NX_SIDE; }
+function nxSideSet(on) {
+  if (on === NX_SIDE) return;
+  NX_SIDE = on; document.body.classList.toggle('nx-side', on);
+  if (N.data && ndrNew()) { renderNdr(); if (on) nxMark(N.openCn); }
+}
+// the open case is coloured in the list and scrolled into sight
+function nxMark(cn) {
+  if (!NX_SIDE) return; var hit = null;
+  el('nlist').querySelectorAll('.nx-r').forEach(function (r) { var me = (r.getAttribute('data-wacn') || r.getAttribute('data-p')) === cn; r.classList.toggle('nx-sel', me); if (me) hit = r; });
+  if (!hit) return;
+  var b = hit.getBoundingClientRect(), top = el('top').offsetHeight + 8;
+  if (b.top < top || b.bottom > innerHeight - 8) window.scrollBy({ top: b.top - top - (innerHeight - top) / 3 });
+}
+function nxTable(rows) {
+  return '<table class="nx-t"><thead><tr>' + NX_COLS.map(function (c) { return '<th scope="col" class="k-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
+    var td = { t: esc(r.cn), c: esc(r.cour), w: (r.note ? '<span class="nx-' + r.note + '">' + esc(r.sub) + '</span>' : esc(r.why)) + (r.city ? '<span class="nx-cy">, ' + esc(r.city) + '</span>' : ''), n: r.tries || '', a: nxAge(r), m: nxMoney(r), u: esc(r.name), y: esc(r.city), h: esc(r.own), p: nxCall(r),
+      s: r.st ? '<span class="nx-tag tn-' + r.tone + '">' + esc(r.st) + '</span>' : '' };
+    return '<tr' + nxAttr(r, 'nx-tr') + '>' + NX_COLS.map(function (c) { var k = c[0];
+      return k === 'o' ? '<th scope="row" class="k-o"><button type="button" class="nx-ref">' + esc(r.ref) + '</button>' + nxDot(r) + '</th>'
+        : '<td class="k-' + k + (k === 'a' && r.old ? ' nx-old' : '') + '"' + (/[wsuty]/.test(k) ? ' title="' + esc({ w: r.note ? r.sub : r.why, s: r.st, u: r.name, t: r.cn, y: r.city }[k]) + '"' : '') + '>' + td[k] + '</td>'; }).join('') + '</tr>';
+  }).join('') + '</tbody></table>';
+}
+function nxRows(rows) { return nxWide() ? nxTable(rows) : rows.map(nxPhoneRow).join(''); }
+// headings only when there are two or more; the wide table says it in its Status column
+function nxGroups(tab, rows) {
+  var gs = (NX_GH[tab] || []).map(function (g) { return [g, rows.filter(function (r) { return r.group === g[0]; })]; }).filter(function (x) { return x[1].length; });
+  if (nxWide() || gs.length < 2) return nxRows(rows);
+  return gs.map(function (x) { return '<section><h2 class="nx-h nx-h-' + x[0][0] + '">' + x[0][1] + '</h2>' + nxRows(x[1]) + '</section>'; }).join('');
+}
+// a part of the page is written only when it changed: an open courier list or a scrolled tab row is left alone
+function nxPut(id, html) { var e = el(id); if (e._nx !== html || !e.firstChild) { e.innerHTML = html; e._nx = html; } }
+function renderNdrNew() {
+  var q = String(N.q || '').toLowerCase().trim(), f = { cour: NX.cour, mine: NX.mine, last: !!N.last, type: N.type || '', q: '' };
+  var all = nxShown(f), n = function (k) { return all[k].length; };
+  if (N.scrollOnce) { N.scrollOnce = false; NX.tab = (NX_TABS.filter(function (t) { return n(t[0]); })[0] || ['call'])[0]; }
+  var today0 = Date.parse(pkDay(new Date()) + 'T00:00:00+05:00'), called = (N.data.cases || []).filter(function (c) { return c.lastCallMs >= today0; }).length + ' called today';
+  var wk = N.data.week || {}, on = !!(NX.cour || NX.mine || N.last), panel = NX.open || !!q;
+  el('tab-ndr').classList.toggle('nx-open', panel);
+  nxPut('nxHead', '<h1>NDR</h1><span class="nx-called">' + called + '</span><button type="button" class="nx-ib" data-nx="panel" aria-label="Search and filters" aria-expanded="' + panel + '"><i class="ti ti-search"></i>' + (on ? '<i class="nx-on"></i>' : '') + '</button>');
+  var cs = Object.keys(N.data.couriers || {}).concat((N.data.cases || []).map(function (c) { return c.courier; })).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
+  nxPut('nxFilt', (cs.length > 1 ? '<select id="nxCour" aria-label="Courier"><option value="">All couriers</option>' + cs.map(function (x) { return '<option' + (x === NX.cour ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
+    '<button type="button" data-nx="mine" aria-pressed="' + NX.mine + '">Only mine</button><button type="button" data-nx="last" aria-pressed="' + !!N.last + '">Last try</button>');
+  nxPut('nxTabs', NX_TABS.map(function (t) { return '<button type="button" data-nxt="' + t[0] + '" aria-pressed="' + (!q && NX.tab === t[0]) + '">' + t[1] + ' <span class="num">' + n(t[0]) + '</span></button>'; }).join(''));
+  nxPut('nchips', N.type ? '<div class="nx-ctx"><button type="button" data-fx="n">' + esc(NDR_TYPES[N.type] || N.type) + '<i class="ti ti-x" aria-label="Show all"></i></button></div>' : '');
+  // the couriers, one line each, only where they are the work
+  var bars = outboxBars(), cl = q || NX.tab !== 'courier' ? '' : Object.keys(N.data.couriers || {}).filter(function (x) { return !NX.cour || x === NX.cour; }).map(function (x) {
+    var w = courWaiting(x);
+    return '<div class="nx-cr"><button type="button" data-wag="' + esc(x) + '"><b>' + esc(x) + '</b><span>' + (w.wait ? w.wait + ' waiting' : 'All answered') + '</span>' + (w.old ? '<em>' + w.old + ' over 24 h</em>' : '') + '<i class="ti ti-chevron-right"></i></button>' +
+      (can('ndr.work') && shW(x) === 'page' && courierSheetLink(x) ? '<a data-shsh="' + esc(x) + '" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(pageMessage(x)) + '" aria-label="Send the ' + esc(x) + ' page link on WhatsApp" title="Send the page link on WhatsApp"><i class="ti ti-brand-whatsapp"></i></a>' : '') + '</div>';
+  }).join('');
+  nxPut('ncour', (bars && !pageOnly() ? '<div class="ob-top">' + bars + '</div>' : '') + (cl ? '<div class="nx-cl">' + cl + '</div>' : ''));
+  var html = '', rows = [];
+  if (q) {
+    f.q = q; var hit = nxShown(f);
+    NX_TABS.forEach(function (t) { var r = hit[t[0]]; if (!r.length) return; rows = rows.concat(r); html += '<section><h2 class="nx-h">' + t[1] + '</h2>' + nxRows(r) + '</section>'; });
+  } else { rows = all[NX.tab]; html = rows.length ? nxGroups(NX.tab, rows) : ''; }
+  if (!rows.length) html = '<div class="nx-none"><p>' + (q ? 'No case matches "' + esc(N.q) + '"' : on || N.type ? 'No case with these filters' : NX_EMPTY[NX.tab]) + '</p>' + (on ? '<button type="button" data-nx="clear">Clear filters</button>' : '') + '</div>';
+  var tot = rows.reduce(function (a, r) { return a + r.due; }, 0), sv = wk.done ? Math.round(wk.saved / wk.done * 100) + '% saved in 7 days' : '';
+  html += '<div class="nx-foot"><span class="nx-called2">' + called + '</span>' + (sv ? can('reports.view') && can('home.view') ? '<button type="button" data-nx="saved">' + sv + '</button>' : '<span>' + sv + '</span>' : '') +
+    (tot ? '<span class="nx-tot num">Total COD ' + rs(tot) + '</span>' : '') + '</div>';
+  nxPut('nlist', html);
+}
+// the parts only the new list has are shown or hidden here, so the switch works at once, both ways
+function ndrShell() {
+  var on = ndrNew(), s = el('tab-ndr'); if (s.classList.contains('nx') === on) return on;
+  s.classList.toggle('nx', on); s.classList.remove('nx-open');
+  ['nxHead', 'nxFilt', 'nxTabs'].forEach(function (id) { el(id).hidden = !on; });
+  s.querySelector('h1.vh').hidden = on; // one page title at a time
+  ['nchips', 'ncour', 'nlist'].forEach(function (id) { el(id)._nx = null; });
+  el('nq').placeholder = on ? 'Order, tracking, phone, name' : 'Tracking ID, order #, phone or name';
+  return on;
+}
+el('tab-ndr').addEventListener('click', function (e) {
+  var t = e.target.closest('[data-nxt]');
+  if (t) { NX.tab = t.getAttribute('data-nxt'); N.q = el('nq').value = ''; renderNdr(); var b = el('nxTabs').querySelector('[data-nxt="' + NX.tab + '"]'), w = el('nxTabs');
+    if (b && (b.offsetLeft < w.scrollLeft || b.offsetLeft + b.offsetWidth > w.scrollLeft + w.clientWidth)) w.scrollLeft = b.offsetLeft - 16; return; }
+  var x = e.target.closest('[data-nx]'); if (!x) return;
+  var k = x.getAttribute('data-nx');
+  if (k === 'saved') return openReport('success');
+  if (k === 'panel') { NX.open = !(NX.open || String(N.q || '').trim()); if (!NX.open) N.q = el('nq').value = ''; }
+  if (k === 'mine') NX.mine = !NX.mine;
+  if (k === 'last') N.last = !N.last;
+  if (k === 'clear') { NX.cour = ''; NX.mine = false; N.last = false; }
+  renderNdr();
+  if (k === 'panel' && NX.open) el('nq').focus();
+});
+el('nxFilt').addEventListener('change', function (e) { if (e.target.id === 'nxCour') { NX.cour = e.target.value; renderNdr(); } });
+try { DESK.addEventListener('change', function () { if (N.data && ndrNew()) renderNdr(); }); } catch (e) {}
+
+// ---------- one NDR answer: what is said and what is saved (2026-12-25, plan docs/research/ordi-ndr-build-plan-2026-12-25.md) ----------
+// The only place that turns an answer into words and a save, for the old and the new NDR screen; no screen in here.
+// x = { c: the case, today: yyyy-MM-dd, outcomes: the desk's Call Outcome list, roman: the new screen's courier words }
+// st = { ans, day, time, cb, why, reason, words, addr, phone }. tests/ndrsave.test.js holds every answer to what it saved before.
+var NDR_TIME_RU = { Morning: 'subah', Afternoon: 'dopahar', Evening: 'shaam' };
+function ndrAnsWhen(x, st) { // no day picked (a chip tapped off): only the time, if any
+  if (x.roman) { // a later day is not said here: W1 writes it in the request line itself ("Dobara deliver karein · Mon 28 Dec")
+    var d1 = st.day === x.today ? 'Aaj' : st.day === addDays(x.today, 1) ? 'Kal' : '', t1 = NDR_TIME_RU[st.time] ? NDR_TIME_RU[st.time] + ' ke waqt' : '';
+    var w = [d1 ? d1 + ' (' + niceDay(st.day) + ')' : '', t1].filter(Boolean).join(', ');
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }
+  var d = !st.day ? '' : st.day === x.today ? 'today' : st.day === addDays(x.today, 1) ? 'tomorrow (' + niceDay(st.day) + ')' : 'on ' + niceDay(st.day);
+  return [d, st.time ? (d ? '' : 'in the ') + st.time.toLowerCase() : ''].filter(Boolean).join(', ');
+}
+function ndrAnsAddr(x, st) { var a = String(st.addr || '').replace(/\s+/g, ' ').trim(); return a && a !== String(x.c.address || '').replace(/\s+/g, ' ').trim() ? a : ''; }
+function ndrAnsUpdated(x, st) { return st.ans === 'address' ? [ndrAnsAddr(x, st), String(st.phone || '').trim()].filter(Boolean).join(' · ') : ''; }
+// what is written as the new address / phone; a landmark alone keeps the new address given before
+function ndrAnsInfo(x, st) { return ndrAnsUpdated(x, st) || (x.roman && st.ans === 'address' ? x.c.updated || '' : ''); }
+function ndrAnsMessage(x, st) {
+  var a = st.ans, note = String(st.words || '').replace(/\s+/g, ' ').trim(), dot = note.replace(/[.\s]*$/, '.'), when = ndrAnsWhen(x, st);
+  if (a === 'noans') return [st.why, note].filter(Boolean).join('. ');
+  if (a === 'later') return ['Customer busy' + (st.cb ? ', call back ' + cbAt(Number(st.cb)) : ''), note].filter(Boolean).join('. ');
+  if (a === 'refuse') return 'Customer does not want the parcel' + (st.reason ? ': ' + st.reason.toLowerCase() : '') + (note ? '. ' + note : '') + '.';
+  if (a === 'check') return note || 'Customer kehta hai parcel mil gaya hai. Status confirm karein, POD share karein.';
+  // the request line (Dobara deliver karein) is W1's own, so these words do not ask for it again
+  if (a === 'deliver' && x.roman) return ['Customer parcel lena chahta hai.', note ? dot : '', when ? when + '.' : ''].filter(Boolean).join(' ');
+  if (a === 'deliver') return note ? dot + (st.time ? ' (' + st.time + ')' : '') : 'Customer will receive the parcel' + (when ? ' ' + when : '') + '.';
+  if (a === 'address' && x.roman) { // a landmark never takes the place of the address: it goes as our words
+    var land = String(st.land || '').replace(/\s+/g, ' ').trim(), upd = ndrAnsInfo(x, st);
+    return [land ? 'Qareeb ki mashhoor jagah: ' + land.replace(/[.\s]*$/, '.') : '', note ? dot : !land ? (ndrAnsAddr(x, st) && String(st.phone || '').trim() ? 'Naya pata aur phone' : String(st.phone || '').trim() ? 'Naya phone' : 'Naya pata') + ' diya hai.' : '',
+      upd && /Premature RTO|RTO just|RTO started/.test(String(x.c.type || '')) ? 'Naya pata / phone: ' + upd + '.' : ''].filter(Boolean).join(' '); // (W1 adds the address lines itself, not on a return that started)
+  }
+  if (a === 'address') return note ? dot : (ndrAnsAddr(x, st) && String(st.phone || '').trim() ? 'Naya pata aur phone' : String(st.phone || '').trim() ? 'Naya phone' : 'Naya pata') + ' diya hai.';
+  return a === 'other' ? note : '';
+}
+// new screen: what the courier reads = W1's request line (CourierTickets.js, same rule) + our words + a new address / phone
+function ndrAnsCourier(x, st) {
+  if (st.ans === 'check') return ndrAnsMessage(x, st);
+  var later = st.ans === 'deliver' && st.day && st.day > addDays(x.today, 1), ret = /Premature RTO|RTO just|RTO started/.test(String(x.c.type || '')), m = ndrAnsMessage(x, st), info = ndrAnsInfo(x, st);
+  return (ret ? 'Return rokein – dobara deliver karein' : 'Dobara deliver karein') + (later ? ' · ' + dayLong(st.day) : '') + '\n' + m +
+    (info && !ret && m.indexOf(info) === -1 ? info.split(' · ').map(function (p) { return (/^[+\d][\d\s-]{8,}$/.test(p) ? '\nNaya phone: ' : '\nNaya pata: ') + p; }).join('') : '');
+}
+// what still has to be filled in: [words for the person, the field to go to]
+function ndrAnsMissing(x, st) {
+  if (st.ans === 'other' && !String(st.words || '').trim()) return ['Write what ' + (x.c.courier || 'courier') + ' should do', 'waMsg'];
+  if (st.ans === 'later' && !st.cb) return ['Pick when to call back', ''];
+  if (st.ans === 'address' && !ndrAnsUpdated(x, st) && !(x.roman && String(st.land || '').trim())) return x.roman ? ['Write a landmark, a new address or a new phone', x.addr ? 'waLand' : 'waAddr'] : ['Add the house number to the address, or write a new phone', 'waAddr'];
+  return null;
+}
+// the one call that saves it (saveAppNdrOutcome)
+function ndrAnsPayload(x, st) {
+  var a = st.ans, c = x.c, out = function (re) { return x.outcomes.filter(function (o) { return re.test(o); })[0] || ''; };
+  var fl = NDR_FLOW.filter(function (f) { return f.k === a; })[0], noAns = out(/no answer|phone off/i);
+  var send = a === 'deliver' || a === 'other' || a === 'address', ret = a === 'refuse', check = a === 'check';
+  return { token: TOKEN, cn: c.cn, outcome: a === 'noans' ? noAns : a === 'later' ? out(/busy/i) || noAns : out(fl.out), next: '', updated: ndrAnsInfo(x, st),
+    reattempt: a === 'deliver' || a === 'other' ? st.day : '', sent: ret ? 'Not sent' : (send || check) && (!c.sent || c.sent === 'Not sent') ? 'Queued' : c.sent || 'Not sent',
+    notes: c.notes || '', says: ndrAnsMessage(x, st), send: send, ret: ret, check: check, ask: '', call: true, callBack: a === 'noans' || a === 'later' ? Number(st.cb) || 0 : 0 };
+}
+// the case on the screen at once, before the server answers
+function ndrAnsApply(c, f) {
+  c.outcome = f.outcome; c.says = f.says; c.callBack = f.callBack; c.calls = (c.calls || 0) + 1; c.lastCall = 'just now'; c.lastCallMs = Date.now();
+  if (f.send || f.check) { c.next = f.check ? 'Verify with courier' : 'Escalate to courier'; c.sent = f.sent; }
+  if (f.ret) letRetNow(c);
+}
+// the words after it is saved
+function ndrAnsDone(f, r, cour) {
+  return r.already ? 'Updated · the request now has the new answer' : f.ret ? 'Saved · nothing sent, the parcel comes back by itself'
+    : f.send || f.check ? (pageOnly() ? 'Sent · on the ' + cour + ' page within 5 minutes' : 'Request created · in the ' + cour + ' list') : f.callBack ? 'Saved · call back ' + cbAt(f.callBack) : 'Saved';
+}
+// "New NDR screen": each phone's own switch, off until turned on, only for who can change roles (the Owners). It
+// changes the NDR list, the chat, the answer box and the words to the courier.
+function ndrNew() { return !!PERMS && can('roles.manage') && store('eh_ndrnew') === '1'; }
+// a photo / plain words to the courier's page, the same for the old and the new box; back = draw the box again when it fails
+function waBusy(t) { el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> ' + t + '…</span></div>'; }
+function waPhoto(cn, f, t, back) {
+  var c = ndrCaseOf(cn) || {}, cour = c.courier || 'courier', u = URL.createObjectURL(f), img = new Image();
+  img.onload = function () {
+    var k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+    var pic = cv.toDataURL('image/jpeg', 0.8);
+    if (ndrNew()) { draftDel(cn); nxOutAdd(cn, { t: t, pic: pic }); return back(true); }
+    var go = function (k) {
+      waBusy('Sending the photo');
+      api('appCpMessage', [TOKEN, cn, t, pic, '', '', k], function () { nxSaid(cn); draftDel(cn); toast('Photo sent to ' + cour); openChat(cn); }, function (e) { if (cpRetry(cn, e, go)) return; toast('Not sent: ' + ((e && e.message) || 'try again')); back(); });
+    };
+    cpKind(cn, go);
+  };
+  img.onerror = function () { toast('This file is not a photo'); };
+  img.src = u;
+}
+function waTellGo(cn, t, back) {
+  var c = ndrCaseOf(cn) || {}, cour = c.courier || 'courier';
+  var go = function (k) {
+    waBusy('Sending');
+    api('appCpMessage', [TOKEN, cn, t, '', '', '', k], function (r) { nxSaid(cn); draftDel(cn); REPLY_TO = null; toast(r && r.made && !ndrNew() ? 'Sent · opens a query on the ' + cour + ' page within 5 minutes' : 'Sent to ' + cour); openChat(cn); }, function (e) { if (cpRetry(cn, e, go)) return; toast('Not sent: ' + ((e && e.message) || 'try again')); back(); });
+  };
+  cpKind(cn, go);
+}
+// we just wrote to the courier: in the new list the case waits for them at once
+// A message from the new screen is in the chat at once and is sent behind it (owner 2026-12-25; the server takes 3 s and more):
+// clock = on its way, tick = sent, red = not sent with Try again. One after another per case, so their order holds.
+// It leaves NX_OUT when the server's own copy is in the chat. Words not sent yet outlive a closed app.
+var NX_OUT = nxOutKept(), NX_OUT_N = 0, NX_OUT_ON = {};
+function nxOutKept() {
+  var o = {}; try { o = JSON.parse(store('eh_nxout') || '{}') || {}; } catch (e) {}
+  Object.keys(o).forEach(function (cn) { o[cn] = (o[cn] || []).filter(function (x) { return x && x.t && Date.now() - x.ms < 3 * 86400000; }); o[cn].forEach(function (x, i) { x.id = 'k' + i; x.s = 'bad'; }); if (!o[cn].length) delete o[cn]; });
+  return o;
+}
+function nxOutSave() {
+  var o = {}; Object.keys(NX_OUT).forEach(function (cn) { var l = NX_OUT[cn].filter(function (x) { return x.t && !x.pic && !x.voice && !x.ans && x.s !== 'ok'; }).map(function (x) { return { t: x.t, ms: x.ms, after: x.after }; }); if (l.length) o[cn] = l; });
+  store('eh_nxout', JSON.stringify(o));
+}
+function nxOutBad(cn) { return (NX_OUT[cn] || []).some(function (x) { return x.s === 'bad'; }); }
+function nxEvMax(cn) { return (((CHATS || {})[cn] || {}).events || []).reduce(function (m, e) { return Math.max(m, e.ms || 0); }, 0); }
+function nxOutAdd(cn, o) {
+  o.id = ++NX_OUT_N; o.ms = Date.now(); o.after = nxEvMax(cn); o.s = 'go';
+  (NX_OUT[cn] = NX_OUT[cn] || []).push(o); nxOutSave(); nxOutDraw(cn, true);
+  if (!o.ans) nxOutRun(cn);
+  return o;
+}
+function nxOutRun(cn) {
+  if (NX_OUT_ON[cn]) return;
+  var o = (NX_OUT[cn] || []).filter(function (x) { return x.s === 'go' && !x.ans; })[0]; if (!o) return;
+  NX_OUT_ON[cn] = 1;
+  var end = function (st) { delete NX_OUT_ON[cn]; o.s = st; o.okMs = Date.now(); nxOutSave(); nxOutDraw(cn); nxFailDraw(); renderNdr(); };
+  var go = function (k) {
+    api('appCpMessage', [TOKEN, cn, o.t || '', o.pic || '', o.voice || '', o.meta || '', k], function () {
+      NX_TOLD[cn] = Date.now(); end('ok'); nxOutRun(cn);
+      if (N.openCn === cn && LIVE.fn) LIVE.fn(); // the server's own copy, with its key (Edit / Delete)
+    }, function (e) {
+      if (cpRetry(cn, e, go)) return;
+      o.err = (e && e.message) || ''; end('bad'); nxOutRun(cn);
+      if (N.openCn !== cn || el('page').hidden) toast(((ndrCaseOf(cn) || {}).ref || cn) + ': message not sent');
+    });
+  };
+  cpKind(cn, go);
+}
+// Try again: first look whether it did arrive (the answer can be lost on a weak line), so nothing goes twice
+function nxOutAgain(cn, o) {
+  if (o.s !== 'bad') return; o.s = 'go'; NX_OUT_ON[cn] = 1; nxOutDraw(cn);
+  var on = function () { delete NX_OUT_ON[cn]; nxOutRun(cn); };
+  api('getAppCaseHistory', [TOKEN, cn], function (r) { nxOutMatch(cn, r.events || []); nxOutDraw(cn); on(); }, on);
+}
+function nxOutMatch(cn, ev) {
+  var l = NX_OUT[cn]; if (!l) return;
+  var norm = function (t) { return String(t || '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim().slice(0, 600); }, us = ev.filter(function (e) { return e.chat && e.chat.side === 'u'; }).slice().sort(function (a, b) { return a.ms - b.ms; });
+  l.slice().forEach(function (o) {
+    var hit = us.filter(function (e) {
+      if (!(e.ms > (o.after || 0))) return false;
+      if (o.ans) return o.s === 'ok';
+      if (o.voice) return !!e.photo && /^voice/.test(e.next || '');
+      if (o.pic) return !!e.photo && !/^voice/.test(e.next || '');
+      return !e.photo && norm(e.chat.txt) === norm(o.t);
+    })[0];
+    if (!hit && !(o.s === 'ok' && Date.now() - o.okMs > (o.ans ? 600000 : 120000))) return;
+    l.splice(l.indexOf(o), 1); if (hit) { us.splice(us.indexOf(hit), 1); l.forEach(function (x) { x.after = Math.max(x.after || 0, hit.ms); }); }
+  });
+  if (!l.length) delete NX_OUT[cn];
+  nxOutSave();
+}
+function nxOutDraw(cn, down) {
+  var b = el('chBox'), w = b && b.querySelector('.ch-wrap'); if (!w || N.openCn !== cn || !ndrNew()) return;
+  var l = NX_OUT[cn] || [], pv = w.querySelector('.wa-prev'), end = nxAtEnd();
+  [].forEach.call(w.querySelectorAll('.nx-o'), function (n) { if (!l.some(function (o) { return String(o.id) === n.getAttribute('data-o'); })) n.remove(); });
+  l.forEach(function (o) {
+    var n = w.querySelector('.nx-o[data-o="' + o.id + '"]'), q = o.t ? rqParse(o.t) : null;
+    if (!n) {
+      n = document.createElement('div'); n.className = 'cm u nx-o' + (down ? ' nx-up' : ''); n.setAttribute('data-o', o.id);
+      n.innerHTML = '<div class="cb">' + (o.pic ? '<img src="' + o.pic + '" alt="Photo">' : '') + (o.voice ? '<i class="ti ti-microphone"></i> Voice message' : '') + (q ? rqHtml(q, '') : '') + esc(q ? q.rest : o.t || '').replace(/\n/g, '<br>') + '<span class="cb-m"></span></div><div class="nx-ob"></div>';
+      w.insertBefore(n, pv);
+    }
+    if (n.getAttribute('data-s') === o.s) return; n.setAttribute('data-s', o.s);
+    n.querySelector('.cb-m').innerHTML = esc(pkTime(o.ms)) + ' <i class="ti ti-' + (o.s === 'ok' ? 'checks' : o.s === 'bad' ? 'alert-circle' : 'clock') + '" aria-label="' + (o.s === 'ok' ? 'Sent' : o.s === 'bad' ? 'Not sent' : 'Sending') + '"></i>';
+    var f = n.querySelector('.nx-ob');
+    f.innerHTML = o.s === 'bad' ? '<span>Not sent</span><button type="button">Try again</button><button type="button">Remove</button>' : '';
+    if (o.s === 'bad') {
+      down = down || end; f.children[1].onclick = function () { nxOutAgain(cn, o); };
+      f.children[2].onclick = function () { l.splice(l.indexOf(o), 1); if (!l.length) delete NX_OUT[cn]; nxOutSave(); nxOutDraw(cn); renderNdr(); };
+    }
+  });
+  if (down) nxDown(true);
+}
+function nxDown(soft) { requestAnimationFrame(function () { var b = el('pgBody'); if (soft && b.scrollTo) b.scrollTo({ top: b.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else b.scrollTop = b.scrollHeight; }); }
+// the chat drawn again: what did not change stays as it is (no flash, a voice plays on), only the new comes in.
+// Returns how many new bubbles of the courier came.
+function nxChatPut(box, html) {
+  var t = document.createElement('div'); t.innerHTML = html;
+  var w = box.querySelector('.ch-wrap'), nw = t.firstChild, src = box._src, came = 0; if (!nw) return 0;
+  var list = [].slice.call(nw.children), txt = list.map(function (n) { return n.outerHTML; });
+  if (!w || !src) { box.innerHTML = ''; box.appendChild(nw); box._src = list.map(function (n, i) { return [txt[i], n]; }); return 0; }
+  var left = src.slice(), use = list.map(function (n, i) { for (var k = 0; k < left.length; k++) if (left[k][0] === txt[i]) return left.splice(k, 1)[0][1]; return null; });
+  var gone = {}; left.forEach(function (x) { gone[x[1].textContent] = 1; x[1].remove(); });
+  var at = w.firstElementChild;
+  list.forEach(function (n, i) {
+    var o = use[i]; if (o && o === at) { at = at.nextElementSibling; list[i] = o; return; }
+    if (!o && n.classList.contains('cm') && n.classList.contains('c') && !gone[n.textContent]) { n.classList.add('nx-up'); came++; }
+    w.insertBefore(o || n, at); list[i] = o || n;
+  });
+  box._src = list.map(function (n, i) { return [txt[i], n]; });
+  return came;
+}
+// "1 new message" when the person is reading further up
+function nxNewMsg(n) {
+  var b = el('nxNew'); if (!b) return;
+  var k = n ? (Number(b.getAttribute('data-n')) || 0) + n : 0; b.setAttribute('data-n', k); b.hidden = !k;
+  b.innerHTML = '<i class="ti ti-arrow-down"></i>' + k + ' new message' + (k > 1 ? 's' : '');
+}
+function nxAtEnd() { var b = el('pgBody'); return b.scrollHeight - b.scrollTop - b.clientHeight < 80; }
+// the next case slides in from the side, like turning a page
+function nxTurn(cn) { openChat(cn); var p = el('page'); void p.offsetWidth; p.classList.add('nx-turn'); }
+function nxSaid(cn) { NX_TOLD[cn] = Date.now(); if (ndrNew()) renderNdr(); }
+
+// ---------- new NDR screen, part 3: the answer (2026-12-25) ----------
+// One field; a tap shows what the customer can have said and, under it, a plain message to the courier. What an answer says
+// and saves is ndrAns… above, the same as the usual screen. Send opens the next case at once and saves behind it (nxSend).
+var NX_ANS = [['deliver', 'Will receive'], ['later', 'Call later'], ['noans', 'No answer'], ['refuse', "Doesn't want it"], ['address', 'New address'], ['check', 'Already got it']];
+var NX_SAVE = {}, NX_FAIL = {}, NX_WRITE = null; // on its way / not saved (cn → why) / the open box
+function nxAddrCase(c) { var r = reasonRule(c.reason || c.courierStatus); return !!r && r[2] === 'addr'; }
+function nxCompose(cn, preset, start) {
+  var c = ndrCaseOf(cn); if (!c) return;
+  var pp = findParcel(cn), phone = c.phone || (pp && pp.phone), tk = ticketOf(c), cour = c.courier || 'courier', today = pkDay(new Date()), addr1 = nxAddrCase(c);
+  var talk = pageOnly() && !!(((N.data && N.data.couriers) || {})[c.courier] || {}).page; // a courier that reads our page
+  var after = !!lastCall && lastCall.cn === cn && Date.now() - lastCall.t < 30 * 60000;
+  var st = { ans: preset || '', day: addDays(today, 1), cb: '', why: 'No answer', reason: '', time: '', addr: c.address || '', phone: '', land: '' };
+  if (!preset && DRAFTS[cn] && !NX_SAVE[cn]) { Object.assign(st, DRAFTS[cn].st); if (st.ans === 'other') st.ans = ''; if (st.day && st.day < today) st.day = addDays(today, 1); if (st.cb && Number(st.cb) < Date.now()) st.cb = ''; }
+  if (c.returning) st.ans = ''; // no longer an NDR case: only the talk with the courier
+  var full = false, open = !start || after || !!st.ans || !!String(st.words || '').trim();
+  var step = function () { if (!COMPOSE_OPEN) { try { history.pushState({ compose: 1 }, ''); } catch (e) {} } COMPOSE_OPEN = cn; };
+  if (!start) step();
+  var cbList = callBackOpts().map(function (x) { return [x[0].replace(/^In /, ''), x[1]]; });
+  var ctx = function () { return { c: c, today: today, outcomes: N.data.options.outcomes, roman: true, addr: addr1 }; };
+  var chip = function (k, v, t, on) { return '<button type="button" class="nxc" data-k="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + !!on + '"><span>' + esc(t) + '</span></button>'; };
+  var box = function (id, ph, v, extra) { return '<input id="' + id + '" class="nxf" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '" value="' + esc(v || '') + '" autocomplete="off"' + (extra || '') + '>'; };
+  var opts = function () {
+    var a = st.ans, t1 = addDays(today, 1), t2 = addDays(today, 2);
+    if (a === 'deliver') { var own = st.day && st.day !== t1 && st.day !== t2; return '<div class="nx-ch">' + chip('day', t1, 'Tomorrow', st.day === t1) + chip('day', t2, 'Day after', st.day === t2) +
+      '<label class="nxc" data-on="' + !!own + '"><span>' + (own ? esc(niceDay(st.day)) : 'Pick a day') + '</span><input type="date" id="waDate" min="' + today + '" value="' + esc(st.day) + '" aria-label="Pick a day"></label>' + NDR_TIMES.map(function (t) { return chip('time', t, t, st.time === t); }).join('') + '</div>'; }
+    if (a === 'address') return '<div class="nx-ad">' + (addr1 ? box('waLand', 'Landmark near the house', st.land) : '') + (!addr1 || full || ndrAnsAddr(ctx(), st) ? '<textarea id="waAddr" class="nxf" rows="2" placeholder="House no, street, area" aria-label="New address">' + esc(st.addr) + '</textarea>' : '') +
+      box('waPhone', 'New phone (optional)', st.phone, ' type="tel"') + (addr1 && !full && !ndrAnsAddr(ctx(), st) ? '<button type="button" class="nx-tx" id="waFull">Change the whole address</button>' : '') + '</div>';
+    if (a === 'refuse') return '<div class="nx-ch">' + NDR_REASONS.map(function (x) { return chip('reason', x, x.replace('Ordered by', 'By').replace('Delivery too', 'Too'), st.reason === x); }).join('') + '</div>';
+    if (a !== 'later' && a !== 'noans') return '';
+    var mine = st.cb && !cbList.some(function (x) { return String(x[1]) === String(st.cb); });
+    return (a === 'noans' ? '<div class="nx-ch">' + [['No answer', 'No pick up'], ['Phone off', 'Phone off'], ['Wrong number', 'Wrong number']].map(function (w) { return chip('why', w[0], w[1], st.why === w[0]); }).join('') + '</div>' : '') +
+      '<div class="nx-ch nx-sl">' + (a === 'noans' ? '<span class="nx-q">Try again</span>' : '') + cbList.map(function (x) { return chip('cb', x[1], x[0], String(st.cb) === String(x[1])); }).join('') +
+      '<label class="nxc" data-on="' + !!mine + '"><span>' + (mine ? esc(niceDay(pkDay(new Date(Number(st.cb)))) + ', ' + pkTime(Number(st.cb))) : 'Pick a time') + '</span><input type="datetime-local" id="waCbT" aria-label="Pick a call back time"></label></div>';
+  };
+  // where an answer goes that the courier never sees
+  var quiet = function () {
+    if (st.ans === 'refuse') return 'Nothing goes to ' + cour + '. The parcel comes back by itself.';
+    return 'Nothing goes to ' + cour + '. ' + (st.cb ? 'Back in To call ' + cbAt(Number(st.cb)) + '.' : st.ans === 'noans' ? 'Back in To call after ' + CALL_AGAIN_HOURS + ' hours.' : '');
+  };
+  var draw = function (focus) {
+    var a = st.ans, bar = el('pgBar'), call = phone ? '<a class="nx-go" data-call="' + esc(cn) + '" href="' + telHref(phone) + '" aria-label="Call the customer" title="Call the customer"><i class="ti ti-phone"></i></a>' : '';
+    var toCour = a === 'deliver' || a === 'address' || a === 'check', nx = a && !c.returning ? nxNext(cn) : null, sendT = (toCour ? 'Send' : 'Save') + (nx && nx.cn ? ' and next' : '');
+    var err = NX_FAIL[cn] ? '<div class="nx-er" role="alert">Not saved: ' + esc(NX_FAIL[cn]) + '</div>' : '';
+    if (!open) bar.innerHTML = '<div class="nxb">' + err + '<div class="wa-bar"><button type="button" class="nxf nx-ask" id="nxAsk">' + esc(c.returning || (c.watch && !phone) ? 'Message ' + cour : 'What did the customer say?') + '</button>' + call + '</div></div>';
+    else if (!a) bar.innerHTML = '<div class="nxb">' + err + (c.returning ? '' : '<div class="nx-ch" role="group" aria-label="What did the customer say?">' +
+      NX_ANS.slice().sort(function (x, y) { return addr1 ? (y[0] === 'address') - (x[0] === 'address') : 0; }).map(function (x) { return chip('ans', x[0], x[0] === 'address' && addr1 ? 'Landmark' : x[1]); }).join('') + '</div>') +
+      (talk ? '<div class="wa-bar"><button type="button" class="wa-emo" id="waEmo" aria-label="Emoji"><i class="ti ti-mood-smile"></i></button>' + box('waMsg', 'Message ' + cour, '') +
+        '<label class="wa-emo nx-clip" aria-label="Send a photo or the customer\'s voice message"><i class="ti ti-paperclip"></i><input type="file" accept="image/*,audio/*,.opus,.ogg,.m4a,.aac,.amr,.mp3" id="waPic" hidden></label>' +
+        '<button type="button" class="nx-go" id="waTell"><i class="ti"></i></button></div>' : '<div class="wa-bar">' + (tk && tk.channel ? '<button type="button" class="nx-tx" data-wr="' + esc(tk.id) + '" data-wc="' + esc(c.courier) + '">Note the courier reply</button>' : '') + call + '</div>') + '</div>';
+    else bar.innerHTML = '<div class="nxb">' + err + '<button type="button" class="nx-an" id="waClose" aria-label="Change the answer">' + esc((NX_ANS.filter(function (x) { return x[0] === a; })[0] || [])[1]) + '<i class="ti ti-x"></i></button>' + opts() +
+      (toCour ? '' : '<div class="nx-qt">' + esc(quiet()) + '</div>') + '<div class="wa-bar">' + box('waMsg', a === 'later' ? 'e.g. office mein hai' : 'Add a line (optional)', '') +
+      '<button type="button" class="nx-go nx-send" id="waSend" aria-label="' + sendT + '" title="' + sendT + '"><i class="ti ti-' + (toCour ? 'send' : 'check') + '"></i><b>' + sendT + '</b></button></div></div>';
+    wire(); rqBarDraw(cn); prev();
+    if (focus && el(focus)) el(focus).focus();
+  };
+  var pick = function (k, v) {
+    if (k === 'ans') { step(); st.ans = v; st.cb = v === 'later' && cbList[0] ? cbList[0][1] : ''; return draw(v === 'address' ? (addr1 ? 'waLand' : 'waAddr') : ''); }
+    st[k] = String(st[k]) === v && !(k === 'cb' && st.ans === 'later') ? '' : v; draw();
+  };
+  var wire = function () {
+    var bar = el('pgBar'), m = el('waMsg');
+    bar.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-k'), b.getAttribute('data-v')); }; });
+    if (el('nxAsk')) el('nxAsk').onclick = function () { step(); open = true; draw(c.returning ? 'waMsg' : ''); };
+    if (el('waClose')) el('waClose').onclick = function () { st.ans = ''; st.cb = ''; draw(); };
+    if (el('waFull')) el('waFull').onclick = function () { full = true; draw('waAddr'); };
+    [['waLand', 'land'], ['waAddr', 'addr'], ['waPhone', 'phone']].forEach(function (x) { if (el(x[0])) el(x[0]).oninput = function () { st[x[1]] = el(x[0]).value; prev(); }; });
+    if (el('waDate')) dateTap(el('waDate'), function (v) { st.day = v; draw(); });
+    if (el('waCbT')) dateTap(el('waCbT'), function (v) { var ms = new Date(v).getTime(); if (ms > Date.now()) { st.cb = String(ms); draw(); } else toast('Pick a time that is still ahead'); });
+    if (el('waSend')) el('waSend').onclick = send;
+    if (!m) return;
+    m.value = st.words || '';
+    var mic = function () { var b = el('waTell'); if (!b) return; var w = !!String(m.value || '').trim(); b.classList.toggle('vr-mic', !w); b.setAttribute('aria-label', w ? 'Send to ' + cour : 'Hold to record a voice message'); b.querySelector('i').className = 'ti ti-' + (w ? 'send' : 'microphone'); };
+    m.oninput = function () { st.words = m.value; prev(); mic(); };
+    m.onkeydown = function (e) { if (e.key === 'Enter') { if (st.ans) send(); else if (el('waTell')) tell(); } };
+    if (el('waEmo')) el('waEmo').onclick = function () { emoOpen(el('waEmo'), m, 'eh_emo'); };
+    if (el('waTell')) { mic(); el('waTell').parentNode.style.position = 'relative'; el('waTell').onclick = tell; el('waTell').onmousedown = function (e) { e.preventDefault(); }; vrBind(el('waTell'), { bar: el('waTell').parentNode, send: function (f) { sendVoice(cn, f, '', function () { draw(); }, 'u'); } }); }
+    if (el('waPic')) el('waPic').onchange = function () { var f = this.files && this.files[0]; if (!f) return; if (isVoiceFile(f)) sendVoice(cn, f, '', function () { draw(); }); else waPhoto(cn, f, String(m.value || '').trim(), function (ok) { if (ok) st.words = ''; draw(); }); };
+  };
+  var dateTap = function (inp, done) { // the whole chip opens the phone's own picker
+    inp.parentNode.onclick = function (ev) { if (ev.target === inp) return; ev.preventDefault(); try { inp.showPicker(); } catch (e) { inp.focus(); inp.click(); } };
+    inp.onchange = function () { if (inp.value) done(inp.value); };
+  };
+  // the draft at the end of the chat = word for word what the courier will read; an answer that stays with us has none
+  var prev = function () {
+    if (NX_SAVE[cn]) return; // its answer is on its way: the draft waits in case it fails
+    draftSave(cn, st, c.address);
+    var b = el('chBox'); if (!b) return;
+    var old = b.querySelector('.wa-prev'); if (old) old.remove();
+    if (!/^(deliver|address|check)$/.test(st.ans) || (st.ans === 'address' && ndrAnsMissing(ctx(), st))) return;
+    (b.querySelector('.ch-wrap') || b).insertAdjacentHTML('beforeend', '<div class="cm u wa-prev"><div class="cb"><span class="wp-h">Draft</span>' + esc(ndrAnsCourier(ctx(), st)).replace(/\n/g, '<br>') + '</div></div>');
+    requestAnimationFrame(function () { el('pgBody').scrollTop = el('pgBody').scrollHeight; });
+  };
+  var tell = function () {
+    if (el('waTell').classList.contains('vr-mic')) return; // the mic: hold to record
+    var t = String(el('waMsg').value || '').trim(), rq = REPLY_TO && REPLY_TO.cn === cn ? REPLY_TO : null;
+    if (!t) return;
+    if (EDIT_MSG && EDIT_MSG.cn === cn) {
+      var ek = EDIT_MSG.key; EDIT_MSG = null; waBusy('Saving');
+      api('appChatEdit', [TOKEN, ek, 'edit', t], function () { st.words = ''; draftDel(cn); toast('Message edited'); if (N.openCn !== cn) return; draw(); if (LIVE.fn) LIVE.fn(); }, function (e) { toast('Not saved: ' + ((e && e.message) || 'try again')); draw(); });
+      return;
+    }
+    REPLY_TO = null; clear(); nxOutAdd(cn, { t: rq ? rqMake(rq) + t : t });
+  };
+  // the field is ready for the next message at once; the keyboard stays open
+  var clear = function () {
+    st.words = ''; draftDel(cn); var m = el('waMsg'); if (!m || !el('waTell')) return;
+    var on = document.activeElement === m; m.value = ''; m.oninput(); rqBarDraw(cn); if (on) m.focus();
+  };
+  var send = function () {
+    var miss = ndrAnsMissing(ctx(), st);
+    if (!st.ans || NX_SAVE[cn]) return; // a second tap never saves twice
+    if (miss) { toast(miss[0]); return miss[1] && el(miss[1]) && el(miss[1]).focus(); }
+    nxSend(cn, ctx(), st);
+  };
+  prev.cn = cn; COMPOSE_PREV = prev;
+  NX_WRITE = { cn: cn, open: function () { step(); open = true; st.ans = ''; draw(); } }; // Reply / Edit from a bubble
+  draw();
+}
+// the case to open after this one: the next in its tab, as filtered, leaving out who a colleague is calling now. Only where
+// the work is (To call, Courier); null elsewhere
+function nxNext(cn) {
+  var c = ndrCaseOf(cn), tab = c ? nxPlace(c)[0] : ''; if (tab !== 'call' && tab !== 'courier') return null;
+  var rows = nxShown({ cour: NX.cour, mine: NX.mine, last: !!N.last, type: N.type || '', q: '' })[tab], i = rows.map(function (r) { return r.cn; }).indexOf(cn);
+  if (i < 0) { rows = nxShown({ q: '' })[tab]; i = rows.map(function (r) { return r.cn; }).indexOf(cn); }
+  var n = rows.slice(i + 1).concat(rows.slice(0, Math.max(0, i))).filter(function (r) { return r.note !== 'call'; })[0];
+  return { cn: n ? n.cn : '', left: rows.length - (i < 0 ? 0 : 1) };
+}
+// Send: the case changes on the screen and the next one opens at once; the save goes on behind. When it fails the case is
+// put back as it was, the typed answer is still there, and a red line says so until it is sent again
+function nxSend(cn, x, st) {
+  var c = ndrCaseOf(cn) || x.c, f = ndrAnsPayload(Object.assign({}, x, { c: c }), st), cour = c.courier || 'courier', co = (N.data.couriers || {})[c.courier] || {}, nx = nxNext(cn);
+  var keep = JSON.stringify(c), tk0 = co.tickets && co.tickets[cn], toC = f.send || f.check;
+  draftSave(cn, st, c.address); NX_SAVE[cn] = f; delete NX_FAIL[cn];
+  ndrAnsApply(c, f); lastCall = null; ackCase(cn);
+  var out = null, pv = el('chBox') && el('chBox').querySelector('.wa-prev'); if (pv) pv.remove();
+  if (toC) out = nxOutAdd(cn, { ans: 1, t: ndrAnsCourier(x, st) });
+  var outEnd = function (st) { if (!out) return; var l = NX_OUT[cn] || []; if (st) { out.s = st; out.okMs = Date.now(); } else if (l.indexOf(out) !== -1) l.splice(l.indexOf(out), 1); if (!l.length) delete NX_OUT[cn]; nxOutDraw(cn); };
+  if (nx && nx.cn) { waBusy(toC ? 'Sending' : 'Saving'); setTimeout(function () { if (N.openCn === cn && !el('page').hidden) nxTurn(nx.cn); }, toC ? 320 : 0); } // long enough to see it go
+  else waBusy('Saving');
+  renderNdr(); updateBadge();
+  api('saveAppNdrOutcome', [f], function (r) {
+    delete NX_SAVE[cn]; draftDel(cn); outEnd('ok'); var k = ndrCaseOf(cn) || c;
+    k.next = r.next; if (r.sent) k.sent = r.sent; if (toC) NX_TOLD[cn] = Date.now(); snap('ndr', N.data); renderNdr(); updateBadge();
+    toast((c.ref || cn) + (toC ? ' sent to ' + cour : ' saved') + (nx ? nx.left ? ', ' + nx.left + ' left' : ', all done' : ''));
+    if (N.openCn === cn && !el('page').hidden) openChat(cn);
+    loadNdr(true);
+  }, function (e) {
+    delete NX_SAVE[cn]; outEnd(''); NX_FAIL[cn] = (e && e.message) || 'no internet';
+    var k = ndrCaseOf(cn) || c, was = JSON.parse(keep), co2 = (N.data.couriers || {})[c.courier];
+    Object.keys(k).forEach(function (q) { if (!(q in was)) delete k[q]; }); Object.assign(k, was); if (tk0 && co2 && co2.tickets) co2.tickets[cn] = tk0;
+    snap('ndr', N.data); renderNdr(); updateBadge(); nxFailDraw();
+    toast((c.ref || cn) + ' was not saved');
+    if (N.openCn === cn && !el('page').hidden) openChat(cn);
+  });
+}
+// fresh data that comes while a save is still on its way must not bring the old answer back
+function nxKeep(d) { (d.cases || []).forEach(function (c) { if (NX_SAVE[c.cn]) { var n = N.data; N.data = d; ndrAnsApply(c, NX_SAVE[c.cn]); N.data = n; } }); return d; }
+// the red line on top of whatever case is open: which one was not saved, a tap opens it
+function nxFailDraw() {
+  var h = el('nxFail'); if (!h) return;
+  var cn = Object.keys(NX_FAIL).concat(Object.keys(NX_OUT).filter(nxOutBad)).filter(function (x) { return x !== N.openCn && ndrCaseOf(x); })[0], c = cn && ndrCaseOf(cn);
+  h.innerHTML = c ? '<button type="button"><span>' + esc(c.ref || cn) + ' was not sent</span><b>Open</b></button>' : '';
+  if (c) h.firstChild.onclick = function () { openChat(cn); renderNdr(); };
+}
 function waCompose(cn, preset, start) {
+  if (ndrNew()) return nxCompose(cn, preset, start);
   var c = ndrCaseOf(cn); if (!c) return;
   var step = function () { if (!COMPOSE_OPEN) { try { history.pushState({ compose: 1 }, ''); } catch (e) {} } COMPOSE_OPEN = cn; };
   if (!start) step();
@@ -4348,8 +5028,6 @@ function waCompose(cn, preset, start) {
   var st = { ans: preset || '', day: addDays(today, 1), cb: '', why: 'No answer', reason: '', time: '', addr: c.address || '', phone: '' };
   if (!preset && DRAFTS[cn]) { Object.assign(st, DRAFTS[cn].st); if (st.day && st.day < today) st.day = addDays(today, 1); if (st.cb && Number(st.cb) < Date.now()) st.cb = ''; } // the unsent draft comes back
   var cbList = callBackOpts().map(function (x) { return [x[0].replace(/^In /, ''), x[1]]; });
-  var outOf = function (re) { return o.outcomes.filter(function (x) { return re.test(x); })[0] || ''; };
-  var flow = function (k) { return NDR_FLOW.filter(function (f) { return f.k === k; })[0]; };
   var chip = function (attr, v, t, on) { return '<button type="button" class="wa-c' + (on ? ' on' : '') + '" ' + attr + '="' + esc(v) + '">' + t + '</button>'; };
   var draw = function () {
     var a = st.ans, sub = '';
@@ -4405,42 +5083,17 @@ function waCompose(cn, preset, start) {
     if (el('waPic')) el('waPic').onchange = function () {
       var f = this.files && this.files[0]; if (!f) return;
       if (isVoiceFile(f)) { sendVoice(cn, f, String(el('waMsg').value || '').trim(), function () { draw(); }); return; }
-      var u = URL.createObjectURL(f), img = new Image();
-      img.onload = function () {
-        var k = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
-        var t = String(el('waMsg').value || '').trim(), pic = cv.toDataURL('image/jpeg', 0.8);
-        var go = function (k) {
-          el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> Sending the photo…</span></div>';
-          api('appCpMessage', [TOKEN, cn, t, pic, '', '', k], function () { draftDel(cn); toast('Photo sent to ' + cour); openChat(cn); }, function (e) { if (cpRetry(cn, e, go)) return; toast('Not sent: ' + ((e && e.message) || 'try again')); draw(); });
-        };
-        cpKind(cn, go);
-      };
-      img.onerror = function () { toast('This file is not a photo'); };
-      img.src = u;
+      waPhoto(cn, f, String(el('waMsg').value || '').trim(), draw);
     };
     if (el('waEmo')) el('waEmo').onclick = function () { emoOpen(el('waEmo'), el('waMsg'), 'eh_emo'); };
     if (el('waClose')) el('waClose').onclick = function () { draftDel(cn); openChat(cn); };
     rqBarDraw(cn);
     prev();
   };
-  var when = function () { // no day picked (a chip tapped off): only the time, if any
-    var d = !st.day ? '' : st.day === today ? 'today' : st.day === addDays(today, 1) ? 'tomorrow (' + niceDay(st.day) + ')' : 'on ' + niceDay(st.day);
-    return [d, st.time ? (d ? '' : 'in the ') + st.time.toLowerCase() : ''].filter(Boolean).join(', ');
-  };
-  var newAddr = function () { var x = String(st.addr || '').replace(/\s+/g, ' ').trim(); return x && x !== String(c.address || '').replace(/\s+/g, ' ').trim() ? x : ''; };
-  var updated = function () { return st.ans === 'address' ? [newAddr(), String(st.phone || '').trim()].filter(Boolean).join(' · ') : ''; };
-  var message = function () {
-    var a = st.ans, note = String(st.words || '').replace(/\s+/g, ' ').trim();
-    if (a === 'noans') return [st.why, note].filter(Boolean).join('. ');
-    if (a === 'later') return ['Customer busy' + (st.cb ? ', call back ' + cbAt(Number(st.cb)) : ''), note].filter(Boolean).join('. ');
-    if (a === 'refuse') return 'Customer does not want the parcel' + (st.reason ? ': ' + st.reason.toLowerCase() : '') + (note ? '. ' + note : '') + '.';
-    if (a === 'check') return note || 'Customer kehta hai parcel mil gaya hai. Status confirm karein, POD share karein.';
-    if (a === 'deliver') return note ? note.replace(/[.\s]*$/, '.') + (st.time ? ' (' + st.time + ')' : '') : 'Customer will receive the parcel' + (when() ? ' ' + when() : '') + '.';
-    if (a === 'address') return note ? note.replace(/[.\s]*$/, '.') : (newAddr() && String(st.phone || '').trim() ? 'Naya pata aur phone' : String(st.phone || '').trim() ? 'Naya phone' : 'Naya pata') + ' diya hai.';
-    if (a === 'other') return note;
-    return '';
-  };
+  // what is said and saved is decided in ndrAns… above, the same for the old and the new screen
+  var ctx = function () { return { c: c, today: today, outcomes: o.outcomes, roman: false }; };
+  var updated = function () { return ndrAnsUpdated(ctx(), st); };
+  var message = function () { return ndrAnsMessage(ctx(), st); };
   // the dotted bubble at the end of the chat: what goes to the courier (or that nothing does)
   var prev = function () {
     draftSave(cn, st, c.address);
@@ -4468,31 +5121,19 @@ function waCompose(cn, preset, start) {
       return;
     }
     if (t && rq) t = rqMake(rq) + t; if (!t) { toast('Write a message for ' + cour); return el('waMsg').focus(); }
-    var go = function (k) {
-      el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> Sending…</span></div>';
-      api('appCpMessage', [TOKEN, cn, t, '', '', '', k], function (r) { draftDel(cn); REPLY_TO = null; toast(r && r.made ? 'Sent · opens a query on the ' + cour + ' page within 5 minutes' : 'Sent to ' + cour); openChat(cn); }, function (e) { if (cpRetry(cn, e, go)) return; toast('Not sent: ' + ((e && e.message) || 'try again')); draw(); el('waMsg').value = t; });
-    };
-    cpKind(cn, go);
+    waTellGo(cn, t, function () { draw(); el('waMsg').value = t; });
   };
   var send = function () {
-    var a = st.ans; if (!a) return;
-    if (a === 'other' && !String(st.words || '').trim()) { toast('Write what ' + cour + ' should do'); return el('waMsg').focus(); }
-    if (a === 'later' && !st.cb) { toast('Pick when to call back'); return; }
-    if (a === 'address' && !updated()) { toast('Add the house number to the address, or write a new phone'); return el('waAddr') && el('waAddr').focus(); }
-    var w = { deliver: flow('deliver'), refuse: flow('refuse'), other: flow('other'), check: flow('check'), address: flow('address') }[a];
-    var outcome = a === 'noans' ? outOf(/no answer|phone off/i) : a === 'later' ? (outOf(/busy/i) || outOf(/no answer|phone off/i)) : outOf(w.out);
-    var req = a === 'deliver' || a === 'other' || a === 'address', ret = a === 'refuse', chk = a === 'check', msg = message(), cb = (a === 'noans' || a === 'later') ? Number(st.cb) || 0 : 0, keep = JSON.stringify(c);
-    c.outcome = outcome; c.says = msg; c.callBack = cb; c.calls = (c.calls || 0) + 1; c.lastCall = 'just now'; c.lastCallMs = Date.now();
-    if (req) { c.next = 'Escalate to courier'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
-    if (chk) { c.next = 'Verify with courier'; if (!c.sent || c.sent === 'Not sent') c.sent = 'Queued'; }
-    if (ret) letRetNow(c);
+    if (!st.ans) return;
+    var miss = ndrAnsMissing(ctx(), st);
+    if (miss) { toast(miss[0]); return miss[1] && el(miss[1]) && el(miss[1]).focus(); }
+    var keep = JSON.stringify(c), f = ndrAnsPayload(ctx(), st);
+    ndrAnsApply(c, f);
     lastCall = null; ackCase(cn);
     el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> Saving…</span></div>';
-    api('saveAppNdrOutcome', [{ token: TOKEN, cn: cn, outcome: outcome, next: '', updated: updated(), reattempt: a === 'deliver' || a === 'other' ? st.day : '', sent: c.sent || 'Not sent', notes: c.notes || '', says: msg,
-      send: req, ret: ret, check: chk, ask: '', call: true, callBack: cb }], function (r) {
+    api('saveAppNdrOutcome', [f], function (r) {
       draftDel(cn); c.next = r.next; if (r.sent) c.sent = r.sent; snap('ndr', N.data); renderNdr(); updateBadge();
-      toast(r.already ? 'Updated · the request now has the new answer'
-        : ret ? 'Saved · nothing sent, the parcel comes back by itself' : req || chk ? (pageOnly() ? 'Sent · on the ' + cour + ' page within 5 minutes' : 'Request created · in the ' + cour + ' list') : cb ? 'Saved · call back ' + cbAt(cb) : 'Saved');
+      toast(ndrAnsDone(f, r, cour));
       openChat(cn); loadNdr(true);
     }, function (e) { Object.assign(c, JSON.parse(keep)); toast('Not saved: ' + ((e && e.message) || 'try again')); draw(); });
   };
@@ -4543,7 +5184,7 @@ function waDo(act, v, cn) {
   var st = null, lp = null, moved = false;
   var row = function (e) { return e.target.closest && e.target.closest('.wa-r'); };
   el('nlist').addEventListener('touchstart', function (e) {
-    var r = row(e); if (!r) return; st = { r: r, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 }; moved = false;
+    var r = row(e); if (!r || !r.querySelector('.wa-in')) return; st = { r: r, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 }; moved = false;
     lp = setTimeout(function () { if (st && !moved) { st = null; waMenu(r.getAttribute('data-wacn')); } }, 550);
   }, { passive: true });
   el('nlist').addEventListener('touchmove', function (e) {
@@ -4576,8 +5217,8 @@ function waDo(act, v, cn) {
     var g = e.target.closest('[data-wag]'); if (!g) return;
     var name = g.getAttribute('data-wag'), s = (N.data.couriers || {})[name] || {};
     var rows = (s.link ? '<a class="sl" target="_blank" href="' + esc(ownLink(courierSheetLink(name, 'reattempt'))) + '"><span><i class="ti ti-external-link"></i> Open the ' + esc(name) + ' ' + shW(name) + '</span></a>' : '') +
-      (s.link && can('ndr.work') && sheetPending(name).untouched ? '<a class="sl" data-shsh="' + esc(name) + '" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(sheetReminderText(name)) + '"><span><i class="ti ti-brand-whatsapp"></i> Remind the ' + esc(name) + ' group</span></a>' : '') +
-      (s.link && can('ndr.work') ? '<a class="sl" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(pageLinkText(name)) + '"><span><i class="ti ti-share"></i> Share the ' + esc(name) + ' ' + shW(name) + ' link</span></a>' : '') +
+      (s.link && !(ndrNew() && s.page) && can('ndr.work') && sheetPending(name).untouched ? '<a class="sl" data-shsh="' + esc(name) + '" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(sheetReminderText(name)) + '"><span><i class="ti ti-brand-whatsapp"></i> Remind the ' + esc(name) + ' group</span></a>' : '') +
+      (s.link && !(ndrNew() && s.page) && can('ndr.work') ? '<a class="sl" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(pageLinkText(name)) + '"><span><i class="ti ti-share"></i> Share the ' + esc(name) + ' ' + shW(name) + ' link</span></a>' : '') +
       '<div class="sl" data-wae="1"><span><i class="ti ti-list-details"></i> Requests and answers</span></div>';
     showPick(name, s.shared ? 'Sent in group · ' + s.shared.at : '', '<div class="sheet-list">' + rows + '</div>', function (ev) {
       if (ev.target.closest('[data-wae]')) { closePick(); return openEscalations(name); }
@@ -4638,7 +5279,7 @@ function waCity(s) {
 }
 // the customer's words without the stock opening / closing sentences
 function waSays(s) {
-  var w = waSafe(s).replace(/^customer (will receive the parcel|says)( tomorrow| today)?( \([^)]*\))?[.,:]?\s*/i, '').replace(/\s*please reattempt again\.?$/i, '').trim();
+  var w = waSafe(s).replace(/^customer (will receive the parcel|says)( tomorrow| today)?( \([^)]*\))?[.,:]?\s*/i, '').replace(/^customer parcel lena chahta hai\.\s*/i, '').replace(/(^|\. )(kal|aaj) \(\d{1,2} \w{3}\)(?:, (\w)|\.$)/i, function (m, a, b, t) { return a + (t || '').toUpperCase(); }).replace(/\s*please reattempt again\.?$/i, '').trim();
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 // desk "Updated Address/Phone" = "address · phone" (either may be missing): one line each, a phone told apart by its digits
@@ -4831,6 +5472,11 @@ var PAGE_SHORT = { proof: 'Proof', stop: 'Stop return', reattempt: 'Reattempt', 
 // carries only the title, the 24 h warning when there is one, the link on its own line and thanks; no relay → the counts
 // stay in the text
 function pageMessage(name, reminder, extra) {
+  if (ndrNew()) { // plain talk, no kinds, no reminder of its own (owner 2026-12-25)
+    var w = courWaiting(name), n = w.wait + ((extra && extra.n) || 0);
+    return name + ', ' + (n ? n + ' parcel' + (n > 1 ? 's' : '') + ' par aap ka jawab chahiye.' + (w.old ? '\n' + w.old + ' parcel' + (w.old > 1 ? 's' : '') + ' ka jawab 24 ghante se nahi aaya.' : '') : 'sab parcels ka jawab mil gaya.') +
+      '\n\n' + courierSheetLink(name, 'reattempt').replace(/#.*$/, '') + '\n\nShukriya, ' + STORE;
+  }
   // the plain page link, no link card (user 2026-11-24: the card with the big logo looked odd in the group; only the counts)
   var c = sheetCounts(name, reminder, extra), card = '';
   var link = courierSheetLink(name, 'reattempt').replace(/#.*$/, '');
@@ -5038,9 +5684,16 @@ function scanWhen(ms) {
   var d = pkDay(new Date(ms)), t = pkDay(new Date()), age = Date.now() - ms;
   return (d === t ? pkTime(ms) : waTime(ms) + ', ' + pkTime(ms)) + (age >= 3600000 && age < 7 * 86400000 ? ' · ' + hrsText(age) + ' ago' : '');
 }
+// new NDR screen: every courier scan as a quiet line at its own time (a failed try, a return and the end are events already)
+function nxScans(track) {
+  return (track || []).filter(function (s) { return s.ms && !/^(DELIVERY_ATTEMPTED|RTO_INITIATED|DELIVERED|RTO_DELIVERED)$/.test(s.n); }).map(function (s) {
+    return { ms: s.ms, day: pkDay(new Date(s.ms)), at: pkTime(s.ms), kind: 'scan', t: trkLabel(s, 0), s: '', by: '', chat: { side: 's' } }; });
+}
+// o.nx = the new NDR screen: the same talk and rules, said shorter (courier = top bar, reason and try = the bubble)
 function chatHtml(ev, o) {
   o = o || {};
-  var list = ev.filter(function (e) { return e.chat && e.kind !== 'case'; }).slice().reverse(), today = pkDay(new Date()), yest = addDays(today, -1);
+  var nx = !!o.nx, dot = nx ? ', ' : ' · ', list = ev.filter(function (e) { return e.chat && e.kind !== 'case'; }).slice().reverse(), today = pkDay(new Date()), yest = addDays(today, -1);
+  if (nx) list = list.concat(nxScans(o.track)).map(function (e, i) { return [e, i]; }).sort(function (a, b) { return a[0].ms - b[0].ms || a[1] - b[1]; }).map(function (x) { return x[0]; });
   // proof photos sent one after another by the same person = one bubble with all of them (user 2026-11-24: 6 bubbles for one parcel)
   list = list.reduce(function (a, e) {
     var p = a[a.length - 1];
@@ -5053,11 +5706,14 @@ function chatHtml(ev, o) {
     a.push(e); return a;
   }, []);
   if (!list.length) return '<div class="ch-wrap"><div class="wl">No history yet</div></div>';
-  var hid = !o.all && list.length > 16 ? list.length - 12 : 0, shown = list.slice(hid);
+  var hid = !o.all && list.length > (nx ? 24 : 16) ? list.length - (nx ? 18 : 12) : 0, shown = list.slice(hid);
   var lastC = -1; list.forEach(function (e, i) { if (e.chat.side === 'c') lastC = i; });
   var cour = o.courier || 'Courier', col = WA_COL[cour] || '#1F4E9C';
   var seenMs = o.seenMs || 0, newN = seenMs ? list.filter(function (e) { return e.ms > seenMs && (e.chat.side === 'c' || e.kind === 'attempt'); }).length : 0, newDone = !newN;
-  var prev = null, day = '', h = '', sentBefore = false;
+  var prev = null, day = '', h = '', sentBefore = false, justFailed = false;
+  // which try each failed scan was; the count is the case's own, an older one is numbered only when both agree
+  var fails = nx ? list.filter(function (e) { return e.kind === 'attempt' && !/Return started/.test(e.t || ''); }) : [];
+  var tryNo = function (e) { var k = fails.indexOf(e), n = k === fails.length - 1 ? o.tries : fails.length === o.tries ? k + 1 : 0; return n ? 'Attempt ' + n + (o.max >= n ? ' of ' + o.max : '') + ' failed' : 'Delivery failed'; };
   if (hid) h += '<button type="button" class="cmore" data-chall="1">Show ' + hid + ' earlier</button>';
   // rw / rt: who and what, for Reply (user 2026-11-29); a reply's own quote shows on top of its words
   var bub = function (side, who, whoCol, txt, meta, extra, g, rw, rt, at) {
@@ -5065,15 +5721,18 @@ function chatHtml(ev, o) {
     return '<div class="cm ' + side + (g ? ' g' : '') + '"><div class="cb"' + (at || '') + ' data-rqw="' + esc(rw || who || '') + '" data-rqt="' + esc(rt != null ? rt : String(txt || '').split('\n')[0]) + '">' + (g || !who ? '' : '<span class="cb-w"' + (whoCol ? ' style="color:' + whoCol + '"' : '') + '>' + esc(who) + '</span>') +
       (q ? rqHtml(q, q.who === cour ? 'k' : '') : '') + (txt ? esc(txt) : '') + (extra || '') + '<span class="cb-m">' + meta + '</span></div></div>';
   };
-  var lbl = function (txt, cls, icon) { return '<div class="wl' + (cls ? ' ' + cls : '') + '">' + (icon ? '<i class="ti ti-' + icon + '"></i> ' : '') + txt + '</div>'; };
+  var lbl = function (txt, cls, icon) { if (nx) { txt = txt.replace(/ · (?=\d{1,2}:\d\d)/g, ' ').replace(/ · /g, ', '); icon = ''; } return '<div class="wl' + (cls ? ' ' + cls : '') + '">' + (icon ? '<i class="ti ti-' + icon + '"></i> ' : '') + txt + '</div>'; };
   shown.forEach(function (e, j) {
     var i = j + hid, ch = e.chat, side = ch.side;
     if (e.day !== day) { day = e.day; prev = null; h += '<div class="cd2">' + (day === today ? 'Today' : day === yest ? 'Yesterday' : esc(dayLong(day))) + '</div>'; }
     if (!newDone && e.ms > seenMs && (side === 'c' || e.kind === 'attempt')) { newDone = true; h += '<div class="cnew"><span>' + newN + ' new</span></div>'; prev = null; }
+    if (nx && e.kind === 'scan') { h += lbl(esc(e.t) + ' · ' + esc(e.at)); prev = null; return; }
+    var wasFail = justFailed; justFailed = false;
     var det = String((e.result ? ticketResult(e.s) : e.s) || '').replace(/^Pending( · |$)/, '').replace(/ · Pending( · |$)/, '$1');
     if (e.kind === 'attempt') { // a courier scan that failed: the courier "says" it
       var ret = /Return started/.test(e.t || '');
       if (ret) { h += lbl('Return started' + (det ? ' · ' + esc(det) : '') + ' · ' + esc(e.at), 'bad', 'arrow-back-up'); prev = null; return; }
+      if (nx) { h += bub('c', tryNo(e), 'var(--nx-red)', niceReason(det) || det || 'No reason given', esc(e.at), '', false, cour); justFailed = sentBefore; prev = null; return; }
       h += bub('c', cour + ' · attempt failed', col, niceReason(det) || det || 'Delivery failed', esc(e.at), '', false, cour);
       if (sentBefore) h += lbl('Failed again after our request', 'bad');
       prev = null; return;
@@ -5083,23 +5742,25 @@ function chatHtml(ev, o) {
       h += '<div class="cm ' + side + '"><div class="cb cb-dl"><span class="cb-w"' + (side === 'c' ? ' style="color:' + col + '"' : '') + '>' + esc(dw) + '</span><i class="ti ti-ban"></i> ' + (side === 'u' ? 'You deleted this message' : 'This message was deleted') + '<span class="cb-m">' + esc(e.at) + '</span></div></div>';
       prev = null; return;
     }
-    if (side === 'u' && e.kind === 'sent' && !e.key && !e.s && /^Sent to the courier page · /.test(e.t || '')) { // a query our message opened: a label, the message is the bubble
+    if (side === 'u' && e.kind === 'sent' && !e.key && !e.s && !(nx && ch.txt && !list.some(function (x) { return x.key && x.chat.side === 'u' && Math.abs(x.ms - e.ms) < 10 * 60000; })) && /^Sent to the courier page · /.test(e.t || '')) { // a query our message opened: a label, the message is the bubble
+      if (nx) return; // our message beside it opened the query: that bubble says it; a request with no message is a bubble itself
       h += lbl('Query opened on the ' + esc(cour) + ' page · ' + esc(String(e.t).replace(/^Sent to the courier page · /, '')) + ' · ' + esc(e.at), '', 'inbox'); prev = null; return;
     }
     if (side === 'u' || side === 'c') {
       var vw = e.voice ? String(e.vmeta || '').split('|')[3] || 'c' : '';
       var who = side === 'u' ? (vw ? 'You' : 'You' + (ch.kind ? ' · ' + String(ch.kind).toLowerCase() + ' request' : '')) : (ch.who || cour);
+      if (nx) who = side === 'u' ? '' : String(ch.who || '').indexOf(cour + ' · ') === 0 ? ch.who.slice(cour.length + 3) : ''; // only a person's name, never the courier's again
       var g = prev && prev.side === side && prev.who === who && e.ms - prev.ms < 20 * 60000;
       var via = ch.via === 'Sheet' && shW(cour) === 'page' ? 'page' : ch.via;
-      var meta = (ch.ed ? 'Edited · ' : '') + esc(e.at) + (side === 'u' ? (via ? ' · ' + esc(via) : '') + ' <i class="ti ti-checks' + (i < lastC || (o.cSeen && e.ms <= o.cSeen) ? ' rd' : '') + '" aria-label="' + (i < lastC ? 'Answered' : o.cSeen && e.ms <= o.cSeen ? 'Seen' : 'Sent') + '"></i>'
-        : ch.via ? ' · ' + esc(ch.via) + (ch.noted ? ' · noted by ' + esc(ch.noted) : '') : '');
+      var meta = (ch.ed ? 'Edited' + dot : '') + esc(e.at) + (side === 'u' ? (via && !(nx && via === 'page') ? dot + esc(via) : '') + ' <i class="ti ti-checks' + (i < lastC || (o.cSeen && e.ms <= o.cSeen) ? ' rd' : '') + '" aria-label="' + (i < lastC ? 'Answered' : o.cSeen && e.ms <= o.cSeen ? 'Seen' : 'Sent') + '"></i>'
+        : ch.via && !(nx && ch.via === 'page') ? dot + esc(ch.via) + (ch.noted ? dot + 'noted by ' + esc(ch.noted) : '') : '');
       var txt = e.voice ? '' : ch.txt != null && ch.txt !== '' ? ch.txt : side === 'u' ? (e.t || '') : '';
-      var extra = (ch.sub && side === 'u' && !e.voice && String(txt).indexOf(ch.sub) === -1 ? '<span class="cb-s">Customer: ' + esc(ch.sub) + '</span>' : '') +
+      var extra = (ch.sub && side === 'u' && !e.voice && String(txt).indexOf(ch.sub) === -1 && !(nx && h.indexOf(esc(ch.sub)) !== -1) ? '<span class="cb-s">Customer: ' + esc(ch.sub) + '</span>' : '') +
         (e.voice ? vnHtml(e.voice, e.vmeta, (function () { var w = String(e.vmeta || '').split('|')[3] || 'c';
           return w === 'u' ? esc(waInit(e.by || 'You')) : w === 'k' ? '<span style="color:' + col + '">' + esc(String(cour).charAt(0)) + '</span>' : esc(waInit(o.name || 'Customer')); })()) : '') +
-        (e.photos ? '<button type="button" class="cb-p" data-chp="' + esc(e.photos.join(',')) + '"><i class="ti ti-photo"></i> ' + (e.photos.length > 1 ? e.photos.length + ' proof photos' : 'Proof photo') + ' · view</button>' : '') +
+        (e.photos ? '<button type="button" class="cb-p" data-chp="' + esc(e.photos.join(',')) + '"><i class="ti ti-photo"></i> ' + (e.photos.length > 1 ? e.photos.length + ' proof photos' : 'Proof photo') + dot + 'view</button>' : '') +
         (e.next && side === 'c' ? '<span class="cb-s">Next: ' + esc(e.next) + '</span>' : '');
-      h += bub(side, who, side === 'c' ? col : '', txt, meta, extra, g, side === 'u' ? (o.store || STORE) : (ch.who ? (String(ch.who).indexOf(cour) === 0 ? ch.who : cour + ' · ' + ch.who) : cour), e.voice ? '🎤 Voice message' : e.photos ? '📷 Photo' : null,
+      h += bub(side, who, side === 'c' && !nx ? col : '', txt, meta, extra, g, side === 'u' ? (o.store || STORE) : (ch.who ? (String(ch.who).indexOf(cour) === 0 ? ch.who : cour + ' · ' + ch.who) : cour), e.voice ? '🎤 Voice message' : e.photos ? '📷 Photo' : null,
         e.key && side === 'u' ? ' data-mk="' + esc(e.key) + '" data-mby="' + esc(e.by || '') + '" data-mms="' + (e.ms || 0) + '"' + (e.voice || e.photos ? '' : ' data-mtx="' + esc(txt) + '"') : '');
       if (side === 'u') sentBefore = true;
       prev = { side: side, who: who, ms: e.ms }; return;
@@ -5108,17 +5769,19 @@ function chatHtml(ev, o) {
     if (e.kind === 'call') { // what the customer told us on the call: their bubble; a call with no words: a label
       var words = String(e.s || '').split(' · Next:')[0].trim(), out = String(e.t || '').replace(/^Called · /, '');
       if (words && !/^(Not called yet|No answer|Called)/i.test(words) && words.toLowerCase() !== out.toLowerCase())
-        h += '<div class="cm k"><div class="cb" data-rqw="Customer" data-rqt="' + esc(words) + '"><span class="cb-w">Customer · on call</span>' + esc(words) + '<span class="cb-m">' + esc(e.at) + (e.by ? ' · ' + esc(e.by.split(' ')[0]) : '') + '</span></div></div>';
-      else h += lbl('You called · ' + esc(out || 'no answer') + ' · ' + esc(e.at) + (e.by ? ' · ' + esc(e.by.split(' ')[0]) : ''), '', 'phone');
+        h += '<div class="cm k"><div class="cb" data-rqw="Customer" data-rqt="' + esc(words) + '"><span class="cb-w">Customer' + (nx ? '' : ' ·') + ' on call</span>' + esc(words) + '<span class="cb-m">' + esc(e.at) + (e.by ? dot + esc(e.by.split(' ')[0]) : '') + '</span></div></div>';
+      else h += lbl('You called' + (nx && /^\d+ calls?( so far)?$/.test(out) ? '' : ' · ' + esc(out || 'no answer')) + ' · ' + esc(e.at) + (e.by ? ' · ' + esc(e.by.split(' ')[0]) : ''), '', 'phone');
       return;
     }
-    if (e.kind === 'note') { h += '<div class="cm nt"><div class="cb" data-rqw="Note" data-rqt="' + esc(det || e.t) + '"><span class="cb-w">Note · only us</span>' + esc(det || e.t) + '<span class="cb-m">' + esc(e.at) + (e.by ? ' · ' + esc(e.by.split(' ')[0]) : '') + '</span></div></div>'; return; }
+    if (e.kind === 'note') { h += '<div class="cm nt"><div class="cb" data-rqw="Note" data-rqt="' + esc(det || e.t) + '"><span class="cb-w">Note' + dot + 'only us</span>' + esc(det || e.t) + '<span class="cb-m">' + esc(e.at) + (e.by ? dot + esc(e.by.split(' ')[0]) : '') + '</span></div></div>'; return; }
     if (e.kind === 'callback') { h += lbl(esc(e.t) + ' · ' + esc(e.at), '', 'clock'); return; }
-    if (e.kind === 'list') { h += lbl(esc(String(e.t).replace(/ · [A-Z]{2}-\d{4}-\w+(-\d+)?$/, '')) + ' · ' + esc(e.at), '', 'inbox'); return; }
+    if (nx && e.kind === 'list' && ((o.t && !o.t.channel) || list.slice(i + 1).some(function (x) { return x.kind === 'sent'; }))) return; // sent after it, or said at the end
+    if (e.kind === 'list') { h += lbl(esc(nx ? String(e.t).split(' · ')[0] : String(e.t).replace(/ · [A-Z]{2}-\d{4}-\w+(-\d+)?$/, '')) + ' · ' + esc(e.at), '', 'inbox'); return; }
     var ttl = (ch.txt || String(e.t || '').replace(/^[^:]{1,20}: /, '')).replace(/ · [A-Z]{2}-\d{4}-\w+(-\d+)?/g, '');
     var good = /Delivered|Returned to us/.test(ttl) && e.kind === 'done';
     det = det.replace(/^(Shipment|Replacement) - /i, '').replace(/[A-Z]{2}-\d{4}-\w+(-\d+)? · ?/g, '').trim();
     if (det && (ttl.toLowerCase().indexOf(det.toLowerCase()) !== -1 || det.toLowerCase().indexOf(ttl.toLowerCase()) !== -1)) det = '';
+    if (wasFail && /failed again/i.test(ttl + ' ' + det)) return; // the failed try just above
     if (/failed again/i.test(ttl + ' ' + det) && /Failed again after our request<\/div>$/.test(h)) return; // said just above
     h += lbl(esc(ttl) + (det && !ch.txt ? ' · ' + esc(det) : '') + ' · ' + esc(e.at), ch.warn ? 'bad' : good ? 'good' : '', ch.warn ? 'alert-triangle' : '');
   });
@@ -5129,12 +5792,12 @@ function chatHtml(ev, o) {
   if (t && !t.channel) h += lbl('In the ' + esc(cour) + ' list · not sent yet', 'warn', 'inbox');
   else if (t && t.sentMs && !(t.status || t.reply) && (!last || last.chat.side !== 'c')) {
     var hrs = Math.floor((Date.now() - t.sentMs) / 3600000);
-    h += lbl('Waiting for ' + esc(cour) + ' · ' + (hrs < 1 ? 'sent just now' : hrs < 48 ? hrs + ' h' : Math.floor(hrs / 24) + ' days'), hrs >= 48 ? 'bad' : hrs >= 24 ? 'warn' : '', 'clock');
+    h += lbl('Waiting for ' + esc(cour) + ' · ' + (hrs < 1 ? 'sent just now' : hrs < 48 ? hrs + ' h' : Math.floor(hrs / 24) + ' days'), hrs >= 48 ? 'bad' : hrs >= 24 ? 'warn' : nx ? 'wt' : '', 'clock');
   }
   return '<div class="ch-wrap">' + h + '</div>';
 }
 function chatWire(box, ev, o) {
-  box.querySelectorAll('[data-chall]').forEach(function (b) { b.onclick = function () { o.all = true; box.innerHTML = chatHtml(ev, o); chatWire(box, ev, o); }; });
+  box.querySelectorAll('[data-chall]').forEach(function (b) { b.onclick = function () { o.all = true; if (o.nx) { nxChatPut(box, chatHtml(ev, o)); nxOutDraw(o.cn); } else box.innerHTML = chatHtml(ev, o); chatWire(box, ev, o); }; });
   box.querySelectorAll('[data-chp]').forEach(function (b) { b.onclick = function () { openProofView(b.getAttribute('data-chp').split(',')); }; });
   box.querySelectorAll('.rq').forEach(function (q) { q.onclick = function (ev) { ev.stopPropagation(); rqJump(box, q.getAttribute('data-rqs')); }; });
   rqGestures(box, '.cb', function (b) { rqStart(o.cn, b); }, function (b) {
@@ -5189,6 +5852,7 @@ function cpKindMem(cn, k) {
 }
 // then(kind) — '' when the parcel already has an open query (the message goes into it); cancel() when the sheet is closed
 function cpKind(cn, then, ask) {
+  if (ndrNew()) return then(!ask && cpOpenOn(cn) ? '' : cpKindFits(cn)); // we only talk (owner 2026-12-25)
   if (!ask && cpOpenOn(cn)) return then('');
   var mem = !ask && cpKindMem(cn); if (mem) return then(mem);
   var fit = cpKindFits(cn), list = CP_KINDS.slice().sort(function (a, b) { return (b[0] === fit) - (a[0] === fit); });
@@ -5208,8 +5872,9 @@ function sendVoice(cn, f, text, after, who, kind) {
   var rd = new FileReader();
   rd.onload = function () {
     var data = 'data:' + voiceMime(f) + ';base64,' + String(rd.result).split(',')[1];
+    if (ndrNew()) { voiceMeta(f, function (meta) { nxOutAdd(cn, { voice: data, meta: (meta || '|') + '|' + (who || 'c') }); if (after) after(); }); return; }
     if (el('pgBar')) el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> Sending the voice message…</span></div>';
-    voiceMeta(f, function (meta) { api('appCpMessage', [TOKEN, cn, '', '', data, (meta || '|') + '|' + (who || 'c'), kind || ''], function (r) { draftDel(cn); toast(r && r.made ? 'Voice message sent · opens a query on the ' + cour + ' page within 5 minutes' : 'Voice message sent to ' + cour); openChat(cn); },
+    voiceMeta(f, function (meta) { api('appCpMessage', [TOKEN, cn, '', '', data, (meta || '|') + '|' + (who || 'c'), kind || ''], function (r) { nxSaid(cn); draftDel(cn); toast(r && r.made && !ndrNew() ? 'Voice message sent · opens a query on the ' + cour + ' page within 5 minutes' : 'Voice message sent to ' + cour); openChat(cn); },
       function (e) { if (cpRetry(cn, e, function (k) { sendVoice(cn, f, '', after, who, k); })) return; toast('Not sent: ' + ((e && e.message) || 'try again')); if (after) after(); }); });
   };
   rd.onerror = function () { toast('Could not read this file'); if (after) after(); };
@@ -5305,6 +5970,7 @@ function chatOwnItems(cn, b) {
 }
 var EDIT_MSG = null;
 function chatEditStart(cn, k, t) {
+  if (!el('waTell') && NX_WRITE && NX_WRITE.cn === cn && ndrNew()) NX_WRITE.open();
   if (!el('waMsg')) { toast('Open this parcel\'s chat to edit'); return; }
   REPLY_TO = null; EDIT_MSG = { cn: cn, key: k, text: t };
   var m = el('waMsg'); m.value = t; m.dispatchEvent(new Event('input')); m.focus();
@@ -5335,6 +6001,7 @@ function rqGestures(box, sel, reply, copyText, more) {
 // the message being answered (one at a time, for the open chat)
 var REPLY_TO = null;
 function rqStart(cn, b) {
+  if (cn && !el('waTell') && NX_WRITE && NX_WRITE.cn === cn && ndrNew()) NX_WRITE.open();
   if (!cn || !el('waTell')) { toast('Replies go to the courier page · open this parcel\'s chat'); return; }
   REPLY_TO = { cn: cn, who: b.getAttribute('data-rqw') || 'Message', snip: String(b.getAttribute('data-rqt') || '').slice(0, 90) };
   rqBarDraw(cn); var m = el('waMsg'); if (m) m.focus();
@@ -5648,7 +6315,7 @@ function liveStore(id) {
     try {
       if (!firebase.apps.length) firebase.initializeApp(PUSH.config);
       var first = true;
-      firebase.firestore().doc('ping/' + id).onSnapshot(function () { if (first) { first = false; return; } if (LIVE.fn) LIVE.fn(); loadChats(true); }, function () {});
+      firebase.firestore().doc('ping/' + id).onSnapshot(function () { if (first) { first = false; return; } if (LIVE.fn) LIVE.fn(); loadChats(true); if (ndrNew()) { clearTimeout(LIVE.list); LIVE.list = setTimeout(function () { if (document.visibilityState === 'visible') loadNdr(); }, 1500); } }, function () {});
     } catch (e) { LIVE.on = false; }
   }); });
 }
@@ -5752,9 +6419,12 @@ function pcardDraw(c) {
   var days = p && p.ms ? Math.floor((Date.now() - p.ms) / 86400000) : 0;
   var sn0 = p ? srcName(p.src) : '', src = sn0 === 'ORDI' ? 'Reship / replacement' : sn0 ? sn0 + ' order' : 'Source not known'; // always shown (user 2026-11-29)
   var ord = p ? [src, p.ordered ? 'Ordered ' + p.ordered : '', p.date ? 'booked ' + p.date + (days >= 1 ? ' · ' + days + ' day' + (days > 1 ? 's' : '') + ' ago' : ' · today') : ''].filter(Boolean).join(' · ') : '';
+  var nx = ndrNew(); // new screen: customer, city, COD and the product; a tap opens the rest in place; scans are in the talk
+  if (nx) open = box.classList.contains('open');
   box.className = 'pcd' + (open ? ' open' : '');
-  box.innerHTML = '<div id="pctrk" class="ptk"></div>' +
-    '<button type="button" class="pcd-h" aria-expanded="' + open + '"><span class="pcd-1"><span><b>' + esc(first) + '</b> <span class="pcd-m">· ' + esc(pay) + '</span></span></span><span class="pcd-dl">Details</span><i class="ti ti-chevron-down pcd-chev"></i></button>' +
+  box.innerHTML = (nx ? '<button type="button" class="pcd-h" aria-expanded="' + open + '"><span class="nx-c1"><b>' + esc([cleanName(c.name), shortCity(c.city)].filter(Boolean).join(', ')) + '</b><b class="num">' + (adv && due <= 0 ? 'Prepaid' : rs(due)) + '</b><i class="ti ti-chevron-down pcd-chev"></i></span><span class="nx-c2">' + esc(first) + '</span></button>'
+    : '<div id="pctrk" class="ptk"></div>' +
+    '<button type="button" class="pcd-h" aria-expanded="' + open + '"><span class="pcd-1"><span><b>' + esc(first) + '</b> <span class="pcd-m">· ' + esc(pay) + '</span></span></span><span class="pcd-dl">Details</span><i class="ti ti-chevron-down pcd-chev"></i></button>') +
     '<div class="pcd-more">' +
       (items.length > 1 ? row('package', items.map(esc).join('<br>')) : '') + // one item: the line above already says it
       (adv ? row('cash', esc(payFull)) : '') + // plain COD: the line above says it
@@ -5768,7 +6438,7 @@ function pcardDraw(c) {
   trackDraw(c.cn); // the tracking list on top (its data comes with the chat)
   // Details = a floating card over the chat (user 2026-11-29: a layer of its own, like a popover; the chat never moves).
   // Wide chats show the details on the right instead (the line does nothing there)
-  box.querySelector('.pcd-h').onclick = function () { if (PCPOP) pcPopClose(); else pcPopOpen(box, this); };
+  box.querySelector('.pcd-h').onclick = nx ? function () { this.setAttribute('aria-expanded', String(box.classList.toggle('open'))); } : function () { if (PCPOP) pcPopClose(); else pcPopOpen(box, this); };
   var cp = box.querySelector('[data-pccopy]'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(addr).then(function () { toast('Address copied'); }); } catch (e) {} };
   box.querySelector('[data-pcall]').onclick = function () { chatToParcel(c.cn); };
   // the order record (customer history, source, dates) comes with the parcel list; without it on the phone, one call
@@ -5781,22 +6451,28 @@ function openChat(cn) {
   clearInterval(CHAT_POLL);
   composeDone(); // a chat drawn again (✕, after a save) closes the answer box and its Back step
   var c = N.data && ndrCaseOf(cn); if (!c) { openParcel(cn); return; }
+  N.openCn = cn; // its row in the new list
   var t = ticketOf(c), seen = (chatSeenAll()[cn] || {}).ms || 0, p = findParcel(cn), phone = c.phone || (p && p.phone);
   var left = triesLeft(c);
   var bar = '<div class="wa-bar">' + (can('ndr.work') ? '<button type="button" class="wa-in2" data-wacomp="' + esc(cn) + '">What did the customer say?</button>' : '<span class="wa-in2 off">' + esc(c.courier) + ' · ' + esc(c.cn) + '</span>') +
     (can('ndr.work') && t && t.channel ? '<button type="button" class="wa-rb2" data-wr="' + esc(t.id) + '" data-wc="' + esc(c.courier) + '" aria-label="Note the courier reply"><i class="ti ti-message-reply"></i></button>' : '') +
     (phone ? '<a class="wa-rb" data-call="' + esc(cn) + '" href="' + telHref(phone) + '" aria-label="Call ' + esc(cleanName(c.name)) + '"><i class="ti ti-phone"></i></a>' : '') + '</div>';
-  var tag = '<button type="button" class="wa-hb" data-p3="' + esc(cn) + '" aria-label="More options"><i class="ti ti-dots-vertical"></i></button>';
+  var nx = ndrNew(), ttl = nx ? c.ref || c.cn : cleanName(c.name) || c.ref; // new screen: the order ID on top
+  var tag = (nx ? '<button type="button" class="wa-hb" data-nxcopy="1" aria-label="Copy tracking number"><i class="ti ti-copy"></i></button>' + (c.wa ? '<a class="wa-hb" target="_blank" rel="noopener" href="' + waLink(c.wa, '') + '" aria-label="WhatsApp the customer"><i class="ti ti-brand-whatsapp"></i></a>' : '') : '') +
+    '<button type="button" class="wa-hb" data-p3="' + esc(cn) + '" aria-label="More options"><i class="ti ti-dots-vertical"></i></button>';
   var acts = waActions(c).filter(function (x) { return x[0] !== 'rec'; });
   var actBar = acts.length ? '<div class="wa-acts">' + acts.map(function (x) { return '<button type="button" class="btn mini" data-waa="' + x[0] + '" data-wav="' + esc(x[1]) + '" data-wacn2="' + esc(cn) + '"><i class="ti ti-' + x[2] + '"></i>' + esc(x[3]) + '</button>'; }).join('') + '</div>' : '';
   var subD = [c.ref, shortCity(c.city), c.attempts ? 'Attempt ' + c.attempts + ' of ' + ndrMax() : ''].filter(Boolean).join(' · '); // tries in the header, not on the card (nothing twice)
-  openPage({ cls: 'wa-pg', av: waInit(c.name), title: cleanName(c.name) || c.ref, sub: subD, tag: tag, body: actBar + '<div class="wag"><aside id="pcard" class="pcd"></aside><div id="chBox">' + skList(5) + '</div></div>', bar: bar });
-  pcardDraw(c);
+  openPage({ cls: 'wa-pg' + (nx ? ' nx-pg' : ''), av: nx ? '' : waInit(c.name), title: ttl, sub: subD, tag: tag, body: (nx ? '<div class="nx-top"><div id="nxFail" role="alert"></div><aside id="pcard" class="pcd"></aside>' + actBar + '</div><div>' : actBar + '<div class="wag"><aside id="pcard" class="pcd"></aside>') + '<div id="chBox">' + skList(5) + '</div>' + (nx ? '<div class="nx-nw"><button type="button" id="nxNew" hidden></button></div>' : '') + '</div>', bar: bar });
+  if (nx) { el('nxNew').onclick = function () { nxDown(true); }; el('pgBody').onscroll = function () { if (el('nxNew') && !el('nxNew').hidden && nxAtEnd()) nxNewMsg(0); }; }
+  pcardDraw(c); if (nx) { nxFailDraw(); nxMark(cn); }
   if (can('ndr.work')) waCompose(cn, '', true);
   // line 1 = where the parcel is now (the courier's latest scan), line 2 = order · city · tries; tap the name = parcel page with its tracking
   var sw = c.scan ? scanWords(c.scan) : '', bad = c.scan && /DELIVERY_ATTEMPTED|RTO_INITIATED/.test(c.scan.norm);
-  el('pgSub').innerHTML = '<span class="ws-now' + (bad ? ' bad' : '') + '">' + esc(c.courier) + ': ' + esc(sw ? sw + ' · ' + scanWhen(c.scan.ms) : (niceReason(c.courierStatus) || c.courierStatus || 'no scan yet')) + '</span><span class="ws-d">' + esc(subD) + '</span>';
+  if (nx) el('pgSub').textContent = [c.courier, c.cn].filter(Boolean).join(' ');
+  else el('pgSub').innerHTML = '<span class="ws-now' + (bad ? ' bad' : '') + '">' + esc(c.courier) + ': ' + esc(sw ? sw + ' · ' + scanWhen(c.scan.ms) : (niceReason(c.courierStatus) || c.courierStatus || 'no scan yet')) + '</span><span class="ws-d">' + esc(subD) + '</span>';
   var pgt = el('pgTitle').parentNode; pgt.classList.add('tap'); pgt.setAttribute('title', 'Parcel details'); pgt.onclick = el('pgAv').onclick = function () { chatToParcel(cn); };
+  var cp = el('pgTag').querySelector('[data-nxcopy]'); if (cp) cp.onclick = function () { copyText(c.cn, 'Tracking number copied'); };
   // ⋮ = the rarely used things (user 2026-11-24: the note moved here from the answer box; nobody had written one yet)
   var dp = el('pgTag').querySelector('[data-p3]'); if (dp) dp.onclick = function () {
     showPick(cleanName(c.name) || c.ref, '', '<div class="sheet-list"><div class="sl" data-cm="parcel"><span><i class="ti ti-package"></i> Parcel details</span></div>' +
@@ -5807,15 +6483,24 @@ function openChat(cn) {
       else ndrAddNote(cn);
     });
   };
-  var shown = '';
+  var shown = '', live = false, was = null; // was = the last drawing: 'Show earlier' stays open
   var draw = function (r, fromKept) {
-    var box = el('chBox'); if (!box || el('pgTitle').textContent !== (cleanName(c.name) || c.ref)) return;
+    var box = el('chBox'); if (!box || el('pgTitle').textContent !== ttl) return;
     if (r.track) { CHATS = CHATS || {}; CHATS[cn] = Object.assign({}, CHATS[cn] || {}, r); } trackDraw(cn); // even when the talk itself did not change
-    var sig = JSON.stringify(r.events || []); if (sig === shown) return;
+    var sig = JSON.stringify(nx ? [r.events, r.track, r.courierSeen] : r.events || []); if (sig === shown) return;
     var atEnd = !shown || el('pgBody').scrollHeight - el('pgBody').scrollTop - el('pgBody').clientHeight < 80;
     shown = sig;
-    var o = { courier: r.courier || c.courier, t: t, seenMs: seen, scan: c.scan, cSeen: r.courierSeen || 0, name: cleanName(c.name), cn: cn, store: STORE };
-    box.innerHTML = chatHtml(r.events || [], o); chatWire(box, r.events || [], o);
+    var o = { courier: r.courier || c.courier, t: t, seenMs: seen, scan: c.scan, cSeen: r.courierSeen || 0, name: cleanName(c.name), cn: cn, store: STORE, nx: nx, track: r.track, tries: c.attempts || 0, max: ndrMax() };
+    if (nx) { if (was && was.all) o.all = true; was = o; }
+    var soft = nx && live; // drawn before: new messages come in gently
+    if (nx) {
+      nxOutMatch(cn, r.events || []); var came = nxChatPut(box, chatHtml(r.events || [], o));
+      if (!live) [].forEach.call(box.querySelectorAll('.nx-up'), function (n) { n.classList.remove('nx-up'); });
+      else if (came && !atEnd) nxNewMsg(came);
+      nxOutDraw(cn); if (!fromKept) live = true;
+    } else box.innerHTML = chatHtml(r.events || [], o);
+    chatWire(box, r.events || [], o);
+    if (soft) { if (atEnd) nxDown(true); if (!fromKept) chatPut(cn, r); return; }
     if (COMPOSE_PREV && COMPOSE_PREV.cn === cn) COMPOSE_PREV(); // the draft bubble stays at the end when the chat is drawn again
     if (atEnd) requestAnimationFrame(function () { el('pgBody').scrollTop = el('pgBody').scrollHeight; });
     if (!fromKept) chatPut(cn, r);
@@ -5823,7 +6508,7 @@ function openChat(cn) {
   if (CHATS && CHATS[cn]) draw(CHATS[cn], true);
   // while this chat is open and the app is in front: new messages every 30 s (user 2026-11-25), or at once when the live ping moves
   var refresh = function () {
-    if (!el('chBox') || el('pgTitle').textContent !== (cleanName(c.name) || c.ref)) { clearInterval(CHAT_POLL); LIVE.fn = null; return; }
+    if (!el('chBox') || el('pgTitle').textContent !== ttl) { clearInterval(CHAT_POLL); LIVE.fn = null; return; }
     if (document.visibilityState !== 'visible') return;
     api('getAppCaseHistory', [TOKEN, cn], function (r) {
       if (!el('chBox')) return; draw(r, false);
@@ -7098,6 +7783,12 @@ el('btnMode').onclick = function () {
   var m = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
   root.setAttribute('data-mode', m); store('eh_mode', m);
   el('btnMode').innerHTML = '<i class="ti ti-' + (m === 'dark' ? 'sun' : 'moon') + '"></i>' + (m === 'dark' ? 'Light mode' : 'Dark mode');
+};
+function ndrNewLabel() { el('btnNdrNew').querySelector('span').textContent = 'New NDR screen: ' + (ndrNew() ? 'on' : 'off'); }
+el('btnNdrNew').onclick = function () {
+  store('eh_ndrnew', ndrNew() ? '0' : '1'); ndrNewLabel();
+  toast(ndrNew() ? 'New NDR screen on, this phone only' : 'Back to the usual NDR screen');
+  if (N.data) renderNdr();
 };
 if (root.getAttribute('data-mode') === 'dark') el('btnMode').innerHTML = '<i class="ti ti-sun"></i>Light mode';
 el('btnOut').onclick = function () {
@@ -11200,7 +11891,7 @@ function shPlace(i) {
   shPop.style.maxHeight = Math.max(120, vh - r.bottom - 12) + 'px';
 }
 function shDraw() {
-  var i = shCur(); if (!i) { shPop.hidden = true; return; }
+  var i = shCur(); if (!i || (i.id === 'nq' && ndrNew())) { shPop.hidden = true; return; } // the new NDR list itself is the answer while typing
   var r = SH_REG[i.id], v = i.value.trim(), html = '';
   SH_ROWS = [];
   if (!v) {
@@ -11287,7 +11978,7 @@ function listSearch(name, group, sel, ph, open) {
 // ---------- search the whole app (header 🔍, user 2026-11-09) ----------
 // Looks through what the phone already has: screens (the menu's own items, so a role sees only what it may open), parcels and
 // customers, products, suppliers, purchase orders.
-var GS_SKIP = { btnOut: 1, btnMode: 1, btnLock: 1, btnInstall: 1, btnBio: 1, btnPush: 1 };
+var GS_SKIP = { btnOut: 1, btnMode: 1, btnNdrNew: 1, btnLock: 1, btnInstall: 1, btnBio: 1, btnPush: 1 };
 var GS_WORDS = { btnExp: 'spending bills', btnPnl: 'pnl profit loss p&l', btnCashPlan: 'forecast', btnBal: 'balance sheet assets liabilities worth', btnAcct: 'bank account balance equity capital partners', btnStock: 'inventory products', btnAdmin: 'settings team users staff roles pin responsibilities connections webhook system health backup audit log activity change history who changed', btnAds: 'meta tiktok roas', btnSync: 'sync status', btnDispatch: 'dispatched shipped' };
 function gsScreens() {
   var out = [['parcels', 'Parcels', 'orders'], ['ndr', 'NDR', 'failed delivery'], ['returns', 'Returns', 'scan rto'], ['cash', 'Cash', 'cod payments courier money']].filter(function (t) { return canTab(t[0]); }).map(function (t) {
