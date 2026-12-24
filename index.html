@@ -1824,9 +1824,10 @@ function openDispatchLog(day) {
 }
 // Stage → where the parcel is on its way (delivery path or return path)
 var PP_FWD = ['Booked', 'Picked up', 'In transit', 'Out for delivery', 'Delivered'];
+var PP_LOST = ['Booked', 'With courier', 'Lost'];
 var PP_BACK = ['Booked', 'Delivery failed', 'Returning', 'Returned'];
 var PP_POS = { pending: [PP_FWD, -1], confirmed: [PP_FWD, -1], booked: [PP_FWD, 0], picked: [PP_FWD, 1], transit: [PP_FWD, 2], atdest: [PP_FWD, 2], ofd: [PP_FWD, 3],
-  ndr: [PP_FWD, 3], delivered: [PP_FWD, 4], returning: [PP_BACK, 2], rtoback: [PP_BACK, 2], returned: [PP_BACK, 3] };
+  ndr: [PP_FWD, 3], delivered: [PP_FWD, 4], returning: [PP_BACK, 2], rtoback: [PP_BACK, 2], lost: [PP_LOST, 2], returned: [PP_BACK, 3] };
 function ppSteps(stage, color) {
   var pos = PP_POS[stage] || [PP_FWD, -1], steps = pos[0], at = pos[1];
   return '<div class="pp-steps" style="--sc:' + color + '">' + steps.map(function (s, i) {
@@ -1869,6 +1870,8 @@ function openParcel(key, given) {
       '<button class="btn mini" type="button" data-tagref="' + esc(p.ref) + '"><i class="ti ti-tag"></i>Change tags</button></div>'
     : (p.flags || []).length ? '<div style="margin:-2px 0 10px">' + p.flags.map(function (f) { return '<span class="flag">' + esc(f) + '</span>'; }).join('') + '</div>' : '') +
     (p.nsa ? '<div class="oc-warn" style="margin:0 0 10px"><i class="ti ti-map-pin-off"></i><span>' + esc(nsaText(p)) + '<br><small style="font-weight:500">' + p.nsa.n + ' parcel' + (p.nsa.n === 1 ? '' : 's') + ' came back "Non-Service Area" from ' + esc(p.nsa.no.join(' / ')) + ' to this city</small></span></div>' : '') +
+    (p.lost ? '<div class="oc-warn" style="margin:0 0 10px;cursor:default"><i class="ti ti-package-off"></i><span><b>Lost with courier</b> · ' + esc(p.lost.at) + ' · ' + esc(p.lost.by) + (p.lost.note ? '<br><small style="font-weight:500">' + esc(p.lost.note) + '</small>' : '') + '</span></div>' +
+      (can('claims.decide') ? '<button class="btn" id="pdFound" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-package-import"></i>Found · not lost</button>' : '') : '') +
     histBlock(p) +
     advcCard(p) + (ndr ? card('Delivery problem', row('NDR case', esc(ndr.type)) + (ndr.outcome && ndr.outcome !== 'Not called yet' ? row('Call result', esc(ndr.outcome)) : '') + (ndr.says ? row('Customer says', esc(String(ndr.says).replace(/\s*Please reattempt again\.?\s*$/i, ''))) : '') +
       (p.attempts ? row('Delivery attempts', p.attempts) : '')) : '') +
@@ -1887,6 +1890,7 @@ function openParcel(key, given) {
     (p.cn && !p.done && p.stage !== 'cancelled' && can('ndr.work') && !ndr ? '<button class="btn" id="pdAsk" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-send"></i>Ask ' + esc(p.courier || 'courier') + ' on their page</button>' : '') +
     // the result went the other way after we asked (user 2026-11-25): ask the courier to explain it, with proof
     (p.cn && can('ndr.work') && ['ndr', 'returning', 'rtoback', 'returned'].indexOf(p.stage) !== -1 ? '<button class="btn" id="pdProof" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-shield-check"></i>Ask ' + esc(p.courier || 'courier') + ' to explain · proof</button>' : '') +
+    (lostOk(p) ? '<button class="btn" id="pdLost" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-package-off"></i>Lost with courier</button>' : '') +
     (p.rcv ? '<button class="btn" data-rh="' + esc(p.cn) + '" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-history"></i>Return history</button>' : '') +
     // the chat lives on its own page (user 2026-11-24: the parcel page showed the same chat again): an open case gets one line
     // that opens it, none when we came from it; a closed case (no chat page) keeps its history here
@@ -1907,6 +1911,8 @@ function openParcel(key, given) {
   advcWire(p);
   if (el('pdAdv')) el('pdAdv').onclick = function () { openAdvance(p); };
   if (el('pdCod')) el('pdCod').onclick = function () { openToCod(p); };
+  if (el('pdLost')) el('pdLost').onclick = function () { openLost(p); };
+  if (el('pdFound')) el('pdFound').onclick = function () { openLost(p, true); };
   if (el('pdAdvD')) el('pdAdvD').onclick = function () { openAdvDisc(p); };
   if (el('pdAsk')) el('pdAsk').onclick = function () { openPageAsk(p); };
   if (el('pdProof')) el('pdProof').onclick = function () { openProofAsk(p); };
@@ -2443,9 +2449,9 @@ function renderHome(d) {
   var sumLine = '<div class="jr-head"><b class="num">' + k.booked + '</b> shipped · ' + rs(k.bookedValue) + ' COD</div>' +
     '<div class="jr-sum">' + (k.booked ? cSplit(ds) : 'Nothing shipped in this period') +
     (delta(k.booked, p && p.booked) ? ' · <span class="nwo">' + delta(k.booked, p && p.booked) + '</span>' : '') + '</div>';
-  var tot = Math.max(1, dlv + onWay + comingBack + back);
+  var tot = Math.max(1, dlv + onWay + comingBack + back + (jr.lost || 0));
   var seg = function (n, c) { return n ? '<i style="width:' + (100 * n / tot) + '%;background:' + c + '"></i>' : ''; };
-  var picture = k.booked ? '<div class="jr-stack">' + seg(dlv, 'var(--green)') + seg(onWay, 'var(--blue)') + seg(comingBack, 'var(--amber)') + seg(back, 'var(--red)') + '</div>' +
+  var picture = k.booked ? '<div class="jr-stack">' + seg(dlv, 'var(--green)') + seg(onWay, 'var(--blue)') + seg(comingBack, 'var(--amber)') + seg(back, 'var(--red)') + seg(jr.lost || 0, 'var(--faint)') + '</div>' +
     '<div class="jr-tiles">' +
     '<div data-go="parcels:delivered"><b class="num" style="color:var(--green)">' + dlv + '</b><small>Delivered</small></div>' +
     '<div data-go="parcels:moving"><b class="num" style="color:var(--blue)">' + onWay + '</b><small>In transit</small></div>' +
@@ -2466,7 +2472,7 @@ function renderHome(d) {
   var stg = function (key) { return JOURNEY.filter(function (s) { return s[0] === key; })[0]; };
   if (d.live !== false) {
     h += '<div class="card fade hjr"><div class="h"><b>Order journey</b><span>' + esc(d.monthLabel) + '</span></div>' + lateLine + sumLine + picture +
-      group('Not shipped yet', ['pending', 'confirmed']) + group('Shipped', MOVING) + group('Returning', BACK) +
+      group('Not shipped yet', ['pending', 'confirmed']) + group('Shipped', MOVING) + group('Returning', BACK) + group('Lost', ['lost']) +
       cancelLine + nowLine + '</div>';
   } else {
     var still = d.stillMoving || 0, never = (jr.pending || 0) + (jr.confirmed || 0);
@@ -3309,6 +3315,7 @@ var JOURNEY = [
   ['ndr', 'Delivery failed', 'Rider could not deliver · call customer', 'phone-x', 'var(--amber)'],
   ['returning', 'Return in transit', 'Returning to warehouse', 'arrow-back-up', 'var(--red)'],
   ['rtoback', 'Returned by courier · not scanned', 'Check the parcel and scan it in Returns', 'package-export', 'var(--amber)'],
+  ['lost', 'Lost with courier', 'Marked lost · goods in the stock loss', 'package-off', 'var(--red)'],
   ['delivered', 'Delivered', 'Completed', 'circle-check', 'var(--green)'],
   ['returned', 'Returned', 'Received & scanned', 'package-import', 'var(--red)']
 ];
@@ -3458,7 +3465,7 @@ function riskLine(p, cls) {
   return r ? '<div class="' + (cls || 'prow-3') + ' risk" style="color:' + r.c + '"><i class="ti ti-' + r.i + '"></i>' + esc(r.t) + '</div>' : '';
 }
 // Short stage names for the one-line rows (full names stay in filters and the parcel sheet)
-var STAGE_SHORT = { pending: 'Pending', confirmed: 'Confirmed', booked: 'Booked', picked: 'Picked up', transit: 'In transit', atdest: 'At city', ofd: 'Out for delivery', ndr: 'Delivery failed', returning: 'Returning', rtoback: 'Returned', delivered: 'Delivered', returned: 'Returned', cancelled: 'Cancelled' };
+var STAGE_SHORT = { pending: 'Pending', confirmed: 'Confirmed', booked: 'Booked', picked: 'Picked up', transit: 'In transit', atdest: 'At city', ofd: 'Out for delivery', ndr: 'Delivery failed', returning: 'Returning', rtoback: 'Returned', lost: 'Lost', delivered: 'Delivered', returned: 'Returned', cancelled: 'Cancelled' };
 // ---------- order tags (2026-11-02, user): the store's own Shopify tags, changed here; Shopify gets them within 5 min ----------
 function tagList(s) { return String(s || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean); }
 document.addEventListener('click', function (e) {
@@ -8298,6 +8305,30 @@ function openAdvance(p) {
   };
 }
 
+// ---------- Lost with courier (owner 2026-12-24): offered when a parcel is late, coming back, or a week old ----------
+function lostOk(p) {
+  return can('claims.decide') && p.cn && !p.rcv && ['delivered', 'returned', 'cancelled', 'lost'].indexOf(p.stage) === -1 &&
+    (isLate(p) || BACK.indexOf(p.stage) !== -1 || (p.ms && Date.now() - p.ms > 7 * 86400000));
+}
+function openLost(p, found) {
+  el('panel').innerHTML = '<h3>' + (found ? 'Found · not lost' : 'Lost with courier') + '</h3><p>' + esc(p.ref) + ' · ' + esc(p.courier || '') + ' ' + esc(p.cn) + '</p>' +
+    (p.lastRaw || p.lms ? '<p class="mnote">Last scan: ' + esc([p.lastRaw, p.lms ? niceDay(pkDay(new Date(p.lms))) : ''].filter(Boolean).join(' · ')) + '</p>' : '') +
+    '<p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">' + (found ? 'The parcel counts as on the way again and its goods come out of the stock loss.'
+      : 'It is no longer late or on the way, and the cost of its goods goes to Stock loss in Profit. If the courier delivers it or it comes back and is scanned, ORDI corrects this by itself. Claim money: Accounts → Record → Courier claim.') + '</p>' +
+    (found ? '' : '<div class="fld"><label>Note (optional)</label><input id="lsN" maxlength="200" placeholder="What the courier said"></div>') +
+    '<div class="err" id="lsErr"></div><div class="btns"><button class="btn" id="lsNo" type="button">Cancel</button><button class="btn pri" id="lsGo" type="button">' + (found ? 'Yes, found' : 'Mark as lost') + '</button></div>';
+  openPanel();
+  el('lsNo').onclick = closePanel;
+  el('lsGo').onclick = function () {
+    var go = el('lsGo'), was = go.textContent; go.disabled = true; go.textContent = 'Saving…'; el('lsErr').textContent = '';
+    api('appLostSet', [TOKEN, { cn: p.cn, lost: !found, note: el('lsN') ? el('lsN').value.trim() : '' }], function (r) {
+      if (r.stage) { p.stage = r.stage; p.lost = r.mark; }
+      toast(found ? '✅ Counts as on the way again' : '✅ Marked as lost');
+      closePanel(); openParcel(p.cn, p); loadParcels(true);
+    }, function (e) { if (!el('lsGo')) return; go.disabled = false; go.textContent = was; el('lsErr').textContent = (e && e.message) || 'Not saved · try again'; });
+  };
+}
+
 // ---------- Change to COD (owner 2026-12-24): an advance order whose customer wants to pay on delivery; done in Shopify at once ----------
 function toCodOk(p) {
   return can('orders.tag') && p.ref && !p.cn && !p.done && (p.stage === 'pending' || p.stage === 'confirmed') && !(p.adv > 0) && !(p.advc && p.advc.st !== 'no') &&
@@ -8778,7 +8809,7 @@ function openPnl(period) {
         line('Returned (RTO)', minus(p.dispatched.rto), '', p.returned + ' parcels · ' + p.dispatched.rtoPct + '% of the value sent') : '') +
       line('Net sales (delivered orders)', rs(p.sales), 'b', p.advanceSales ? 'incl. ' + rs(p.advanceSales) + ' paid in advance' : '') +
       line('Cost of goods', minus(p.cogs), '', p.cogsEst ? 'incl. ' + rs(p.cogsEst) + ' estimated (before the stock count, at product costs)' + (p.unknownLines ? ' · ' + p.unknownLines + ' line' + (p.unknownLines > 1 ? 's' : '') + ' without a cost' : '') : 'from stock: average cost of what was sent', pct(p.cogs)) +
-      (p.stockLoss ? line('Stock loss', p.stockLoss > 0 ? minus(p.stockLoss) : '+ ' + rs(-p.stockLoss), '', [p.lossBy.count ? 'count differences ' + rs(p.lossBy.count) : '', p.lossBy.damaged ? 'damaged ' + rs(p.lossBy.damaged) : '', p.lossBy.adjust ? 'lost / gift / own use ' + rs(p.lossBy.adjust) : '', p.lossBy.returned ? 'returns damaged / missing ' + rs(p.lossBy.returned) : ''].filter(Boolean).join(' · ').replace(/Rs -/g, 'found Rs '), pct(p.stockLoss)) : '') +
+      (p.stockLoss ? line('Stock loss', p.stockLoss > 0 ? minus(p.stockLoss) : '+ ' + rs(-p.stockLoss), '', [p.lossBy.count ? 'count differences ' + rs(p.lossBy.count) : '', p.lossBy.damaged ? 'damaged ' + rs(p.lossBy.damaged) : '', p.lossBy.adjust ? 'lost / gift / own use ' + rs(p.lossBy.adjust) : '', p.lossBy.returned ? 'returns damaged / missing ' + rs(p.lossBy.returned) : '', p.lossBy.courier ? 'lost by courier ' + rs(p.lossBy.courier) : '', p.lossBy.claim ? 'courier claims received ' + rs(-p.lossBy.claim) : ''].filter(Boolean).join(' · ').replace(/Rs -/g, 'found Rs '), pct(p.stockLoss)) : '') +
       cmLine('CM1 · Product margin', p.cm1, 'what the products leave') +
       line('Courier fees', minus(p.fees), '', 'delivery + return charges, GST' + (p.returnFees ? ' · returns ' + rs(p.returnFees) : ''), pct(p.fees)) +
       line(p.sstAdjustable ? 'Income tax withheld (WHT)' : 'Taxes (WHT + SST)', minus(p.taxes), '', p.wht != null ? (p.sstAdjustable ? 'final tax on COD (section 153)' : 'WHT ' + rs(p.wht) + ' · sales tax ' + rs(p.sst)) : '', pct(p.taxes)) +
@@ -9878,7 +9909,7 @@ function openAcRecord() {
   var d = AC.data, noOpen = d.accounts.filter(function (x) { return !x.opened; }).length;
   var item = function (k, icon, t, sub) { return '<button class="ac-it" type="button" data-rk="' + k + '"><i class="ti ti-' + icon + '"></i><span><b>' + t + '</b><small>' + sub + '</small></span></button>'; };
   el('panel').innerHTML = '<button class="btn mini" id="arBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Accounts</button><h3>Record</h3>' +
-    '<div class="ac-grp in"><b>Money in</b>' + item('capital', 'circle-plus', 'Capital contribution', 'Owner investment, loan or other income') + '</div>' +
+    '<div class="ac-grp in"><b>Money in</b>' + item('capital', 'circle-plus', 'Capital contribution', 'Owner investment, loan, courier claim or other income') + '</div>' +
     '<div class="ac-grp out"><b>Money out</b>' + item('payout', 'cash-banknote', 'Profit distribution', 'Profit paid out to a partner') +
     (d.card ? item('cardpay', 'credit-card', 'Reimburse card charges', 'Repay ' + d.card.owner + '\'s card' + (d.card.owed ? ' · ' + rs(d.card.owed) + ' due' : '')) : '') +
     (d.equity ? item('capback', 'arrow-back-up', 'Capital withdrawal', 'Return capital a partner contributed (not profit)') : '') +
@@ -9959,7 +9990,7 @@ function openAcForm(kind, acct) {
     (kind === 'payout' || kind === 'capback' || (kind === 'capital' && d.partners.length) ? '<div class="fld"><label>' + (kind === 'capital' ? 'Who put it in' : 'Partner') + '</label>' + (d.partners.length ? chips('afWho', d.partners, st.who) : '<input id="afWhoT" placeholder="Name">') + '</div>' : '') +
     (kind === 'loanback' ? '<div class="fld"><label>Pay back to</label>' + chips('afWho', loans.map(function (x) { return x.name; }), st.who) + '</div>' : '') +
     (kind === 'capital' ? '<div class="fld" id="afLendBox" hidden><label>Or another lender (name)</label><input id="afLend" maxlength="60" placeholder="Leave empty if it is the person above"></div>' : '') +
-    (kind === 'capital' ? '<div class="fld"><label>What</label>' + chips('afCat', ['Owner investment', 'Loan', 'Other income'], st.cat) + '</div>' : '') +
+    (kind === 'capital' ? '<div class="fld"><label>What</label>' + chips('afCat', ['Owner investment', 'Loan', 'Courier claim', 'Other income'], st.cat) + '</div>' : '') +
     (kind === 'cardpay' ? '<div class="fld"><label>Paying back</label>' + chips('afWhat', ['Card bills', 'Capital on the card'], st.what) + '<small class="mnote" style="display:block;margin-top:4px">Card bills = business costs paid by the card · Capital on the card = gives back capital (not profit)</small></div>' : '') +
     '<div class="fld"><label>' + (kind === 'transfer' ? 'From' : kind === 'payout' || kind === 'cardpay' || kind === 'capback' || kind === 'loanback' ? 'Paid from' : kind === 'capital' ? 'Into' : 'Account') + '</label>' + chips('afFrom', acc, st.from) + '</div>' +
     (kind === 'transfer' ? '<div class="fld"><label>To</label>' + chips('afTo', acc, st.to) + '</div>' : '') +
@@ -9991,7 +10022,7 @@ function openAcForm(kind, acct) {
     if (kind === 'transfer' && st.from === st.to) { el('afErr').textContent = 'Choose two different accounts'; return; }
     var giver = st.cat === 'Loan' && el('afLend') && el('afLend').value.trim() ? el('afLend').value.trim() : st.who;
     var f = { loanback: { type: 'Loan repayment', cat: 'Loan repaid', desc: 'Loan repaid · ' + st.who, by: st.who }, ads: { type: 'Transfer', cat: 'Ad account top-up', desc: st.to + ' top-up', to: st.to }, payout: { type: 'Owner draw', cat: 'Profit share', desc: 'Payout · ' + who, by: who }, bank: { type: 'Balance', cat: 'Bank statement', desc: st.from + ' statement' },
-      transfer: { type: 'Transfer', cat: 'Between accounts', desc: st.from + ' → ' + st.to, to: st.to }, capital: st.cat === 'Other income' ? { type: 'Income', cat: 'Other income', desc: el('afNote').value.trim() || 'Other income' } : { type: 'Capital', cat: st.cat, desc: st.cat + (giver ? ' · ' + giver : ''), by: giver }, opening: { type: 'Balance', cat: 'Opening balance', desc: st.from + ' opening balance' },
+      transfer: { type: 'Transfer', cat: 'Between accounts', desc: st.from + ' → ' + st.to, to: st.to }, capital: st.cat === 'Other income' || st.cat === 'Courier claim' ? { type: 'Income', cat: st.cat, desc: el('afNote').value.trim() || st.cat } : { type: 'Capital', cat: st.cat, desc: st.cat + (giver ? ' · ' + giver : ''), by: giver }, opening: { type: 'Balance', cat: 'Opening balance', desc: st.from + ' opening balance' },
       cardpay: st.what === 'Capital on the card' ? { type: 'Owner draw', cat: 'Capital returned', desc: 'Capital returned · ' + st.to, by: d.card.owner }
         : { type: 'Transfer', cat: 'Between accounts', desc: 'Card bills paid back · ' + st.to, to: st.to },
       capback: { type: 'Owner draw', cat: 'Capital returned', desc: 'Capital returned · ' + who, by: who } }[kind];
