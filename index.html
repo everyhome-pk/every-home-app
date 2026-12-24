@@ -530,6 +530,9 @@ body.nb-on #nlist{padding-bottom:84px}
 .rh-s ul{margin:5px 0 0;padding-left:16px;font-size:12.5px;color:var(--text);line-height:1.45}.rh-s li{margin:2px 0}
 .prow.dim{opacity:.7}.found-items{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--bg);border-radius:12px;padding:9px 11px;margin:4px 0 6px}.found-items span{flex:1}.found-items i{color:var(--muted)}
 .prow.in{padding-left:0;padding-right:0}.prow.in:first-child{border-top:1px solid var(--line)}
+.fr-p{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.fr-p img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}.fr-p b,.fr-o b{display:block;font-weight:600}.fr-p small,.fr-o small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:2px}.fr-q{display:block;font-size:15px;margin:0 0 8px}
+.fr-o{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer}.fr-o i{font-size:20px;color:var(--muted)}.fr-o.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}.fr-o.on i{color:var(--brand)}
+.fr-b{margin:0 0 14px;padding:2px 4px}.fr-r{display:flex;gap:8px;align-items:center;margin-top:6px}.fr-r>div{flex:1;min-width:0}.fr-r>input{width:64px;min-height:48px;flex:none;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-size:16px}.fr-r>.btn{flex:none !important;width:40px !important;min-width:0;padding:10px 0}.fr-b .mnote{display:block;margin:4px 2px 8px}
 .prow-btn{flex:none !important;width:auto !important;padding:7px 11px;font-size:12px;align-self:center;gap:5px}
 .prow-acts{display:flex;gap:6px;flex:none}.pp-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px}.pp-tags small{color:var(--muted)}.pp-tags .btn{margin-left:auto}
 .prow-call{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--brand);margin-top:2px}[data-mode="dark"] .prow-call{color:var(--accent)}
@@ -7114,6 +7117,7 @@ function openStockLink() {
 function openStock(sku) {
   if (!STK.data) { try { var s = JSON.parse(store('eh_stk') || 'null'); if (s && s.items) STK.data = s; } catch (e) {} }
   var had = !!STK.data;
+  if (sku && can('inventory.edit') && (!had || !STK.data.fresh || stkFresh(sku) || !STK.data.items.some(function (i) { return i.sku === sku; }))) return openFreshLink(sku); // a product new on the store: one question
   if (had) { if (sku) openStockItem(sku); else renderStock(); } // saved data at once
   else { el('panel').innerHTML = '<h3>Stock</h3>' + skList(6); openPanel(true); }
   if (can('purchases.edit') && !PUR.data) purReload(function () {}, null, true); // Suppliers / New purchase / Orders then open at once
@@ -7124,6 +7128,56 @@ function openStock(sku) {
     if (!had) { if (sku) openStockItem(sku); else renderStock(); return; }
     if (!same && el('overlay').classList.contains('show') && el('panel').getAttribute('data-view') === 'stock') { var y = el('panel').scrollTop; renderStock(); el('panel').scrollTop = y; } // new numbers, same place
   }, function () { if (!had) { closePanel(); toast('You don\'t have access to this'); } });
+}
+// ---------- New on your store (2026-12-24): one question per new store product, "What do you pack for this order?" ----------
+function stkFresh(sku) { return ((STK.data || {}).fresh || []).filter(function (p) { return p.sku === sku; })[0]; }
+function openFreshLink(sku) { // from the alert: the list is read now, the stock view can be 15 minutes old
+  el('panel').innerHTML = '<h3>Stock</h3>' + skList(4); openPanel(true);
+  var bad = function () { closePanel(); toast('Not loaded'); };
+  var go = function () { api('getAppNewProducts', [TOKEN], function (r) { STK.data.fresh = r.fresh || []; if (stkFresh(sku)) openFresh(sku); else openStockItem(sku); }, bad); };
+  if (STK.data) return go();
+  api('getAppStock', [TOKEN], function (d) { STK.data = d; STK.at = Date.now(); go(); }, bad);
+}
+function openFresh(sku) {
+  var p = stkFresh(sku); if (!p) return renderStock();
+  var d = STK.data, pack = d.pack || {}, name = p.name + (p.variant ? ' · ' + p.variant : ''), fresh = {}; d.fresh.forEach(function (x) { fresh[x.sku] = 1; });
+  var pool = d.items.filter(function (i) { return i.kind === 'Item' && !fresh[i.sku]; }).concat((d.spare || []).filter(function (s) { return !d.items.some(function (i) { return i.sku === s.sku; }); }));
+  var st = { as: p.guess ? 'same' : '', one: [{ sku: p.guess || '', qty: 1 }], set: [{ sku: p.guess || '', qty: 1 }, { sku: '', qty: 1 }] };
+  var opt = function (k, ic, t, s) { return '<button class="fr-o' + (st.as === k ? ' on' : '') + '" type="button" data-fo="' + k + '" aria-pressed="' + (st.as === k) + '"><i class="ti ti-' + ic + '"></i><span><b>' + t + '</b><small>' + s + '</small></span></button>'; };
+  var rows = function (l) { return l.map(function (x, k) { var it = pool.filter(function (i) { return i.sku === x.sku; })[0];
+    return '<div class="fr-r"><div><select data-fs="' + k + '" aria-label="Product"><option value="">Choose a product</option>' + pool.map(function (i) { return '<option value="' + esc(i.sku) + '" data-sub="' + esc(i.onHand ? stkQty(i.onHand, i.unit) + ' in stock' : 'no stock') + '"' + (i.sku === x.sku ? ' selected' : '') + '>' + esc(i.name) + '</option>'; }).join('') + '</select></div>' +
+      (pack[x.sku] ? '<input value="Auto" disabled aria-label="Quantity set by itself">' : '<input data-fq="' + k + '" type="text" inputmode="decimal" value="' + esc(String(x.qty)) + '" aria-label="How many">') +
+      (st.as === 'set' && l.length > 1 ? '<button class="btn mini" type="button" data-fx="' + k + '" aria-label="Remove"><i class="ti ti-x"></i></button>' : '') + '</div>' +
+      (it ? '<small class="mnote">' + (it.onHand ? stkQty(it.onHand, it.unit) + ' in stock' : 'No stock now') + (x.sku === p.guess ? ' · ORDI\'s guess, please check' : '') + '</small>' : ''); }).join(''); };
+  var draw = function () {
+    el('panel').innerHTML = '<button class="btn mini" id="frBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Stock</button><h3>New on your store</h3>' +
+      '<div class="fr-p">' + (/^https:/.test(p.img) ? '<img src="' + esc(p.img) + '" alt="">' : '') + '<span><b>' + esc(name) + '</b>' + (p.price ? '<small>' + rs(p.price) + '</small>' : '') + '</span></div>' +
+      '<b class="fr-q">What do you pack for this order?</b>' +
+      opt('same', 'box', 'Something we already have', 'Uses the same stock') + (st.as === 'same' ? '<div class="fr-b">' + rows(st.one) + '</div>' : '') +
+      opt('set', 'packages', 'Several things together', 'A set, such as head + pipe') + (st.as === 'set' ? '<div class="fr-b">' + rows(st.set) + '<button class="btn mini" id="frAdd" type="button"><i class="ti ti-plus"></i>Add another</button></div>' : '') +
+      opt('new', 'sparkles', 'A new item', 'It gets its own stock count') + (st.as === 'new' ? '<div class="fr-b"><small class="mnote">Starts at 0 · goes up when you record a purchase</small></div>' : '') +
+      '<div class="err" id="frErr"></div><button class="btn pri" id="frGo" type="button" style="width:100%;padding:12px;margin-top:12px">Save</button>';
+    openPanel(true); el('panel').setAttribute('data-view', 'fresh');
+    var l = st.as === 'set' ? st.set : st.one, P = el('panel');
+    el('frBack').onclick = function () { renderStock(); };
+    P.querySelectorAll('[data-fo]').forEach(function (b) { b.onclick = function () { st.as = b.getAttribute('data-fo'); draw(); }; });
+    P.querySelectorAll('[data-fs]').forEach(function (s) { pickerize(s, { title: 'What do you pack?' }); s.onchange = function () { l[+s.getAttribute('data-fs')].sku = s.value; draw(); }; });
+    P.querySelectorAll('[data-fq]').forEach(function (q) { q.oninput = function () { l[+q.getAttribute('data-fq')].qty = q.value; }; });
+    P.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { l.splice(+b.getAttribute('data-fx'), 1); draw(); }; });
+    if (el('frAdd')) el('frAdd').onclick = function () { l.push({ sku: '', qty: 1 }); draw(); };
+    el('frGo').onclick = function () {
+      var err = function (t) { el('frErr').textContent = t; }, parts = l.filter(function (x) { return x.sku; }).map(function (x) { return { sku: x.sku, qty: pack[x.sku] ? 1 : Number(x.qty) }; });
+      if (!st.as) return err('Choose one of the three');
+      if (st.as !== 'new') { if (!parts.length) return err('Choose what you pack'); if (parts.some(function (x) { return !(x.qty > 0); })) return err('Check the quantity');
+        if (st.as === 'set' && parts.length < 2) return err('Choose at least two things, or use "Something we already have"'); }
+      el('frGo').disabled = true;
+      api('appSetProductStock', [TOKEN, st.as === 'new' ? { sku: sku, as: 'new' } : { sku: sku, as: 'parts', parts: parts }], function () {
+        d.fresh = d.fresh.filter(function (x) { return x.sku !== sku; }); STK.data.fresh = (STK.data.fresh || []).filter(function (x) { return x.sku !== sku; }); STK.at = 0;
+        toast('✅ Saved · its orders take the right stock'); if (STK.data.fresh.length) renderStock(); else openStock('');
+      }, function (e) { el('frGo').disabled = false; err((e && e.message) || 'Not saved'); });
+    };
+  };
+  draw();
 }
 function stkDays(i) { return i.kind === 'Item' && i.perDay ? Math.floor(Math.max(0, i.available + (i.incoming || 0)) / i.perDay) : null; }
 function stkIsPart(i) { return /-CMP-/i.test(i.sku); }
@@ -7198,7 +7252,7 @@ function openKitForm(sku) {
     // product first (user 2026-11-18): pick the product that is sold (it becomes the kit), or write a new name
     var baseIt = st.base ? by[st.base] : null;
     var body = (!sku && st.mode === 'one' ? '<div class="fld"><label>Which product is this kit?</label><select id="kfBase"><option value="">New product · write its name below</option>' +
-        d.items.filter(function (i) { return i.kind === 'Item' && !stkIsAlias(i.sku) && !/-CMP-|^EH-PRT-/.test(i.sku); }).map(function (i) {
+        d.items.filter(function (i) { return i.kind === 'Item' && !stkIsAlias(i.sku) && !/-CMP-|^EH-PRT-/.test(i.sku) && !(Number(i.onHand) > 0) && !Object.keys(d.kits || {}).some(function (k) { return d.kits[k].some(function (c) { return c[0] === i.sku; }); }); }).map(function (i) {
           return '<option value="' + esc(i.sku) + '" data-sub="' + esc(i.onHand ? 'in stock ' + i.onHand : 'no stock') + '"' + (i.sku === st.base ? ' selected' : '') + '>' + esc(i.name) + '</option>'; }).join('') + '</select></div>' +
         (baseIt && Number(baseIt.onHand) > 0 ? '<small class="mnote" style="display:block;margin:-6px 0 10px;color:var(--amber)">It has ' + baseIt.onHand + ' in stock. As a kit, its stock comes from its parts, so count those pieces as parts.</small>' : '') : '') +
       '<div class="fld"><label>Product name (as on the store)</label><input id="kfName" value="' + esc(st.name) + '" placeholder="e.g. Muslim Shower Set"' + (st.base ? ' readonly' : '') + '></div>' +
@@ -7307,6 +7361,8 @@ function renderStock() {
   el('panel').innerHTML = '<h3>Stock</h3><p>' + (d.started ? 'Stock updates by itself from orders, returns and purchases' : 'Not counted yet') + '</p>' +
     (!d.started && edit ? '<div class="card" style="margin-bottom:12px"><div class="h"><b>Start: count your stock</b></div><p style="margin:0 0 10px;color:var(--muted);font-size:13px">Count what is on the shelf now (not parcels already with couriers). From then on sales, returns and purchases update the stock by themselves.</p><button class="btn pri" id="stCount0" style="width:100%"><i class="ti ti-list-numbers"></i>Count stock</button></div>' : '') +
 
+    (edit && (d.fresh || []).length ? '<div class="card" style="padding:0;margin-bottom:12px"><div class="h" style="padding:12px 14px 0"><b>New on your store</b><span>' + d.fresh.length + '</span></div><p style="margin:0 14px 6px;color:var(--muted);font-size:12.5px">Say once where the stock comes from</p>' +
+      d.fresh.map(function (p) { return '<div class="prow" data-fr="' + esc(p.sku) + '"><div class="prow-m"><div class="prow-1"><span>' + esc(p.name + (p.variant ? ' · ' + p.variant : '')) + '</span></div><div class="prow-2"><span>' + (p.price ? rs(p.price) : '') + '</span></div></div><button class="btn prow-btn" type="button">Set stock</button></div>'; }).join('') + '</div>' : '') +
     (d.pending.length ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-clock"></i> ' + d.pending.length + ' new entr' + (d.pending.length > 1 ? 'ies' : 'y') + ' · already in the numbers below · saved to the sheet within 15 minutes</div>' : '') +
     (d.errors && d.errors.length && edit ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-alert-triangle"></i> Not posted: ' + d.errors.map(esc).join(' · ') + '</div>' : '') +
     (edit && negs.length ? '<button class="neg-card" type="button" data-sf="neg"><i class="ti ti-alert-triangle"></i><span><b>' + negs.length + ' product' + (negs.length > 1 ? 's' : '') + ' below zero</b>' + (negVal ? ' · ' + rs(negVal) : '') +
@@ -7342,6 +7398,7 @@ function renderStock() {
     var sku = b.getAttribute('data-unl');
     api('appUnlinkName', [TOKEN, sku], function () { STK.data.nameLinks = (STK.data.nameLinks || []).filter(function (x) { return x.sku !== sku; }); STK.at = 0; toast('Removed · the line asks again within 15 minutes'); renderStock(); }, function (e) { toast((e && e.message) || 'Not removed'); });
   }; });
+  el('panel').querySelectorAll('[data-fr]').forEach(function (r) { r.onclick = function () { openFresh(r.getAttribute('data-fr')); }; });
   if (el('stKits')) el('stKits').onclick = openKits;
   if (el('stPartner')) el('stPartner').onclick = openPartners;
   if (el('stSup')) el('stSup').onclick = function () { if (PUR.data) openSuppliers(); else purReload(openSuppliers); };
