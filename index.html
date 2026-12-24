@@ -2575,12 +2575,31 @@ function todayPast(again) { // another period: asked when chosen, again after a 
   google.script.run.withSuccessHandler(function (d) { var ok = d && d.range && d.range.from === r.from && d.range.to === r.to; end(ok ? d : null, ok ? null : { message: 'Other dates are not ready on the server yet' }); }).withFailureHandler(function (e) { end(null, e); authFail(e); }).getAppToday(TOKEN, r);
 }
 function todayFresh() { return !!TD.data && !TD.bad && Date.now() - TD.at < 180000 && pkDay(new Date(TD.data.at)) === pkDay(new Date()); }
+// ads (only when the server sends them: finance.view / reports.view): ROAS = our sales without cancelled ÷ ad spend
+function tdRoas(sale, spend, state) { return !state && spend > 0 ? (sale / spend).toFixed(1) : '–'; }
+function todayAdsCard(d) {
+  var A = d.ads; if (!A) return '';
+  if (A.state === 'none') return '<div class="card" data-keep><div class="h"><b>Ads and ROAS</b></div><p class="mnote">No ad account is connected.</p></div>';
+  var S = d.sum, per = function (x, n, st) { return !st && x > 0 && n ? n0(x / n) : '–'; }, hour = A.at ? new Date(A.at).toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
+  var L = Object.keys(A.by).filter(function (p) { var x = A.by[p]; return x.spend || x.buys || x.state || (d.by[p] && d.by[p].all); }).sort(function (a, b) { return A.by[b].spend - A.by[a].spend; });
+  var waits = L.filter(function (p) { return A.by[p].state === 'old'; }), rate = L.filter(function (p) { return A.by[p].state === 'rate'; }), left = S.all - S.del - S.ret;
+  return '<div class="card" data-keep><div class="h"><b>Ads and ROAS</b></div>' +
+    '<div class="td-kp"><div><b class="num">' + rs(A.total) + '</b><small>Ad spend</small></div><div><b class="num">' + tdRoas(S.sale, A.total, A.state) + '</b><small>ROAS</small></div><div><b class="num">' + per(A.total, S.all, A.state) + '</b><small>Rs per order</small></div></div>' +
+    '<table class="td-tab"><tr><th>Platform</th><th>Spend Rs</th><th>ROAS</th><th>Rs per order</th></tr>' + L.map(function (p) {
+      var x = A.by[p], r = d.by[p] || { all: 0, cancelled: 0, sale: 0 }, ours = r.all + r.cancelled, gap = Math.abs(x.buys - ours), odd = !x.state && gap >= 3 && gap > Math.max(x.buys, ours) * 0.3;
+      return '<tr><td>' + esc(p) + '<br><small class="mnote">' + 'Its own count ' + x.buys + '<br>ORDI received ' + ours + '</small>' + (odd ? '<br><i class="td-ck warn">Big difference</i>' : '') + '</td><td class="num">' + n0(x.spend) + '</td><td class="num">' + tdRoas(r.sale, x.spend, x.state) + '</td><td class="num av">' + per(x.spend, r.all, x.state) + '</td></tr>'; }).join('') + '</table>' +
+    (d.range && S.del + S.ret > 0 ? '<p class="mnote"><b style="color:var(--text)">Delivered so far: ' + S.del + ' · ' + rs(S.delSale) + ' · ROAS ' + tdRoas(S.delSale, A.total, A.state) + '</b><br>Returned or coming back ' + S.ret + (left > 0 ? ' · not finished yet ' + left + ', so this can still rise' : '') + '</p>' : '') +
+    (waits.length ? '<p class="mnote" style="color:var(--amber)">' + esc(waits.join(' and ')) + ': today\'s spend has not been read yet, so no ROAS.</p>' : '') + (rate.length ? '<p class="mnote" style="color:var(--amber)">' + esc(rate.join(' and ')) + ': no dollar rate for some days, so no ROAS.</p>' : '') +
+    '<p class="mnote">ROAS = sales without cancelled orders ÷ ad spend.' + (d.live && hour ? ' Spend read ' + esc(hour) + '.' : '') + (d.live ? ' Pending orders can still be cancelled, so today\'s ROAS can fall.' : '') +
+    (S.guess ? '<br>' + S.guess + ' order' + (S.guess > 1 ? 's' : '') + ' without proof counted as ' + esc(d.rest) + ': the total ROAS is the surest one.' : '') +
+    (A.zones.length ? '<br>These ad accounts count a day in another time zone: ' + esc(A.zones.join(', ')) + '. One day does not match exactly.' : '') + '</p></div>';
+}
 function todayDiff(d) { var x = d.total - d.before; return 'Yesterday by this time ' + d.before + (x ? ' · ' + (x > 0 ? '▲ ' : '▼ ') + Math.abs(x) : ''); }
 function todayCard() {
   var d = TD.data && pkDay(new Date(TD.data.at)) === pkDay(new Date()) ? TD.data : null; // yesterday's count never shows as today's
   var parts = d ? TD_FROM.filter(function (f) { return d.by[f[0]].all; }).map(function (f) { return (f[0] === 'Direct' ? 'Direct' : f[1]) + ' ' + d.by[f[0]].all; }) : [];
   return '<b class="num">' + (d ? d.total : '…') + '</b><span><small><i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>Orders today' + (d && d.sum.sale ? ' · ' + rs(d.sum.sale) : '') + '</small><em>' +
-    (d ? esc(parts.join(' · ') || 'No orders yet') + '</em><em>' + todayDiff(d) : TD.bad ? 'Not loaded yet' : 'Loading') + '</em></span><i class="ti ti-chevron-right"></i>';
+    (d ? esc(parts.join(' · ') || 'No orders yet') + '</em><em>' + todayDiff(d) + (d.ads && d.ads.state !== 'none' ? '</em><em>Ads ' + rs(d.ads.total) + ' · ROAS ' + tdRoas(d.sum.sale, d.ads.total, d.ads.state) : '') : TD.bad ? 'Not loaded yet' : 'Loading') + '</em></span><i class="ti ti-chevron-right"></i>';
 }
 function todayPanelOpen() { return el('overlay').classList.contains('show') && el('panel').getAttribute('data-view') === 'today'; }
 function todayDraw() { if (el('tdCard')) el('tdCard').innerHTML = todayCard(); if (todayPanelOpen()) drawToday(); }
@@ -2606,26 +2625,26 @@ function drawToday(first) {
     var line = function (name, sub, r, c) { return '<tr' + (c ? ' class="' + c + '"' : '') + '><td>' + name + (sub ? '<br><small class="mnote">' + sub + '</small>' : '') + '</td><td class="num">' + r.all + '</td><td class="num">' + n0(r.sale) + '</td><td class="num av">' + avg(r) + '</td></tr>'; };
     var head = function (t) { return '<tr><th>' + t + '</th><th>Orders</th><th>Sales Rs</th><th>Average</th></tr>'; };
     h += '<div class="card" data-keep><div class="h"><b>' + (rg ? '' : '<i class="td-live' + (todayFresh() ? '' : ' off') + '"></i>') + esc(d.day) + '</b></div>' +
-      '<div class="td-kp"><div><b class="num">' + d.total + '</b><small>Orders</small></div><div><b class="num">' + rs(d.sum.sale) + '</b><small>Sales</small></div><div><b class="num">' + (d.sum.n ? 'Rs ' : '') + avg(d.sum) + '</b><small>Average order</small></div></div>' +
+      '<div class="td-kp"><div><b class="num">' + d.total + '</b><small>Orders</small></div><div><b class="num">' + rs(d.sum.sale) + '</b><small>Sales</small></div><div><b class="num">' + (d.sum.n ? 'Rs ' : '') + avg(d.sum) + '</b><small>Average order</small></div></div>' + (d.sum.conf != null && d.total ? '<p class="mnote">Confirmed ' + d.sum.conf + ' · Pending ' + (d.sum.all - d.sum.conf) + '</p>' : '') +
       (!rg ? '<p class="mnote">Yesterday by this time ' + d.before + ' · ' + rs(d.beforeSale) + '<br>Full day yesterday ' + d.beforeAll + ' · ' + rs(d.beforeAllSale) + '</p>'
         : d.hasBefore ? '<p class="mnote">' + (d.nDays > 1 ? 'The ' + d.nDays + ' days before' : 'The day before') + (d.live ? ', up to this time' : '') + ': ' + d.before + ' · ' + rs(d.beforeSale) + '</p>' : '') +
       '<table class="td-tab">' + head('Came from') +
       TD_FROM.filter(function (f) { return /^(Meta|TikTok)$/.test(f[0]) || d.by[f[0]].all; }).map(function (f) { var r = d.by[f[0]];
         return line(f[1], [P.filter(function (k) { return r[k]; }).map(function (k) { return TD_PLACE[k] + ' ' + r[k]; }).join(' · '), todayChecks(r)].filter(Boolean).join('<br>'), r); }).join('') +
       line('Total', '', d.sum, 'sum') + head('Placed on') + P.filter(function (k) { return /^w/.test(k) || d.sum[k]; }).map(function (k) { return line(TD_PLACE[k], '', d.places[k]); }).join('') + '</table>' +
-      (d.cancelled ? '<p class="mnote">' + d.cancelled + ' of these cancelled (not in sales)</p>' : '') +
+      (d.cancelled ? '<p class="mnote">Cancelled ' + d.cancelled + ' (' + TD_FROM.filter(function (f) { return d.by[f[0]].cancelled; }).map(function (f) { return f[1] + ' ' + d.by[f[0]].cancelled; }).join(' · ') + '), not counted above. Received in all: ' + d.received + '</p>' : '') +
       (d.noAmount ? '<p class="mnote">' + d.noAmount + ' just made: amount follows in a few minutes</p>' : '') +
-      (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' +
+      (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' + todayAdsCard(d) +
       (d.days.length ? '<div class="card" data-keep><div class="h"><b>Day by day</b></div><table class="td-tab"><tr><th>Day</th><th>Orders</th><th>Meta</th><th>TikTok</th><th>Sales Rs</th></tr>' + d.days.map(function (x) {
-        return '<tr class="td-day" role="button" tabindex="0" data-day="' + x.d + '"><td>' + esc(x.name) + (x.none ? '<br><small class="mnote">' + x.none + ' no proof</small>' : '') + '</td><td class="num">' + x.all + '</td><td class="num">' + x.Meta + '</td><td class="num">' + x.TikTok + '</td><td class="num">' + n0(x.sale) + '</td></tr>'; }).join('') + '</table></div>' : '') +
+        return '<tr class="td-day" role="button" tabindex="0" data-day="' + x.d + '"><td>' + esc(x.name) + (x.none || x.cancelled || x.ads ? '<br><small class="mnote">' + [x.ads ? 'Ads ' + n0(x.ads) + ' · ROAS ' + tdRoas(x.sale, x.ads, x.d === t0 ? d.ads.state : '') + (x.none || x.cancelled ? '<br>' : '') : ''].concat([x.none ? x.none + ' no proof' : '', x.cancelled ? x.cancelled + ' cancelled' : ''].filter(Boolean).join(' · ')).join('') + '</small>' : '') + '</td><td class="num">' + x.all + '</td><td class="num">' + x.Meta + '</td><td class="num">' + x.TikTok + '</td><td class="num">' + n0(x.sale) + '</td></tr>'; }).join('') + '</table></div>' : '') +
       '<div class="card" data-keep><div class="h"><b>How sure is this?</b></div>' + (d.adSince ? '<p class="mnote">' + (d.adSince === '-' ? 'No ad data is saved for these dates.' : 'Ad data is saved since ' + esc(d.adSince) + '. Earlier orders mostly show No proof.') + '</p>' : '') + '<p class="mnote">' + Object.keys(TD_CHECK).map(function (k) { return '<i class="td-ck ' + TD_CHECK[k][1] + '">' + TD_CHECK[k][0] + ' ' + d.sum[k] + '</i>' + { verified: 'two different proofs agree', one: 'only one proof found', conflict: 'proofs name different platforms', none: 'nothing found, counted as ' + esc(d.rest) }[k]; }).join('<br>') +
-      '</p><p class="mnote">Purchase events sent by ORDI: Meta ' + d.sent.Meta + ' · TikTok ' + d.sent.TikTok + '<br>Orders from Shopify checkout are sent by Shopify\'s own apps and are not in this number.' + (d.shopify ? '' : '<br>Shopify\'s visit record could not be read just now.') + '</p></div>' +
+      '</p><p class="mnote">Purchase events sent by ORDI: Meta ' + d.sent.Meta + ' · TikTok ' + d.sent.TikTok + ' (cancelled orders included)<br>Orders from Shopify checkout are sent by Shopify\'s own apps and are not in this number.' + (d.shopify ? '' : '<br>Shopify\'s visit record could not be read just now.') + '</p></div>' +
       (d.list.length ? '<div class="card" data-keep>' + d.list.map(function (o) {
         var c = TD_CHECK[o.check], id = o.ref || String(o.at), op = TD.open[id];
         return '<div class="row td-o" role="button" tabindex="0" aria-expanded="' + !!op + '" data-td="' + esc(id) + '"><span><b style="color:var(--text)">' + esc(o.ref || 'Being created') + '</b>' + (o.cancelled ? ' <i class="late-t">Cancelled</i>' : '') + '<br><small>' + esc([o.time, o.city, o.total ? rs(o.total) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
           '<span style="text-align:right">' + esc(o.from) + '<br><small>' + TD_PLACE[o.place] + '</small><br><i class="td-ck ' + c[1] + '">' + c[0] + '</i></span></div>' +
           (op ? '<div class="mnote td-why">' + (o.why.length ? o.why.map(function (w) { return esc(w[0]) + ': ' + esc(w[1]); }).join('<br>') : 'No proof found, counted as ' + esc(o.from)) +
-            '<br>Purchase event: ' + (o.ev.length ? o.ev.map(function (e) { return e[0] + ' ' + TD_EV[e[1]]; }).join(' · ') : 'no record in ORDI') + '</div>' : ''); }).join('') + (d.more ? '<p class="mnote">' + d.more + ' older orders are counted above but not listed. Choose fewer days to see them.</p>' : '') + '</div>' : '');
+            '<br>Purchase event: ' + (o.ev.length ? o.ev.map(function (e) { return e[0] + ' ' + TD_EV[e[1]]; }).join(' · ') : 'no record in ORDI') + '</div>' : ''); }).join('') + (d.more ? '<p class="mnote">' + d.more + ' older orders are not listed here. Choose fewer days to see them.</p>' : '') + '</div>' : '');
   }
   p.innerHTML = h; openPanel(true); p.setAttribute('data-view', 'today'); p.scrollTop = keep;
   if (p.querySelector('.td-pick')) p.querySelector('.td-pick').scrollLeft = chx;
