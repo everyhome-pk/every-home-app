@@ -1986,6 +1986,8 @@ function openParcel(key, given) {
     card('Money', (p.adv ? row('Order total', rs(p.total)) + row('Paid in advance', rs(p.adv) + (p.advMethod ? ' · ' + esc(p.advMethod) : '')) + row('COD to collect', p.due > 0 ? rs(p.due) : 'None (prepaid)') : row('COD', rs(p.total))) + (p.charge ? row('Courier fees', rs(p.charge) + chargeParts(p.cb)) : '') + (p.cb && (p.cb[5] + p.cb[6]) ? row('Taxes (WHT + SST)', rs(p.cb[5] + p.cb[6])) : '') +
       (cash ? row('Settlement', esc(cash.note || cash.cat)) + row(cash.returned ? 'Courier fees' : 'Net payout', rs(cash.returned ? cash.charges : cash.net)) + (cash.over ? row('Above rate card', rs(cash.over)) : '') : ''),
       cash ? '<button class="pp-more" style="width:auto;padding:0" data-ppr="' + esc(p.cn) + '">Receipt ›</button>' : '') +
+    // quantity, add, take out (owner 2026-12-25): Shopify's own Edit refuses orders an app made
+    (editOrdOk(p) ? '<button class="btn" id="pdEdit" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-edit"></i>Edit order</button>' : '') +
     // the customer wants COD after all (owner 2026-12-24): tags, amount and history in one tap
     (toCodOk(p) ? '<button class="btn" id="pdCod" style="width:100%;padding:12px;margin-bottom:12px"><i class="ti ti-exchange"></i>Change to COD</button>' : '') +
     // full advance before booking gets the WhatsApp-confirmation discount (owner 2026-11-30)
@@ -2015,6 +2017,7 @@ function openParcel(key, given) {
   if (el('pdch')) caseHistory(p.cn);
   advcWire(p);
   if (el('pdAdv')) el('pdAdv').onclick = function () { openAdvance(p); };
+  if (el('pdEdit')) el('pdEdit').onclick = function () { openEditOrder(p); };
   if (el('pdCod')) el('pdCod').onclick = function () { openToCod(p); };
   if (el('pdLost')) el('pdLost').onclick = function () { openLost(p); };
   if (el('pdFound')) el('pdFound').onclick = function () { openLost(p, true); };
@@ -9196,6 +9199,101 @@ function openToCod(p) {
       }, function (e) { if (!el('tcGo')) return; el('tcGo').disabled = false; el('tcGo').textContent = 'Change to COD'; el('tcErr').textContent = (e && e.message) || 'Not changed · try again'; });
     };
   }, function (e) { if (el('tcSk')) closed((e && e.message) || 'Could not load the order'); });
+}
+
+// ---------- Edit order (owner 2026-12-25): quantity, add and take out products before booking; saved in Shopify at once ----------
+function editOrdOk(p) {
+  return can('orders.create') && p.ref && !p.cn && !p.done && (p.stage === 'pending' || p.stage === 'confirmed') && !(p.adv > 0) && !(p.advc && p.advc.st !== 'no');
+}
+// what the screen says the order will cost: Shopify's total now + what was changed (a line keeps the price it was sold for)
+function editOrdSum(q, st) {
+  var t = q.total;
+  q.lines.forEach(function (l) { t += (st.qty[l.id] - l.qty) * l.unit; });
+  st.add.forEach(function (a) { t += (a.price || 0) * a.qty; });
+  return Math.max(0, Math.round(t * 100) / 100);
+}
+function openEditOrder(p) {
+  var head = '<h3>Edit order</h3><p>' + esc(p.ref) + (p.name ? ' · ' + esc(p.name) : '') + '</p>';
+  el('panel').innerHTML = head + '<div class="sk" id="eoSk" style="height:160px"></div>';
+  openPanel();
+  var closed = function (t) { el('panel').innerHTML = head + '<p class="mnote">' + esc(t) + '</p><div class="btns"><button class="btn" id="eoNo">Close</button></div>'; el('eoNo').onclick = closePanel; };
+  api('getAppEditOrder', [TOKEN, p.ref], function (q) {
+    if (!el('eoSk')) return;
+    if (q.why) return closed(q.why);
+    var st = { qty: {}, add: [], own: false, busy: false, shown: null };
+    q.lines.forEach(function (l) { st.qty[l.id] = l.qty; });
+    el('panel').innerHTML = head + '<div class="nwo"><div class="fld"><label>Products</label><div id="eoItems"></div></div>' +
+      '<div class="nwo-c nwo-s"><div><span>Total now</span><b>' + rs(q.total) + '</b></div>' + (q.ship ? '<div><span>Delivery in it</span><b>' + rs(q.ship) + '</b></div>' : '') +
+      (q.disc ? '<label><span><b>New total (Rs)</b></span><input id="eoT" type="text" inputmode="decimal"></label><div id="eoBack" hidden></div>' : '<div class="nwo-t"><span>New total</span><b id="eoTx"></b></div>') + '</div>' +
+      '<p class="mnote" id="eoHint" style="margin-top:10px" hidden></p><p style="color:var(--muted);font-size:12.5px;margin:10px 0">The customer gets no message: tell them the new total.</p>' +
+      '<div class="err" id="eoErr" role="alert"></div><div class="btns"><button class="btn" id="eoNo" type="button">Cancel</button><button class="btn pri" id="eoGo" type="button">Save changes</button></div></div>';
+    var num = function () { return Math.round((Number(String((el('eoT') || {}).value || '').replace(/[^0-9.]/g, '')) || 0) * 100) / 100; };
+    var sum = function () { return st.shown != null ? st.shown : editOrdSum(q, st); };
+    var total = function () { return st.own ? num() : sum(); };
+    var changed = function () { return st.add.length > 0 || q.lines.some(function (l) { return st.qty[l.id] !== l.qty; }) || Math.abs(total() - q.total) >= 1; };
+    var money = function () {
+      if (el('eoT') && !st.own) el('eoT').value = String(sum());
+      if (el('eoTx')) el('eoTx').textContent = rs(sum());
+      if (el('eoBack')) { el('eoBack').hidden = !st.own || Math.abs(num() - sum()) < 1; el('eoBack').innerHTML = '<span>By the prices: ' + rs(sum()) + '</span><button type="button" class="nwo-add" id="eoUse">Use this</button>'; }
+      // fewer pieces of an offer: the piece price is still the offer's
+      var low = q.lines.filter(function (l) { return st.qty[l.id] > 0 && st.qty[l.id] < l.qty && l.store > l.unit + 1; })[0];
+      el('eoHint').hidden = !low;
+      if (low) el('eoHint').textContent = 'The price stays ' + rs(low.unit) + ' each. The store price is ' + rs(low.store) + (q.disc ? '. Write another total if the offer does not count any more.' : '.');
+      el('eoGo').disabled = st.busy || !changed();
+    };
+    var qtyBox = function (n, k) { return '<span class="nwo-q"><button type="button" data-q="-1" data-k="' + esc(k) + '" aria-label="' + (n > 1 ? 'One less' : 'Take out') + '">' + (n > 1 ? '−' : '<i class="ti ti-trash"></i>') + '</button><b>' + n + '</b><button type="button" data-q="1" data-k="' + esc(k) + '" aria-label="One more">+</button></span>'; };
+    var draw = function () {
+      el('eoItems').innerHTML = q.lines.map(function (l) {
+        var n = st.qty[l.id], out = !n;
+        return '<div class="nwo-it"><div class="no-pick on" style="cursor:default' + (out ? ';opacity:.5' : '') + '">' + npImg(l.img, 36) + '<span><b' + (out ? ' style="text-decoration:line-through"' : '') + '>' + esc(l.title) + '</b><small>' +
+          (out ? 'Taken out' : (l.vname ? esc(l.vname) + ' · ' : '') + rs(l.unit) + ' each' + (n !== l.qty ? ' · was ' + l.qty : '')) + '</small></span></div>' +
+          (out ? '<button type="button" class="nwo-add" data-undo="' + esc(l.id) + '">Undo</button>' : qtyBox(n, 'l:' + l.id)) + '</div>';
+      }).join('') + st.add.map(function (a, i) {
+        return '<div class="nwo-it">' + (a.variant ? newOrdPickBtn(a.variant) : newOrdOwnBtn(a)).replace('<i class="ti ti-chevron-down"></i>', '').replace('<button ', '<button disabled ') + qtyBox(a.qty, 'a:' + i) + '</div>';
+      }).join('') + '<button type="button" class="nwo-add" id="eoAdd"><i class="ti ti-plus"></i>Add a product</button>';
+      money();
+    };
+    draw();
+    var touched = function () { st.shown = null; el('eoErr').textContent = ''; draw(); };
+    var pick = function () {
+      openProdPicker('', function (v, line) {
+        line = line || { variant: v, price: newOrdPriceMap()[v] || 0 };
+        var k = newOrdKey(line), same = st.add.filter(function (x) { return newOrdKey(x) === k; })[0];
+        if (same) { same.qty = Math.min(50, same.qty + 1); same.price = line.price; } else { line.qty = 1; st.add.push(line); }
+        touched();
+      }, {});
+    };
+    el('eoItems').onclick = function (e) {
+      if (st.busy) return;
+      var u = e.target.closest('[data-undo]');
+      if (u) { var id = u.getAttribute('data-undo'); st.qty[id] = q.lines.filter(function (l) { return l.id === id; })[0].qty; return touched(); }
+      var b = e.target.closest('[data-q]');
+      if (b) {
+        var k = b.getAttribute('data-k'), d = Number(b.getAttribute('data-q')), at = k.slice(2);
+        if (k.charAt(0) === 'l') st.qty[at] = Math.max(0, Math.min(Math.max(50, st.qty[at]), st.qty[at] + d));
+        else { st.add[at].qty = Math.min(50, st.add[at].qty + d); if (st.add[at].qty < 1) st.add.splice(at, 1); }
+        return touched();
+      }
+      if (!e.target.closest('#eoAdd')) return;
+      if (NEWORD.products) return pick();
+      toast('Loading products…'); newOrdLoad(function () { if (el('eoItems')) pick(); });
+    };
+    if (el('eoT')) { el('eoT').oninput = function () { st.own = true; el('eoErr').textContent = ''; money(); }; el('eoBack').onclick = function (e) { if (e.target.closest('#eoUse')) { st.own = false; money(); } }; }
+    el('eoNo').onclick = closePanel;
+    el('eoGo').onclick = function () {
+      if (st.busy) return;
+      if (!st.add.length && !q.lines.some(function (l) { return st.qty[l.id] > 0; })) { el('eoErr').textContent = 'An order needs at least one product. To stop it, cancel the order.'; return; }
+      st.busy = true; el('eoGo').disabled = true; el('eoGo').textContent = 'Saving…'; el('eoErr').textContent = '';
+      var ready = function (t) { st.busy = false; if (!el('eoGo')) return false; el('eoGo').textContent = 'Save changes'; money(); el('eoErr').textContent = t; return true; };
+      api('appEditOrder', [TOKEN, { ref: p.ref, was: q.lines.map(function (l) { return { id: l.id, qty: l.qty }; }), lines: q.lines.map(function (l) { return { id: l.id, qty: st.qty[l.id] }; }),
+        add: st.add, total: total(), own: st.own && Math.abs(num() - sum()) >= 1 }], function (r) {
+        if (r.again) { st.shown = r.total; st.own = false; ready('Shopify makes the total ' + rs(r.total) + '. Nothing is saved yet: check it and save again.'); return; }
+        p.total = r.total; p.due = r.total; if (r.items) p.items = r.items;
+        toast('✅ Order changed · collect ' + rs(r.total));
+        closePanel(); openParcel(p.cn || p.ref, p); loadParcels(true);
+      }, function (e) { ready((e && e.message) || 'Not saved · open the order again to check'); });
+    };
+  }, function (e) { if (el('eoSk')) closed((e && e.message) || 'Could not load the order'); });
 }
 
 // ---------- Advance + discount: full advance before booking, discount from Store Settings; W1 edits the Shopify order
