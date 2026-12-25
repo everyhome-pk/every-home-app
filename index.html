@@ -1285,7 +1285,7 @@ a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-24'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-25'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -4712,7 +4712,7 @@ function ndrAnsDone(f, r, cour) {
 }
 // "New NDR screen": each phone's own switch, off until turned on, only for who can change roles (the Owners). It
 // changes the NDR list, the chat, the answer box and the words to the courier.
-function ndrNew() { return !!PERMS && can('roles.manage') && store('eh_ndrnew') === '1'; }
+function ndrNew() { return !!PERMS && can('roles.manage') && store('eh_ndrnew') !== '0'; } // on for Owners unless they turned it off on this phone (owner 2026-12-25)
 // a photo / plain words to the courier's page, the same for the old and the new box; back = draw the box again when it fails
 function waBusy(t) { el('pgBar').innerHTML = '<div class="wa-bar"><span class="wa-in2 off"><i class="ti ti-loader-2"></i> ' + t + '…</span></div>'; }
 function waPhoto(cn, f, t, back) {
