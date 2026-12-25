@@ -313,6 +313,7 @@ body{overscroll-behavior-y:contain}
 .td-card>b{font-size:30px;font-weight:500;line-height:1}.td-card>span{flex:1;min-width:0}.td-card small{display:block;font-size:13px;font-weight:500}.td-card em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:3px}.td-card>i{color:var(--faint);font-size:17px}
 .td-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}.td-live.off{background:var(--faint)}
 .td-kp{display:grid;grid-template-columns:auto auto auto;gap:8px;margin:4px 0 8px}.td-kp b{display:block;font-size:19px;font-weight:500}.td-kp small{font-size:12px;color:var(--muted)}
+.td-run{padding:10px 0;border-top:1px solid var(--line)}.td-run:first-of-type{border-top:0;padding-top:2px}.td-rh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.td-rh b{font-weight:600;min-width:0;overflow-wrap:anywhere}.td-rh span{flex:none;max-width:60%;text-align:right;font-size:14px}.td-run .mnote{margin:4px 0 0}.td-rc{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}.td-rc .td-rh b{font-size:14px}.td-rs{display:flex;justify-content:space-between;gap:12px;padding:6px 0 0;font-size:13px;color:var(--muted)}.td-rs span:first-child{min-width:0;overflow-wrap:anywhere}.td-rs .num{flex:none}
 .td-ck{display:inline-block;font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:8px;background:var(--line);color:var(--muted);margin:2px 6px 2px 0}.td-o .td-ck{margin:3px 0 0}.td-ck.ok{color:var(--green)}.td-ck.bad{color:var(--red)}.td-ck.warn{color:var(--amber)}.td-o{cursor:pointer}.td-why{margin-top:-6px;padding:0 0 10px;line-height:1.6}
 .td-tab{width:100%;border-collapse:collapse;font-size:13.5px}.td-tab th{font-weight:500;font-size:12px;color:var(--muted);text-align:right;padding:4px 0 8px}.td-tab td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}.td-tab th:first-child,.td-tab td:first-child{text-align:left}.td-tab tr.sum td{font-weight:600}.td-tab tr~tr th{padding-top:18px}.td-tab .av{color:var(--muted)}.td-tab td+td,.td-tab th+th{padding-left:8px}.td-tab th{white-space:nowrap}.td-pick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 12px;padding:2px}.td-pick::-webkit-scrollbar{display:none}.td-day{cursor:pointer}
 /* Home dashboard (2026-10-28): tall money card + 2 small, Quick create, trend */
@@ -464,7 +465,8 @@ body.nb-on #nlist{padding-bottom:84px}
 .nwo-m{margin-top:6px}.nwo-m summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;font-size:14px;color:var(--muted);cursor:pointer;list-style:none}.nwo-m summary::-webkit-details-marker{display:none}.nwo-m[open] summary i{transform:rotate(180deg)}.nwo .err{font-size:14px;min-height:20px}.nwo-go{width:100%;padding:14px!important;margin-top:8px;font-size:15px!important}
 .ld-box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}.ld-r{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.ld-r:last-child,.ld-f:last-child{border-bottom:0}.ld-r span{flex:1;min-width:0}.ld-r b{display:block;font-size:15px;font-weight:600}.ld-r small{display:block;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}.ld-r em{font-style:normal;color:var(--amber)}.ld-r>i{color:var(--muted)}
 .ld-h{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}.ld-h div{flex:1;min-width:0}.ld-h b{display:block;font-size:19px;font-weight:600;overflow-wrap:anywhere}.ld-h small{font-size:13px;color:var(--muted)}.ld-h>span{flex:none;max-width:55%;font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:10px}.ld-h .miss{background:var(--amber-bg);color:var(--amber)}.ld-h .full{background:var(--green-bg);color:var(--green)}.ld-st{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--amber-bg);color:var(--amber);font-size:13.5px;font-weight:500}
-.ld-f{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line);min-height:44px}.ld-f>div{flex:1;min-width:0}.ld-f small{display:block;font-size:12.5px;color:var(--muted)}.ld-f b{display:block;font-size:15.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.ld-f b.no{color:var(--muted);font-weight:400}.ld-c{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--brand);font-size:19px;cursor:pointer}[data-mode="dark"] .ld-c{color:var(--accent)}.ld-res{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ld-res .chip{min-height:44px;justify-content:center}
+.ld-f{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line);min-height:44px}.ld-f>div{flex:1;min-width:0}.ld-f small{display:block;font-size:12.5px;color:var(--muted)}.ld-f b{display:block;font-size:15.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.ld-f b.no{color:var(--muted);font-weight:400}.ld-f label{display:block;font-size:12.5px;color:var(--muted)}.ld-f input,.ld-f textarea{display:block;width:100%;border:0;border-radius:6px;padding:3px 0;background:none;color:var(--text);font-family:inherit;font-size:16px;font-weight:500;line-height:1.4;resize:none}.ld-f textarea{field-sizing:content}.ld-f input:focus,.ld-f textarea:focus{outline:0;box-shadow:0 2px 0 var(--brand)}.ld-f .nwo-q b{display:inline}.ld-add{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--brand);font:600 14px Inter,sans-serif;cursor:pointer}[data-mode="dark"] .ld-add{color:var(--accent)}.ld-bad{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:var(--red-bg);color:var(--red);font-size:14px}.ld-bad{flex-wrap:wrap}.ld-bad span{flex:1 1 100%}.ld-bad .btn{flex:1;min-height:40px}.ld-bad small{display:block;font-size:12.5px}.ld-r .ld-no{color:var(--red)}.ld-q{margin-top:12px}.ld-q>small{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.ld-own{display:flex;gap:8px;margin-top:8px}.ld-own input{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px}.ld-own .btn{flex:none;width:auto;min-width:72px}
+.ld-c{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--brand);font-size:19px;cursor:pointer}[data-mode="dark"] .ld-c{color:var(--accent)}.ld-res{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ld-res .chip{min-height:44px;justify-content:center}
 .nwo-d{text-align:center;padding:26px 6px}.nwo-d>i{font-size:56px}.panel .nwo-d h3{font-size:24px;margin:10px 0 4px}.panel .nwo-d p{font-size:14px}.nwo-ok{margin:12px 0;padding:10px;border-radius:10px;background:var(--green-bg);color:var(--green);font-size:14px;font-weight:500}
 .np-p,.np-v{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.np-p span,.np-v span{flex:1;min-width:0}.np-p b,.np-v b{display:block;font-size:14.5px;font-weight:500}.np-p small,.np-v small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.np-p>i,.np-v>i{color:var(--muted);font-size:18px}.np-p.on b,.np-v.on b{color:var(--brand);font-weight:600}.np-p.on>i,.np-v.on>i{color:var(--brand)}
 .np-v{min-height:48px;padding-left:62px;background:var(--bg)}.np-p[aria-expanded=true]{border-bottom-color:transparent}.np-out{color:#c0392b}.np-h{padding:18px 6px 6px;font-size:13px;font-weight:600;color:var(--muted)}.np-new{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin:8px 0 4px;border:1px dashed var(--brand);border-radius:12px;background:none;color:var(--brand);font:600 14px Inter,sans-serif;cursor:pointer}[data-mode="dark"] .np-new{color:var(--accent);border-color:var(--accent)}.np-f{padding:4px 0 8px}.np-f h4{margin:10px 0 4px;font-size:16px;font-weight:600;overflow-wrap:anywhere}.np-f .fld{margin-top:12px}.np-p:active,.np-v:active{background:var(--bg)}
@@ -2710,6 +2712,25 @@ function todayAdsCard(d) {
     (S.guess ? '<br>' + S.guess + ' order' + (S.guess > 1 ? 's' : '') + ' without proof counted as ' + esc(d.rest) + ': the total ROAS is the surest one.' : '') +
     (A.zones.length ? '<br>These ad accounts count a day in another time zone: ' + esc(A.zones.join(', ')) + '. One day does not match exactly.' : '') + '</p></div>';
 }
+// what runs right now: campaigns, ad sets, who holds the budget, how much a day (owner 2026-12-25)
+var TD_RUN = {};
+function todayRunCard(d) {
+  var R = d.ads && d.ads.run, set = function (p) { return p === 'TikTok' ? 'ad group' : 'ad set'; }, n = function (x, w) { return x + ' ' + w + (x === 1 ? '' : 's'); };
+  if (!R) return '';
+  var money = function (x) { return [x.d || x.daily ? rs(x.d || x.daily) + ' a day' : '', x.l || x.life ? rs(x.l || x.life) + ' in all' : ''].filter(Boolean).join(' + ') || 'No budget limit'; };
+  return '<div class="card" data-keep><div class="h"><b>Running now</b></div>' + ['Meta', 'TikTok'].filter(function (p) { return R[p]; }).map(function (p) {
+    var x = R[p], open = TD_RUN[p];
+    if (x.none) return '<div class="td-run"><div class="td-rh"><b>' + p + '</b><span>Not available</span></div><p class="mnote">ORDI could not read this just now.</p></div>';
+    var kind = [x.cbo ? n(x.cbo, 'campaign') + ' with campaign budget (CBO)' : '', x.abo ? n(x.abo, 'campaign') + ' with ' + set(p) + ' budgets (ABO)' : ''].filter(Boolean).join('<br>');
+    return '<div class="td-run"><div class="td-rh"><b>' + p + '</b><span class="num">' + (x.camps ? money(x) : 'Nothing is running') + '</span></div>' +
+      (x.camps ? '<p class="mnote"><b style="color:var(--text)">' + n(x.camps, 'campaign') + ' · ' + n(x.sets, set(p)) + '</b><br>' + kind + '</p>' : '') +
+      (x.idle ? '<p class="mnote">' + n(x.idle, 'campaign') + ' switched on, but no ' + set(p) + ' is running in ' + (x.idle === 1 ? 'it' : 'them') + '</p>' : '') +
+      (x.bad.length ? '<p class="mnote" style="color:var(--amber)">Not read, so not counted: ' + esc(x.bad.join(', ')) + '</p>' : '') +
+      (open ? x.list.map(function (c) { return '<div class="td-rc"><div class="td-rh"><b>' + esc(c.n) + '</b><span class="num">' + money(c) + '</span></div><small class="mnote">' + (c.on === 'CBO' ? 'Campaign budget (CBO)' : 'Budget on each ' + set(p) + ' (ABO)') + ' · ' + n(c.count, set(p)) + '</small>' +
+        c.sets.map(function (s) { return '<div class="td-rs"><span>' + esc(s.n) + '</span>' + (c.on === 'ABO' ? '<span class="num">' + money(s) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }).join('') : '') +
+      (x.camps ? '<button type="button" class="nwo-add" data-tr="' + p + '" aria-expanded="' + !!open + '">' + (open ? 'Hide campaigns' : 'Show campaigns') + '</button>' : '') + '</div>';
+  }).join('') + (function () { var at = ['Meta', 'TikTok'].map(function (p) { return (R[p] || {}).at || 0; }).filter(Boolean); return at.length ? '<p class="mnote">Read ' + esc(pkTime(Math.min.apply(0, at))) + ' · read again every hour. Budgets are the set budgets, not the spend.</p>' : ''; })() + '</div>';
+}
 function todayDiff(d) { var x = d.total - d.before; return 'Yesterday by this time ' + d.before + (x ? ' · ' + (x > 0 ? '▲ ' : '▼ ') + Math.abs(x) : ''); }
 function todayCard() {
   var d = TD.data && pkDay(new Date(TD.data.at)) === pkDay(new Date()) ? TD.data : null; // yesterday's count never shows as today's
@@ -2750,7 +2771,7 @@ function drawToday(first) {
       line('Total', '', d.sum, 'sum') + head('Placed on') + P.filter(function (k) { return /^w/.test(k) || d.sum[k]; }).map(function (k) { return line(TD_PLACE[k], '', d.places[k]); }).join('') + '</table>' +
       (d.cancelled ? '<p class="mnote">Cancelled ' + d.cancelled + ' (' + TD_FROM.filter(function (f) { return d.by[f[0]].cancelled; }).map(function (f) { return f[1] + ' ' + d.by[f[0]].cancelled; }).join(' · ') + '), not counted above. Received in all: ' + d.received + '</p>' : '') +
       (d.noAmount ? '<p class="mnote">' + d.noAmount + ' just made: amount follows in a few minutes</p>' : '') +
-      (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' + todayAdsCard(d) +
+      (d.failed ? '<p class="mnote" style="color:var(--red)">' + d.failed + ' website / staff order' + (d.failed > 1 ? 's' : '') + ' could not be made in Shopify (not counted)</p>' : '') + '</div>' + todayAdsCard(d) + todayRunCard(d) +
       (d.days.length ? '<div class="card" data-keep><div class="h"><b>Day by day</b></div><table class="td-tab"><tr><th>Day</th><th>Orders</th><th>Meta</th><th>TikTok</th><th>Sales Rs</th></tr>' + d.days.map(function (x) {
         return '<tr class="td-day" role="button" tabindex="0" data-day="' + x.d + '"><td>' + esc(x.name) + (x.none || x.cancelled || x.ads ? '<br><small class="mnote">' + [x.ads ? 'Ads ' + n0(x.ads) + ' · ROAS ' + tdRoas(x.sale, x.ads, x.d === t0 ? d.ads.state : '') + (x.none || x.cancelled ? '<br>' : '') : ''].concat([x.none ? x.none + ' no proof' : '', x.cancelled ? x.cancelled + ' cancelled' : ''].filter(Boolean).join(' · ')).join('') + '</small>' : '') + '</td><td class="num">' + x.all + '</td><td class="num">' + x.Meta + '</td><td class="num">' + x.TikTok + '</td><td class="num">' + n0(x.sale) + '</td></tr>'; }).join('') + '</table></div>' : '') +
       '<div class="card" data-keep><div class="h"><b>How sure is this?</b></div>' + (d.adSince ? '<p class="mnote">' + (d.adSince === '-' ? 'No ad data is saved for these dates.' : 'Ad data is saved since ' + esc(d.adSince) + '. Earlier orders mostly show No proof.') + '</p>' : '') + '<p class="mnote">' + Object.keys(TD_CHECK).map(function (k) { return '<i class="td-ck ' + TD_CHECK[k][1] + '">' + TD_CHECK[k][0] + ' ' + d.sum[k] + '</i>' + { verified: 'two different proofs agree', one: 'only one proof found', conflict: 'proofs name different platforms', none: 'nothing found, counted as ' + esc(d.rest) }[k]; }).join('<br>') +
@@ -2770,6 +2791,7 @@ function drawToday(first) {
     var f = function () { var k = b.getAttribute('data-day'); TD.own = { from: k, to: k }; go('own'); };
     b.onclick = f; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
   });
+  Array.prototype.forEach.call(p.querySelectorAll('[data-tr]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-tr'); TD_RUN[k] = !TD_RUN[k]; drawToday(); }; });
   if (el('tdAgain')) el('tdAgain').onclick = function () { c0.err = ''; todayPast(); drawToday(); };
   if (el('tdShow')) el('tdShow').onclick = function () {
     var a = el('tdFrom').value, b = el('tdTo').value, x; if (a > b) { x = a; a = b; b = x; }
@@ -8765,7 +8787,7 @@ function drawNewOrder() {
     '<div class="err" id="noErr" role="alert"></div>' +
     '<button class="btn pri nwo-go" id="noGo" type="button">Order banayein</button></div>';
   openPanel(true); newOrdItems();
-  if (el('noBack')) el('noBack').onclick = function () { openLead(NEWORD.lead.row); };
+  if (el('noBack')) el('noBack').onclick = function () { openLead(NEWORD.lead.at); };
   el('noWeb').onclick = function (e) { var b = e.target.closest('[data-off]'); if (b) { el('noDisc').value = b.getAttribute('data-off'); newOrdCalc(); } };
   var chips = function (id, key, set) { el(id).onclick = function (e) { var b = e.target.closest('[data-' + key + ']'); if (!b) return; set(b.getAttribute('data-' + key)); el(id).querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); }; };
   chips('noCh', 'ch', function (v) { NEWORD.channel = v; el('noFmF').hidden = v === 'walkin'; });
@@ -8854,68 +8876,179 @@ function newOrdDone(o, st) {
 }
 el('btnNewOrder').onclick = fromMenu(function () { openNewOrder(); });
 el('btnLeads').onclick = fromMenu(function () { openLeads(); });
-// ☰ Incomplete orders (2026-12-19; own window 2026-12-24): customers who filled the order form (phone at least) but did
-// not order. List → one customer's window: every filled field with its own Copy, Call / WhatsApp, Create order (New order
-// filled in), call result. ORDI closes one by itself when that phone orders.
-var LEADS = null, LEAD_LIVE = /^(Open|No answer|Call later)$/;
-function openLeads() {
-  if (!LEADS) { el('panel').innerHTML = '<h3>Incomplete orders</h3><div id="ldList">' + skList(3) + '</div>'; openPanel(true); } else drawLeads();
-  api('getAppCodLeads', [TOKEN], function (d) { LEADS = d; if (el('ldList')) drawLeads(); },
-    function (e) { if (el('ldList')) el('ldList').innerHTML = '<div class="card empty">' + esc((e && e.message) || 'Could not load') + '</div>'; });
+// ☰ Incomplete orders (2026-12-19; own window 2026-12-24; call queue 2026-12-25): customers who filled the order form (phone
+// at least) but did not order. List → one customer's window: details corrected right there, Call / WhatsApp, Create order
+// (New order filled in), call result. ORDI closes one by itself when that phone orders.
+// A tap is on the screen at once and is saved behind it: LEAD_OUT[first seen] = what is still on its way, one after another per
+// customer; not saved = red line with Try again. Every tap has its own number, so a second try never counts twice.
+var LEADS = null, LEADS_AT = 0, LEADS_BUSY = false, LEAD_OUT = {}, LEAD_SAVED = {}, LEAD_N = 0;
+function leadsLoad(cb, bad) {
+  if (LEADS_BUSY) return; LEADS_BUSY = true;
+  var t0 = Date.now();
+  api('getAppCodLeads', [TOKEN], function (d) {
+    LEADS_BUSY = false;
+    // what was tapped while this list was on its way is newer than the list
+    var old = {}; ((LEADS || {}).list || []).forEach(function (x) { if (LEAD_OUT[x.at] || LEAD_SAVED[x.at] > t0) old[x.at] = x; });
+    d.list = d.list.map(function (x) { var o = old[x.at]; if (o) o.row = x.row; return o || x; });
+    LEADS = d; LEADS_AT = Date.now(); if (cb) cb();
+  }, function (e) { LEADS_BUSY = false; if (bad) bad(e); });
 }
+function openLeads(at) { // at = first seen: that customer's window (from a notification)
+  if (!LEADS) { el('panel').innerHTML = '<h3>Incomplete orders</h3><div id="ldList">' + skList(3) + '</div>'; openPanel(true); } else if (leadOf(at)) openLead(at); else drawLeads();
+  leadsLoad(function () { if (el('ldList')) { if (leadOf(at)) openLead(at); else drawLeads(); } },
+    function (e) { if (el('ldList') && !LEADS) el('ldList').innerHTML = '<div class="card empty">' + esc((e && e.message) || 'Could not load') + '</div>'; else toast('Could not refresh the list'); });
+}
+function leadOf(at) { return ((LEADS || {}).list || []).filter(function (l) { return l.at === Number(at); })[0]; }
 function leadPhone(x) { return /^92\d{10}$/.test(x.phone) ? '0' + x.phone.slice(2) : x.phone; } // 03XXXXXXXXX, as people write it here
 function leadAgo(x) { var a = ago(x.upd); return a === 'now' ? 'Just now' : a + ' ago'; }
-function drawLeads() {
-  var d = LEADS || { list: [] };
-  var todo = d.list.filter(function (x) { return LEAD_LIVE.test(x.state); }), done = d.list.filter(function (x) { return !LEAD_LIVE.test(x.state); });
-  var row = function (x) {
-    var st = x.state === 'Open' ? '' : [x.state, x.order, x.by, x.note].filter(Boolean).join(' · ');
-    return '<button type="button" class="ld-r" data-lead="' + x.row + '"><span><b>' + esc([x.name || leadPhone(x), x.city].filter(Boolean).join(' · ')) + '</b>' +
-      '<small>' + esc([x.items || 'No product', x.total ? rs(x.total) : ''].filter(Boolean).join(' · ')) + '</small><small>' + esc(leadAgo(x)) + (st ? ' · <em>' + esc(st) + '</em>' : '') + '</small></span><i class="ti ti-chevron-right"></i></button>';
-  };
-  el('panel').innerHTML = '<h3>Incomplete orders</h3><div id="ldList"><p>Filled the order form but did not order. Closes by itself when the order comes.</p>' +
-    (todo.length ? '<div class="ld-box">' + todo.map(row).join('') + '</div>' : '<div class="card empty"><i class="ti ti-circle-check"></i>No incomplete orders</div>') +
-    (done.length ? '<div class="pday"><span>LAST 7 DAYS · ' + done.length + '</span></div><div class="ld-box">' + done.map(row).join('') + '</div>' : '') + '</div>' +
-    '<div class="btns"><button class="btn" id="ldX">Close</button></div>';
-  openPanel(true);
-  el('ldX').onclick = closePanel;
-  el('ldList').onclick = function (e) { var b = e.target.closest('[data-lead]'); if (b) openLead(Number(b.getAttribute('data-lead'))); };
+function leadWhen(ms) { var d = pkDay(new Date(ms)), t = pkDay(new Date()); return (d === t ? 'today' : d === addDays(t, 1) ? 'tomorrow' : niceDay(d)) + ' ' + pkTime(ms); }
+function leadBad(at) { return (LEAD_OUT[at] || []).some(function (o) { return o.s === 'bad'; }); }
+// what a result does, the same rule as the server (leadNext_, app/AppCodLead.js), so the screen can say it before the answer
+function leadNext(state, tries, due, now) {
+  var at = function (add, h) { return Date.parse(pkDay(new Date(now + add * 86400000)) + 'T' + h + ':00:00+05:00'); };
+  var open = function (ms) { var o = Date.parse(pkDay(new Date(ms)) + 'T10:00:00+05:00'); return ms < o ? o : ms >= o + 11 * 3600000 ? o + 86400000 : ms; };
+  if (state === 'No answer') { tries++; return tries >= 3 ? { state: 'Not reached', due: 0, tries: tries } : { state: state, due: tries === 1 ? open(now + 2 * 3600000) : at(1, 11), tries: tries }; }
+  return { state: state, due: state === 'Call later' ? due : state === 'Waiting for details' ? open(now + 2 * 3600000) : 0, tries: tries };
 }
-function openLead(row) {
-  var d = LEADS || { list: [] }, x = d.list.filter(function (l) { return l.row === row; })[0];
+function leadSay(x) { // one line: what happened and what comes next
+  if (x.state === 'Open') return '';
+  return [x.state + (x.state === 'No answer' && x.tries ? ' (' + x.tries + ' of 3)' : ''), x.order, x.note, x.live && x.due ? (x.due <= Date.now() ? 'Call now' : 'Call ' + leadWhen(x.due)) : '', x.by].filter(Boolean).join(' · ');
+}
+function leadSend(x, p, now) {
+  p.row = x.row; p.at = x.at; p.op = 'l' + Date.now().toString(36) + (++LEAD_N) + Math.random().toString(36).slice(2, 7);
+  var o = { p: p, s: 'go', was: {} };
+  Object.keys(now).forEach(function (k) { o.was[k] = x[k]; x[k] = now[k]; });
+  (LEAD_OUT[x.at] = LEAD_OUT[x.at] || []).push(o); leadRun(x.at);
+}
+function leadRun(at) {
+  var l = LEAD_OUT[at], o = l && l[0]; if (!o || o.on || o.s === 'bad') return; // one after another: the first must be in before the next
+  o.on = 1;
+  api('appCodLeadSet', [TOKEN, o.p], function (r) {
+    l.shift(); LEAD_SAVED[at] = Date.now();
+    if (l.length) return leadRun(at);
+    delete LEAD_OUT[at];
+    var x = leadOf(at); if (x && r && r.lead) Object.assign(x, r.lead);
+    leadShow(at);
+  }, function (e) {
+    o.on = 0; o.s = 'bad'; o.err = (e && e.message) || '';
+    var x = leadOf(at); if (!(el('ldWin') && el('ldWin').getAttribute('data-at') === String(at)) && !el('ldList')) toast((x && (x.name || leadPhone(x)) || 'Incomplete order') + ': not saved · open it to try again');
+    leadShow(at);
+  });
+}
+// the open window or list shows the newest; a field being typed in is left alone
+function leadShow(at) {
+  if (el('ldList')) return drawLeads();
+  var w = el('ldWin'); if (!w || w.getAttribute('data-at') !== String(at)) return;
+  var a = document.activeElement;
+  if (a && w.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { if (el('ldBad')) el('ldBad').innerHTML = leadBadHtml(at); return; }
+  openLead(at);
+}
+function leadBadHtml(at) {
+  if (!leadBad(at)) return '';
+  var o = LEAD_OUT[at][0];
+  return '<div class="ld-bad" role="alert"><span><b>Not saved</b>' + (o.err ? '<small>' + esc(o.err) + '</small>' : '') + '</span><button type="button" class="btn" data-ldun>Undo</button><button type="button" class="btn pri" data-ldtry>Try again</button></div>';
+}
+function leadBadTap(e, at) {
+  var l = LEAD_OUT[at]; if (!l) return false;
+  if (e.target.closest('[data-ldtry]')) { l[0].s = 'go'; leadRun(at); openLead(at); return true; }
+  if (e.target.closest('[data-ldun]')) { var x = leadOf(at); l.slice().reverse().forEach(function (o) { Object.assign(x, o.was); }); delete LEAD_OUT[at]; openLead(at); return true; }
+  return false;
+}
+function drawLeads() {
+  var L = (LEADS || { list: [] }).list, now = Date.now(), byDue = function (a, b) { return a.due - b.due; };
+  var due = L.filter(function (x) { return x.live && x.due && x.due <= now; }).sort(byDue), fresh = L.filter(function (x) { return x.live && !x.due; });
+  var later = L.filter(function (x) { return x.live && x.due > now; }).sort(byDue), done = L.filter(function (x) { return !x.live; });
+  var row = function (x) {
+    var st = leadSay(x);
+    return '<button type="button" class="ld-r" data-lead="' + x.at + '"><span><b>' + esc([x.name || leadPhone(x), x.city].filter(Boolean).join(' · ')) + '</b>' +
+      '<small>' + esc([x.items || 'No product', x.total ? rs(x.total) : ''].filter(Boolean).join(' · ')) + '</small><small>' + esc([leadAgo(x), x.from ? 'from ' + x.from : ''].filter(Boolean).join(' · ')) + '</small>' +
+      (leadBad(x.at) ? '<small class="ld-no">Not saved · open to try again</small>' : st ? '<small><em>' + esc(st) + '</em></small>' : '') + '</span><i class="ti ti-chevron-right"></i></button>';
+  };
+  var box = function (t, l) { return l.length ? '<div class="pday"><span>' + t + ' · ' + l.length + '</span></div><div class="ld-box">' + l.map(row).join('') + '</div>' : ''; };
+  var y = el('ldList') ? el('panel').scrollTop : 0;
+  el('panel').innerHTML = '<h3>Incomplete orders</h3><div id="ldList"><p>Filled the order form but did not order. Closes by itself when the order comes.</p>' +
+    (due.length + fresh.length ? box('CALL NOW', due.concat(fresh)) : '<div class="card empty"><i class="ti ti-circle-check"></i>Nobody to call now</div>') +
+    box('LATER', later) + box('LAST 7 DAYS', done) + '</div><div class="btns"><button class="btn" id="ldX">Close</button></div>';
+  openPanel(true); if (y) el('panel').scrollTop = y;
+  el('ldX').onclick = closePanel;
+  el('ldList').onclick = function (e) { var b = e.target.closest('[data-lead]'); if (b) openLead(b.getAttribute('data-lead')); };
+}
+function leadItemsText(l) { return (l || []).map(function (i) { return (i.qty > 1 ? i.qty + ' × ' : '') + i.title; }).join(', '); }
+function openLead(at, ask) { // ask = the result whose question is open ('Call later' / 'Not interested')
+  var d = LEADS || { list: [] }, x = leadOf(at);
   if (!x) return drawLeads();
-  var open = LEAD_LIVE.test(x.state), ph = leadPhone(x), name = x.name || '';
-  var what = (x.lines || []).map(function (l) { return l.qty + ' × ' + l.title; });
+  at = x.at;
+  var open = x.live, ph = leadPhone(x), name = x.name || '', edit = x.state !== 'Ordered', same = el('ldWin') && el('ldWin').getAttribute('data-at') === String(at), y = same ? el('panel').scrollTop : 0;
   var miss = [['name', name], ['city', x.city], ['address', x.address]].filter(function (m) { return !m[1] && (m[0] !== 'address' || d.contact); }).map(function (m) { return m[0]; });
   var msg = 'Assalam o Alaikum' + (name ? ' ' + name : '') + '! Aap ne ' + (d.store ? d.store + ' par ' : '') + 'order form bhara tha' + (x.items ? ' (' + x.items + ')' : '') + '. Kya hum aap ka order laga dein?';
-  var fld = function (label, v, copy) {
-    return '<div class="ld-f"><div><small>' + label + '</small><b' + (v ? '' : ' class="no"') + '>' + (v ? esc(v).replace(/\n/g, '<br>') : 'Not filled') + '</b></div>' +
-      (v && copy !== false ? '<button type="button" class="ld-c" data-copy="' + esc(copy || v) + '" data-copied="' + label + ' copied" aria-label="Copy ' + label.toLowerCase() + '"><i class="ti ti-copy"></i></button>' : '') + '</div>';
+  var copy = function (label, v) { return '<button type="button" class="ld-c" data-copy="' + esc(v) + '" data-copied="' + label + ' copied" aria-label="Copy ' + label.toLowerCase() + '"' + (v ? '' : ' hidden') + '><i class="ti ti-copy"></i></button>'; };
+  var fld = function (k, label, v, attr) { // typed right here; saved when you leave the field
+    if (!edit) return '<div class="ld-f"><div><small>' + label + '</small><b' + (v ? '' : ' class="no"') + '>' + esc(v || 'Not filled') + '</b></div>' + copy(label, v) + '</div>';
+    var a = ' id="ld_' + k + '" data-ld="' + k + '" placeholder="Not filled" autocomplete="off" ' + (attr || '');
+    return '<div class="ld-f"><div><label for="ld_' + k + '">' + label + '</label>' + (k === 'address' ? '<textarea rows="2" maxlength="300"' + a + '>' + esc(v) + '</textarea>' : '<input value="' + esc(v) + '"' + a + '>') + '</div>' + copy(label, v) + '</div>';
   };
-  var all = [['Phone', d.contact ? ph : ''], ['Name', name], ['City', x.city], ['Address', x.address], ['Products', what.join(', ')], ['Total', x.total ? rs(x.total) : '']]
+  var lines = (x.lines || []).map(function (l, i) {
+    return '<div class="ld-f"><div><b>' + esc(l.title) + '</b></div>' + (edit ? '<span class="nwo-q"><button type="button" data-lq="-1" data-i="' + i + '" aria-label="' + (l.qty > 1 ? 'One less' : 'Remove') + '">' + (l.qty > 1 ? '−' : '<i class="ti ti-trash"></i>') + '</button><b>' + l.qty + '</b><button type="button" data-lq="1" data-i="' + i + '" aria-label="One more">+</button></span>' : '<b>× ' + l.qty + '</b>') + '</div>';
+  }).join('');
+  var all = [['Phone', d.contact ? ph : ''], ['Name', name], ['City', x.city], ['Address', x.address], ['Products', x.items], ['Total', x.total ? rs(x.total) : '']]
     .filter(function (f) { return f[1]; }).map(function (f) { return f[0] + ': ' + f[1]; }).join('\n');
-  el('panel').innerHTML = '<button id="ldBack" data-back hidden></button><h3>Incomplete order</h3>' +
-    '<div class="ld-h"><div><b>' + esc(name || 'No name yet') + '</b><small>' + esc(leadAgo(x)) + '</small></div>' + (open ? '<span class="' + (miss.length ? 'miss' : 'full') + '">' + (miss.length ? 'Missing: ' + miss.join(', ') : 'All filled') + '</span>' : '') + '</div>' +
-    (open && d.contact ? '<div class="btns"><a class="btn ton grow" href="tel:+' + esc(x.phone) + '"><i class="ti ti-phone"></i>Call</a><a class="btn ton grow" target="_blank" href="' + esc(waLink(x.phone, msg)) + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a></div>' : '') +
-    (x.state !== 'Open' ? '<div class="ld-st">' + esc([x.state, x.order, x.by, x.note].filter(Boolean).join(' · ')) + '</div>' : '') +
-    '<div class="pday"><span>CUSTOMER</span></div><div class="ld-box">' + fld('Phone', ph, d.contact ? ph : false) + fld('Name', name) + '</div>' +
-    '<div class="pday"><span>DELIVERY</span></div><div class="ld-box">' + fld('City', x.city) + (d.contact ? fld('Address', x.address) : '') + '</div>' +
-    '<div class="pday"><span>ORDER</span></div><div class="ld-box">' + fld('Products', what.join('\n')) + fld('Total', x.total ? rs(x.total) : '', String(x.total || '')) + (x.from ? fld('Came from', x.from, false) : '') + '</div>' +
+  var chip = function (attr, t, on) { return '<button type="button" class="chip' + (on ? ' on' : '') + '" ' + attr + '>' + esc(t) + '</button>'; };
+  var t0 = pkDay(new Date()), six = Date.parse(t0 + 'T18:00:00+05:00'), later = [['In 1 hour', Date.now() + 3600000]].concat(six > Date.now() + 1800000 ? [['Today 6 PM', six]] : [], [['Tomorrow 11 AM', Date.parse(addDays(t0, 1) + 'T11:00:00+05:00')], ['Tomorrow 6 PM', Date.parse(addDays(t0, 1) + 'T18:00:00+05:00')]]);
+  var q = ask === 'Call later' ? '<div class="ld-q"><small>When to call?</small><div class="ld-res">' + later.map(function (o) { return chip('data-due="' + o[1] + '"', o[0]); }).join('') + '</div><div class="ld-own"><input type="datetime-local" id="ldOwn" aria-label="Own time" min="' + t0 + 'T00:00"><button type="button" class="btn" id="ldOwnGo">Set</button></div></div>'
+    : ask === 'Not interested' ? '<div class="ld-q"><small>Why?</small><div class="ld-res">' + (d.why || []).map(function (w) { return chip('data-why="' + esc(w) + '"', w); }).join('') + '</div></div>' : '';
+  el('panel').innerHTML = '<button id="ldBack" data-back hidden></button><h3>Incomplete order</h3><div id="ldWin" data-at="' + at + '"><div id="ldBad" aria-live="polite">' + leadBadHtml(at) + '</div>' +
+    '<div class="ld-h"><div><b>' + esc(name || 'No name yet') + '</b><small>' + esc([leadAgo(x), x.from ? 'from ' + x.from : 'source not known'].join(' · ')) + '</small></div>' + (open ? '<span class="' + (miss.length ? 'miss' : 'full') + '">' + (miss.length ? 'Missing: ' + miss.join(', ') : 'All filled') + '</span>' : '') + '</div>' +
+    (d.contact && edit ? '<div class="btns"><a class="btn ton grow" href="tel:+' + esc(x.phone) + '"><i class="ti ti-phone"></i>Call</a><a class="btn ton grow" target="_blank" href="' + esc(waLink(x.phone, msg)) + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a></div>' : '') +
+    (x.state !== 'Open' ? '<div class="ld-st">' + esc(leadSay(x)) + '</div>' : '') +
+    (open ? '<div class="pday"><span>CALL RESULT</span></div><div class="ld-res">' + (d.results || []).map(function (k) { return chip('data-ls="' + esc(k) + '"', k, ask === k); }).join('') + '</div>' + q
+      : edit ? '<div class="btns"><button type="button" class="btn grow" id="ldOpen"><i class="ti ti-refresh"></i>Reopen</button></div>' : '') +
+    '<div class="pday"><span>CUSTOMER</span></div><div class="ld-box">' + (d.contact ? fld('phone', 'Phone', ph, 'type="tel" inputmode="tel" maxlength="20"') : '<div class="ld-f"><div><small>Phone</small><b>' + esc(ph) + '</b></div></div>') + fld('name', 'Name', name, 'maxlength="60" autocapitalize="words"') + '</div><div class="err" id="ldErr" role="alert"></div>' +
+    '<div class="pday"><span>DELIVERY</span></div><div class="ld-box">' + fld('city', 'City', x.city, 'maxlength="60" autocapitalize="words"') + (d.contact ? fld('address', 'Address', x.address) : '') + '</div>' +
+    '<div class="pday"><span>ORDER</span></div><div class="ld-box">' + (lines || '<div class="ld-f"><div><b class="no">No product</b></div></div>') + (edit ? '<button type="button" class="ld-add" id="ldAdd"><i class="ti ti-plus"></i>Add a product</button>' : '') +
+      '<div class="ld-f"><div><small>Total</small><b>' + (x.total ? rs(x.total) : '—') + '</b></div></div></div>' +
     '<div class="btns"><button type="button" class="btn grow" data-copy="' + esc(all) + '" data-copied="All details copied"><i class="ti ti-copy"></i>Copy all</button>' +
-      (d.contact && x.state !== 'Ordered' ? '<button type="button" class="btn pri grow" id="ldNew"><i class="ti ti-shopping-cart-plus"></i>Create order</button>' : '') + '</div>' +
-    (open ? '<div class="pday"><span>CALL RESULT</span></div><div class="ld-res">' + (d.states || []).filter(function (k) { return k !== 'Ordered'; }).map(function (k) { return '<button type="button" class="chip' + (x.state === k ? ' on' : '') + '" data-ls="' + esc(k) + '">' + esc(k) + '</button>'; }).join('') + '</div>' : '');
-  openPanel(true);
+      (d.contact && edit ? '<button type="button" class="btn pri grow" id="ldNew"><i class="ti ti-shopping-cart-plus"></i>Create order</button>' : '') + '</div></div>';
+  openPanel(true); if (same) el('panel').scrollTop = y;
   el('ldBack').onclick = drawLeads;
   if (el('ldNew')) el('ldNew').onclick = function () { openNewOrder(x); };
-  el('panel').querySelectorAll('[data-ls]').forEach(function (b) {
-    b.onclick = function () {
-      var st = b.getAttribute('data-ls'), note = st === 'Call later' ? prompt('When to call? (optional)') : '';
-      if (note === null) return;
-      b.disabled = true;
-      api('appCodLeadSet', [TOKEN, x.row, x.phone.slice(-2), st, note], function (r) { LEADS = r; toast('Saved'); if (el('ldBack') && b.isConnected) openLead(x.row); },
-        function (e) { b.disabled = false; toast((e && e.message) || 'Not saved · try again'); });
-    };
-  });
+  if (el('ldOpen')) el('ldOpen').onclick = function () { leadSend(x, { do: 'open' }, { state: 'Open', due: Date.now(), tries: 0, note: '', order: '', live: true }); openLead(at); };
+  var result = function (st, due, note) {
+    var n = leadNext(st, x.tries || 0, due || 0, Date.now());
+    leadSend(x, { do: 'result', state: st, due: due || 0, note: note || '' }, { state: n.state, due: n.due, tries: n.tries, note: note || '', by: '', live: n.due > 0 });
+    openLead(at); el('panel').scrollTop = 0;
+  };
+  var saveLines = function (l) { // the total is ours once the products are changed
+    var m = newOrdPriceMap(), sum = 0, known = l.every(function (i) { sum += (m[i.variant] || 0) * i.qty; return m[i.variant] > 0; });
+    if (!known) return toast('A product is not available any more · remove it first');
+    leadSend(x, { do: 'edit', lines: l, total: sum }, { lines: l, items: leadItemsText(l), total: sum }); openLead(at);
+  };
+  var prices = function (go) { if (NEWORD.products) return go(); toast('Products are loading…'); newOrdLoad(function () { if (el('ldWin') && el('ldWin').getAttribute('data-at') === String(at)) go(); }); };
+  el('ldWin').onclick = function (e) {
+    if (leadBadTap(e, at)) return;
+    var b = e.target.closest('[data-ls]'), t;
+    if (b) { t = b.getAttribute('data-ls'); if (t === 'Call later' || t === 'Not interested') return openLead(at, ask === t ? '' : t); return result(t); }
+    if ((b = e.target.closest('[data-due]'))) return result('Call later', Number(b.getAttribute('data-due')));
+    if ((b = e.target.closest('[data-why]'))) return result('Not interested', 0, b.getAttribute('data-why'));
+    if (e.target.closest('#ldOwnGo')) { t = Date.parse(el('ldOwn').value + ':00+05:00'); if (!(t > Date.now() && t < Date.now() + 14 * 86400000)) return toast('Choose a time in the next 14 days'); return result('Call later', t); }
+    if ((b = e.target.closest('[data-lq]'))) return prices(function () {
+      var i = Number(b.getAttribute('data-i')), l = x.lines.map(function (y2) { return Object.assign({}, y2); }); l[i].qty = Math.min(20, l[i].qty + Number(b.getAttribute('data-lq'))); if (l[i].qty < 1) l.splice(i, 1); saveLines(l);
+    });
+    if (e.target.closest('#ldAdd')) return prices(function () { openProdPicker('', function (v) {
+      var p = NEWORD.products.filter(function (y2) { return y2.variant === v; })[0], l = (x.lines || []).map(function (y2) { return Object.assign({}, y2); }), has = l.filter(function (y2) { return y2.variant === v; })[0]; if (!p) return;
+      if (has) has.qty = Math.min(20, has.qty + 1); else if (l.length >= 10) return toast('Up to 10 products'); else l.push({ variant: v, qty: 1, title: [p.product || p.name, p.vname].filter(Boolean).join(' · ') });
+      saveLines(l);
+    }); });
+  };
+  el('ldWin').onchange = function (e) {
+    var k = e.target.getAttribute('data-ld'); if (!k) return;
+    var v = e.target.value.trim().replace(/\s+/g, ' '), p = { do: 'edit' }, now = {}; el('ldErr').textContent = '';
+    if (k === 'phone') { v = newOrdPhone(v); if (!v) { el('ldErr').textContent = 'This mobile number is not right (03XX XXXXXXX) · not saved'; return; } e.target.value = v; now.phone = '92' + v.slice(1); } else now[k] = v;
+    if (now[k] === (x[k] || '')) return;
+    p[k] = v; leadSend(x, p, now);
+    var c = e.target.closest('.ld-f').querySelector('.ld-c'); if (c) { c.hidden = !v; c.setAttribute('data-copy', v); }
+    // the rest of the window (head, Copy all, Call) is drawn again once the finger is off: the tap that left the field must still land
+    setTimeout(function () { leadShow(at); }, 350);
+  };
 }
 
 el('btnStock').onclick = fromMenu(function () { openStock(''); });
@@ -11363,7 +11496,7 @@ function drawAlerts() {
       if (q('wh')) { openWarehouse(); return; }
       if (q('pack')) { openPacking(); return; }
       if (q('match')) { openMatch(); return; }
-      if (q('leads')) { openLeads(); return; }
+      if (q('leads')) { openLeads(q('leads')); return; }
       if (q('claim')) { openClaims(q('claim')); return; }
       if (q('rev')) { openReviews(q('rev')); return; }
       if (q('repl')) { openReplace(q('repl')); return; }
@@ -11435,7 +11568,7 @@ var PUSH_KINDS = [['ndr', 'NDR cases', 'Failed delivery, refused, stuck with cou
   ['money', 'Approvals', 'Expenses waiting for your approval · monthly bank check'], ['mine', 'My entries', 'Your expense was approved or rejected'], ['repl', 'My replacements', 'A replacement you asked for was approved or rejected'],
   ['stock', 'Low stock', 'A product is low or out of stock'], ['buy', 'Purchases', 'A purchase is late from the supplier'],
   ['goods', 'Warehouse', 'Bilti expected, today\'s packing, weekly count, your reports'], ['approve', 'To approve', 'A bilti or damaged goods wait for your decision'],
-  ['lead', 'Unfinished orders', 'A customer half-filled the website order form: call them'], ['review', 'Reviews and referral', 'A new review, a friend\'s order, a reward to send'],
+  ['lead', 'Incomplete orders', 'A customer filled the website order form but did not order · time to call again'], ['review', 'Reviews and referral', 'A new review, a friend\'s order, a reward to send'],
   ['link', 'Order lines to link', 'A hand-made order line: which product is it?'], ['nsa', 'Courier does not go there', 'An order to a city a courier sent back as Non-Service Area: book with the other courier'], ['match', 'Replacements and courier parcels', 'A replacement to approve or book · a parcel booked in a courier portal, not in ORDI'], ['claim', 'Return claims', 'A return came back damaged / missing / wrong: claim from the courier or not'], ['ads', 'Ads', 'Daily: ad sets to scale or to stop'], ['adcharge', 'Meta charges', 'Meta charged the card · check the dollar rate'], ['security', 'Security', 'A login was locked after wrong PINs'],
   ['sync', 'System alerts', 'A sync stopped or failed · and when it is back']];
 function openPushPrefs() {
@@ -11924,7 +12057,7 @@ shPop.addEventListener('click', function (e) {
     if (it.go) { i.blur(); shPop.hidden = true; it.go(); } else set(it.v || it.t);
   }
 });
-document.addEventListener('focusin', function (e) { if (e.target.id && SH_REG[e.target.id]) shDraw(); });
+document.addEventListener('focusin', function (e) { if (e.target.id && SH_REG[e.target.id]) shDraw(); if (e.target.id === 'q') gsLeadsAsk(shDraw); });
 document.addEventListener('input', function (e) { if (e.target.id && SH_REG[e.target.id]) shDraw(); });
 document.addEventListener('focusout', function (e) {
   var t = e.target, reg = t.id && SH_REG[t.id]; if (!reg) return;
@@ -11942,7 +12075,7 @@ document.addEventListener('keydown', function (e) {
 window.addEventListener('scroll', function () { var i = shCur(); if (i && !shPop.hidden) shPlace(i); }, true);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { var i = shCur(); if (i && !shPop.hidden) shPlace(i); });
 
-SH_REG.q = { g: '', items: function () { return ((P.data && P.data.parcels) || []).map(function (p) { return { t: p.name || p.ref, s: [p.ref, p.cn, p.city].filter(Boolean).join(' · '), h: shHay([p.cn, p.name, p.phone, p.city, p.ref, p.id]), ph: shPhoneNat(p.phone), alt: (p.phones || []).map(shPhoneNat), ms: p.ms, d: [p.name, p.ref, p.city, shStage(p.stage)], go: function () { openParcel(p.cn || p.ref); } }; }); } };
+SH_REG.q = { g: '', items: function () { return ((P.data && P.data.parcels) || []).map(function (p) { return { t: p.name || p.ref, s: [p.ref, p.cn, p.city].filter(Boolean).join(' · '), h: shHay([p.cn, p.name, p.phone, p.city, p.ref, p.id]), ph: shPhoneNat(p.phone), alt: (p.phones || []).map(shPhoneNat), ms: p.ms, d: [p.name, p.ref, p.city, shStage(p.stage)], go: function () { openParcel(p.cn || p.ref); } }; }).concat(gsLeads()); } };
 SH_REG.nq = { g: '', items: function () { return ((N.data && N.data.cases) || []).map(function (c) { return { t: c.name || c.ref, s: [c.ref, c.cn, c.city].filter(Boolean).join(' · '), h: shHay([c.cn, c.name, c.phone, c.city, c.ref]), ph: shPhoneNat(c.phone), d: [c.name, c.ref, c.city, 'NDR'], go: function () { openParcel(c.cn); } }; }); } };
 SH_REG.cq = { g: '', items: function () { return ((C.data && C.data.parcels) || []).map(function (p) { return { t: p.order || p.cn, s: [p.cn, p.courier].filter(Boolean).join(' · '), h: shHay([p.cn, p.order, p.courier]), v: p.cn || p.order }; }); } };
 SH_REG.rq = { g: '', items: function () {
@@ -12010,6 +12143,14 @@ function gsProducts() {
 function gsSuppliers() {
   return can('purchases.edit') && PUR.data ? PUR.data.suppliers.map(function (x) { return { t: x.name, s: [x.contact, x.city].filter(Boolean).join(' · '), h: shHay([x.name, x.contact, x.city, x.phone]), go: function () { openSupplier(x.name); } }; }) : [];
 }
+// incomplete orders by name or phone (owner 2026-12-25); one that became an order is found as its parcel
+function gsLeads() {
+  return can('orders.create') && LEADS ? LEADS.list.filter(function (x) { return x.state !== 'Ordered'; }).map(function (x) {
+    var ph = LEADS.contact ? x.phone : '', st = 'Incomplete order' + (x.state === 'Open' ? '' : ' · ' + x.state);
+    return { t: x.name || leadPhone(x), s: [st, x.city, x.items].filter(Boolean).join(' · '), h: shHay([x.name, ph, x.city, x.items]), ph: shPhoneNat(ph), ms: x.upd, d: [x.name, st, x.city], go: function () { openLead(x.at); } };
+  }) : [];
+}
+function gsLeadsAsk(cb) { if (can('orders.create') && Date.now() - LEADS_AT > 60000) leadsLoad(cb); }
 function gsPurchases() {
   return can('purchases.edit') && PUR.data ? PUR.data.pos.map(function (p) { return { t: p.supplier, s: [p.po, p.status].filter(Boolean).join(' · '), h: shHay([p.supplier, p.po, p.lines.map(function (l) { return l.name || l.product || l.sku || ''; }).join(' ')]), go: function () { openPurchase(p.po); } }; }) : [];
 }
@@ -12027,7 +12168,7 @@ function openFind() {
         : '<div class="empty">Name, phone, order #, tracking ID, product or a screen like Expenses</div>';
       return;
     }
-    var pq = shPhoneQ(v), byNum = pq ? shPhoneRows(pq, gsParcels()) : [];
+    var pq = shPhoneQ(v), byNum = pq ? shPhoneRows(pq, gsParcels().concat(gsLeads())) : [];
     if (byNum.length) { box.innerHTML = '<div class="gs-h"><span>Matching numbers</span></div><div class="card" style="padding:0">' + byNum.slice(0, 6).map(function (x) { x.ic = 'phone'; return row(x, v); }).join('') + '</div>'; return; }
     var group = function (title, list, cap, more) {
       var hit = list.filter(function (x) { return shHit(x.h, v); }); if (!hit.length) return;
@@ -12036,6 +12177,7 @@ function openFind() {
     };
     group('Screens', gsScreens(), 4);
     group('Parcels', gsParcels(), 5, canTab('parcels') ? function () { P.q = v; el('q').value = v; P.ctx = null; showTab('parcels'); } : null);
+    group('Incomplete orders', gsLeads(), 4);
     group('Products', gsProducts(), 4);
     group('Suppliers', gsSuppliers(), 3);
     group('Purchase orders', gsPurchases(), 3);
@@ -12058,6 +12200,7 @@ function openFind() {
   // what is not on the phone yet arrives in the background and joins the results
   if (can('inventory.view') && !STK.data) { try { var sk = JSON.parse(store('eh_stk') || 'null'); if (sk && sk.items) STK.data = sk; } catch (e) {} if (!STK.data) api('getAppStock', [TOKEN], function (d) { STK.data = d; STK.at = Date.now(); draw(); }, function () {}); }
   if (can('purchases.edit') && !PUR.data) { try { var sv = JSON.parse(store('eh_pur') || 'null'); if (sv && sv.pos) PUR.data = sv; } catch (e) {} if (!PUR.data) purReload(draw, null, true); }
+  gsLeadsAsk(draw);
   draw();
   setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
 }
@@ -13535,7 +13678,7 @@ function start() {
   var qwh = qs.get('wh'), qpk = qs.get('pack') || qs.get('partner') || qs.get('match') || qs.get('repl') || qs.get('claim');
   if (qwh && (can('inventory.count') || can('inventory.approve'))) setTimeout(openWarehouse, 600);
   if (qs.get('match') && can('orders.book')) setTimeout(openMatch, 900);
-  if (qs.get('leads') && can('orders.create')) setTimeout(openLeads, 900);
+  if (qs.get('leads') && can('orders.create')) setTimeout(function () { openLeads(qs.get('leads')); }, 900);
   if (qs.get('claim') && can('claims.decide')) setTimeout(function () { openClaims(qs.get('claim')); }, 900);
   if (qs.get('rev') && can('marketing.manage')) setTimeout(function () { openReviews(qs.get('rev')); }, 900);
   if (qs.get('repl') && (can('orders.tag') || can('orders.book'))) setTimeout(function () { openReplace(qs.get('repl')); }, 900);
