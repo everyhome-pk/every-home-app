@@ -86,7 +86,7 @@ summary i{color:var(--muted);transition:transform .15s}details[open]>summary i{t
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-24'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-25'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -147,6 +147,7 @@ var SECTIONS = [
   { id: 'staff', name: 'Employees', icon: 'id-badge-2', perm: 'payroll.manage', open: openStaff },
   { id: 'ledger', name: 'Partners\' ledger', icon: 'scale', perm: 'finance.close', open: openLedger },
   { id: 'settings', name: 'Settings', icon: 'settings', perm: ['settings.general', 'settings.operations', 'settings.finance'], open: openSettings },
+  { id: 'sales', name: 'Sales', icon: 'discount-2', perm: 'settings.finance', open: openSales },
   { id: 'conn', name: 'Connections', icon: 'plug-connected', perm: ['settings.general', 'platform.view'], open: openConn },
   { id: 'health', name: 'System health', icon: 'heartbeat', perm: 'platform.view', open: openHealth },
   { id: 'history', name: 'Change history', icon: 'history', perm: 'audit.view', open: openHistory }
@@ -611,6 +612,69 @@ function drawSetting(g, x) {
     if (!g.strict) return save(el('sGo'), 'appSettingSave', [TOKEN, f], done, bad);
     f.why = el('sW').value.trim(); if (x.type === 'shares') f.from = el('sF').value; if (v === x.val) return bad('Nothing was changed'); if (f.why.length < 5) return bad('Write the reason (at least 5 letters)');
     askPin({ title: 'Change ' + x.name + '?', text: setWord(x, x.val) + ' → ' + setWord(x, v || x.def) + (f.from ? ' · from ' + monthWord(f.from) : '') + (ask ? ' · the other Owner must say yes too' : ''), go: ask ? 'Ask' : 'Change', call: function (p) { return ['appSettingSave', [TOKEN, f, p]]; }, done: done });
+  };
+}
+
+// ---------- Sales: the yes for an event's lower prices (app/AppSales.js, W1 SalePrices.js) ----------
+var SL = null, SE = null;
+function openSales() { el('main').innerHTML = head('Sales', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openSales;
+  var q = ++SEQ; api('getAppSales', [TOKEN], function (d) { if (q === SEQ) { SL = d; drawSales(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } }); }
+function saleTag(s) { var c = s.state === 'On' ? '' : s.state === 'Done' || s.state === 'Cancelled' ? ' grey' : s.note || s.state === 'Failed' || s.state === 'Missed' ? ' red' : ' amber';
+  return '<em class="tag' + c + '" style="font-style:normal">' + ({ Lowering: 'Starting', Ending: 'Going back', Done: 'Over' }[s.state] || s.state) + '</em>'; }
+function saleSpan(x) { return when(x.from) + ' to ' + when(x.to); }
+function drawSales() {
+  var d = SL, by = {}; d.sales.forEach(function (s) { by[s.id] = s; });
+  var ev = d.events.map(function (e) {
+    var s = by[e.sale], sub = saleSpan(e) + ' · ' + (e.pct ? e.pct + '% · ' + (e.scope === 'products' ? e.n + (e.n === 1 ? ' product' : ' products') : e.scope === 'category' ? 'one category' : 'whole store') : 'greeting only');
+    return '<button class="pp" type="button" ' + (s ? 'data-s="' + esc(s.id) + '"' : e.pct ? 'data-e="' + esc(e.id) + '"' : 'disabled') + '><span><b>' + esc(e.title) + '</b><small>' + esc(sub) + '</small></span>' +
+      (s ? saleTag(s) : e.pct ? '<em class="tag amber" style="font-style:normal">Needs your yes</em>' : '') + '</button>'; }).join('');
+  var used = d.events.map(function (e) { return e.sale; }), rest = d.sales.filter(function (s) { return used.indexOf(s.id) === -1; });
+  el('hdSub').textContent = 'Prices go down only after your yes, and go back by themselves';
+  el('hx').innerHTML = (d.on ? '' : '<div class="sum bad"><i class="ti ti-player-pause"></i><div>Sale prices are switched off<div class="mut" style="font-weight:400">You can approve a sale, but no price changes until ORDI sale prices is On in Settings, Automations.</div></div></div>') +
+    '<section class="card"><h3>Events on the store</h3><p>Made in Shopify: Customize, Events</p>' + (d.err ? '<div class="r red">' + esc(d.err) + '</div>' : ev || '<div class="r mut">No event in the next 60 days</div>') + '</section>' +
+    (rest.length ? '<section class="card" style="margin-top:12px"><h3>Sales before</h3>' + rest.map(function (s) { return '<button class="pp" type="button" data-s="' + esc(s.id) + '"><span><b>' + esc(s.title) + '</b><small>' + esc(saleSpan(s)) + ' · ' + s.pct + '%</small></span>' + saleTag(s) + '</button>'; }).join('') + '</section>' : '');
+  scrollTo(0, 0);
+  el('hx').querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { SEQ++; drawSale(by[b.dataset.s]); }; });
+  el('hx').querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { openSaleItems(b.dataset.e); }; });
+}
+function saleBack() { el('bk').onclick = function () { openSales(); }; }
+function drawSale(s) {
+  var live = ['Approved', 'Lowering', 'On'].indexOf(s.state) !== -1;
+  el('main').innerHTML = backBtn('Sales') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(s.title) + '</h2><p>' + esc(saleSpan(s)) + '</p></div></div><section class="card">' +
+    '<div class="r" style="border-top:0"><span>State</span>' + saleTag(s) + '</div>' + (s.note ? '<div class="r red">' + esc(s.note) + '</div>' : '') +
+    row('Discount', '', s.pct + '%') + row('Products', s.n + ' prices', s.products) + (s.low ? row('Lowered now', '', s.low + ' prices') : '') + (s.back ? row('Back to normal', '', s.back + ' prices') : '') +
+    (s.skipped ? row('Left alone', 'changed after the yes', s.skipped + ' prices', 'amber') : '') + (s.hand ? row('Changed by hand in the sale', 'check these', s.hand + ' prices', 'red') : '') + row('Approved', s.why, s.by + ' · ' + when(s.at)) +
+    (live ? '<div class="f"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"></div><div class="errl" id="sE" role="alert"></div><button class="btn red" type="button" id="sGo">' + (s.state === 'Approved' ? 'Take the yes back' : 'End the sale now') + '</button>' : '') + '</section>';
+  scrollTo(0, 0); saleBack();
+  if (live) el('sGo').onclick = function () { var w = el('sW').value.trim(); if (w.length < 5) { el('sE').textContent = 'Write the reason (at least 5 letters)'; return; }
+    askPin({ title: s.state === 'Approved' ? 'Take the yes back?' : 'End ' + s.title + ' now?', text: s.state === 'Approved' ? 'No price will change.' : 'All prices go back within about 10 minutes.', go: s.state === 'Approved' ? 'Take back' : 'End now', call: function (p) { return ['appSaleStop', [TOKEN, s.id, w, p]]; }, done: function () { toast('Saved'); openSales(); } }); };
+}
+function openSaleItems(id) { el('main').innerHTML = backBtn('Sales') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; saleBack(); var q = ++SEQ;
+  api('getAppSaleItems', [TOKEN, id], function (d) { if (q === SEQ) { SE = d; drawSaleItems(); } }, function (m) { if (q === SEQ) el('hx').innerHTML = failBox(m); }); }
+function rsN(n) { return Number(n).toLocaleString('en-US'); }
+function drawSaleItems() {
+  var d = SE, e = d.ev, can1 = function (p) { return !p.busy && p.v.some(function (v) { return !v.no; }); };
+  var small = function (p) { var o = [], lo = p.v.filter(function (v) { return !v.no; });
+    if (p.busy) o.push('<span class="red">Already in ' + esc(p.busy) + '</span>');
+    if (p.offers) o.push('<span class="amber">Has Buy 2 / Buy 3 offers: they come off the sale price too</span>');
+    if (lo.some(function (v) { return v.price >= d.free && v.sale < d.free; })) o.push('<span class="amber">Falls under free delivery: the customer pays delivery</span>');
+    if (p.v.some(function (v) { return v.compare > v.price; })) o.push('Has a crossed price already: in the sale today\'s real price is crossed');
+    if (lo.some(function (v) { return !v.cost; })) o.push('Cost not known'); return o.join('<br>'); };
+  el('main').innerHTML = backBtn('Sales') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(e.title) + ' · ' + e.pct + '%</h2><p>' + esc(saleSpan(e)) + '</p></div></div>' + (e.on ? '' : '<div class="sum bad"><i class="ti ti-alert-circle"></i><div>This event is switched off in Customize, Events</div></div>') +
+    '<section class="card"><div class="hd" style="margin:0"><div><h3>Products</h3><p id="sN"></p></div><button class="btn sm" type="button" id="sAll" style="margin-left:auto"></button></div>' + (d.products.map(function (p, i) {
+      return '<label class="tick"><input type="checkbox" data-i="' + i + '"' + (can1(p) ? '' : ' disabled') + '><span style="flex:1"><b style="font-weight:500">' + esc(p.title) + '</b><small style="display:block">' + small(p) + '</small>' + p.v.map(function (v) {
+        return '<span style="display:flex;justify-content:space-between;gap:10px;margin-top:3px"><span class="mut">' + esc(v.name || 'Price') + '</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">' + (v.no ? '<span class="red">' + esc(v.no) + '</span>' : '<s class="mut">' + rsN(v.price) + '</s> <b style="font-weight:600">Rs ' + rsN(v.sale) + '</b>' + (v.cost ? ' <span class="mut">· cost ' + rsN(v.cost) + '</span>' : '')) + '</span></span>'; }).join('') + '</span></label>'; }).join('') || '<div class="r mut">No product in this event</div>') + '</section>' +
+    '<section class="card" style="margin-top:12px"><div class="f" style="margin-top:0"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this sale</small></div><div class="errl" id="sE" role="alert"></div><button class="btn pri" type="button" id="sGo">Approve this sale</button></section>';
+  scrollTo(0, 0); saleBack();
+  var bx = [].slice.call(el('main').querySelectorAll('[data-i]')), picked = function () { return bx.filter(function (b) { return b.checked; }).map(function (b) { return d.products[b.dataset.i]; }); };
+  var count = function () { var n = picked().length; el('sN').textContent = n + ' of ' + d.products.length + ' chosen'; el('sAll').textContent = n ? 'None' : 'All'; };
+  bx.forEach(function (b) { b.onchange = count; }); el('sAll').onclick = function () { var on = !picked().length; bx.forEach(function (b) { if (!b.disabled) b.checked = on; }); count(); }; count();
+  el('sGo').onclick = function () {
+    var ps = picked(), w = el('sW').value.trim(), items = []; el('sE').textContent = '';
+    ps.forEach(function (p) { p.v.forEach(function (v) { if (!v.no) items.push({ vid: v.vid, was: v.price, now: v.sale }); }); });
+    if (!items.length) { el('sE').textContent = 'Choose at least one product'; return; } if (w.length < 5) { el('sE').textContent = 'Write the reason (at least 5 letters)'; return; }
+    askPin({ title: 'Approve ' + e.title + '?', text: ps.length + (ps.length === 1 ? ' product' : ' products') + ' · ' + e.pct + '% lower · ' + saleSpan(e), go: 'Approve', call: function (p) { return ['appSaleApprove', [TOKEN, { id: e.id, from: e.from, to: e.to, pct: e.pct, items: items, why: w }, p]]; },
+      done: function (r) { toast(r.on ? 'Approved' : 'Approved. Sale prices are still switched off'); openSales(); } });
   };
 }
 
