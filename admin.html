@@ -615,7 +615,7 @@ function drawSetting(g, x) {
   };
 }
 
-// ---------- Sales: the yes for an event's lower prices (app/AppSales.js, W1 SalePrices.js) ----------
+// ---------- Sales: lower prices for an event or a sale of our own, product by product (app/AppSales.js, W1 SalePrices.js) ----------
 var SL = null, SE = null;
 function openSales() { el('main').innerHTML = head('Sales', 'Loading…') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; el('rf').onclick = openSales;
   var q = ++SEQ; api('getAppSales', [TOKEN], function (d) { if (q === SEQ) { SL = d; drawSales(); } }, function (m) { if (q === SEQ) { el('hdSub').textContent = 'Not loaded'; el('hx').innerHTML = failBox(m); } }); }
@@ -625,15 +625,18 @@ function saleSpan(x) { return when(x.from) + ' to ' + when(x.to); }
 function drawSales() {
   var d = SL, by = {}; d.sales.forEach(function (s) { by[s.id] = s; });
   var ev = d.events.map(function (e) {
-    var s = by[e.sale], sub = saleSpan(e) + ' · ' + (e.pct ? e.pct + '% · ' + (e.scope === 'products' ? e.n + (e.n === 1 ? ' product' : ' products') : e.scope === 'category' ? 'one category' : 'whole store') : 'greeting only');
+    var s = by[e.sale], sub = saleSpan(e) + ' · ' + (e.pct ? (e.scope === 'products' ? e.n + (e.n === 1 ? ' product' : ' products') : e.scope === 'category' ? 'one category' : 'whole store') : 'greeting only');
     return '<button class="pp" type="button" ' + (s ? 'data-s="' + esc(s.id) + '"' : e.pct ? 'data-e="' + esc(e.id) + '"' : 'disabled') + '><span><b>' + esc(e.title) + '</b><small>' + esc(sub) + '</small></span>' +
-      (s ? saleTag(s) : e.pct ? '<em class="tag amber" style="font-style:normal">Needs your yes</em>' : '') + '</button>'; }).join('');
-  var used = d.events.map(function (e) { return e.sale; }), rest = d.sales.filter(function (s) { return used.indexOf(s.id) === -1; });
+      (s ? saleTag(s) : e.pct ? '<em class="tag amber" style="font-style:normal">Set the sale</em>' : '') + '</button>'; }).join('');
+  var used = d.events.map(function (e) { return e.sale; }), open = function (s) { return ['Approved', 'Lowering', 'On', 'Ending'].indexOf(s.state) !== -1; }, rest = d.sales.filter(function (s) { return used.indexOf(s.id) === -1; });
+  var line = function (s) { return '<button class="pp" type="button" data-s="' + esc(s.id) + '"><span><b>' + esc(s.title) + '</b><small>' + esc(saleSpan(s) + ' · ' + s.products + (s.products === 1 ? ' product · ' : ' products · ') + s.off) + '</small></span>' + saleTag(s) + '</button>'; }, own = rest.filter(open), old = rest.filter(function (s) { return !open(s); });
   el('hdSub').textContent = 'Prices go down only after your yes, and go back by themselves';
   el('hx').innerHTML = (d.on ? '' : '<div class="sum bad"><i class="ti ti-player-pause"></i><div>Sale prices are switched off<div class="mut" style="font-weight:400">You can approve a sale, but no price changes until ORDI sale prices is On in Settings, Automations.</div></div></div>') +
-    '<section class="card"><h3>Events on the store</h3><p>Made in Shopify: Customize, Events</p>' + (d.err ? '<div class="r red">' + esc(d.err) + '</div>' : ev || '<div class="r mut">No event in the next 60 days</div>') + '</section>' +
-    (rest.length ? '<section class="card" style="margin-top:12px"><h3>Sales before</h3>' + rest.map(function (s) { return '<button class="pp" type="button" data-s="' + esc(s.id) + '"><span><b>' + esc(s.title) + '</b><small>' + esc(saleSpan(s)) + ' · ' + s.pct + '%</small></span>' + saleTag(s) + '</button>'; }).join('') + '</section>' : '');
+    '<section class="card"><h3>Your sales</h3><p>Any product, any days, whenever you want</p>' + own.map(line).join('') + '<button class="btn pri" type="button" id="nw"' + (own.length ? ' style="margin-top:10px"' : '') + '><i class="ti ti-plus"></i>New sale</button></section>' +
+    '<section class="card" style="margin-top:12px"><h3>Events on the store</h3><p>The days come from Shopify: Customize, Events</p>' + (d.err ? '<div class="r red">' + esc(d.err) + '</div>' : ev || '<div class="r mut">No event in the next 60 days</div>') + '</section>' +
+    (old.length ? '<section class="card" style="margin-top:12px"><h3>Sales before</h3>' + old.map(line).join('') + '</section>' : '');
   scrollTo(0, 0);
+  el('nw').onclick = openSaleNew;
   el('hx').querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { SEQ++; drawSale(by[b.dataset.s]); }; });
   el('hx').querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { openSaleItems(b.dataset.e); }; });
 }
@@ -642,39 +645,80 @@ function drawSale(s) {
   var live = ['Approved', 'Lowering', 'On'].indexOf(s.state) !== -1;
   el('main').innerHTML = backBtn('Sales') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(s.title) + '</h2><p>' + esc(saleSpan(s)) + '</p></div></div><section class="card">' +
     '<div class="r" style="border-top:0"><span>State</span>' + saleTag(s) + '</div>' + (s.note ? '<div class="r red">' + esc(s.note) + '</div>' : '') +
-    row('Discount', '', s.pct + '%') + row('Products', s.n + ' prices', s.products) + (s.low ? row('Lowered now', '', s.low + ' prices') : '') + (s.back ? row('Back to normal', '', s.back + ' prices') : '') +
-    (s.skipped ? row('Left alone', 'changed after the yes', s.skipped + ' prices', 'amber') : '') + (s.hand ? row('Changed by hand in the sale', 'check these', s.hand + ' prices', 'red') : '') + row('Approved', s.why, s.by + ' · ' + when(s.at)) +
+    row('Discount', '', s.off) + row('Products', s.n + ' prices', s.products) + (s.low ? row('Lowered now', '', s.low + ' prices') : '') + (s.back ? row('Back to normal', '', s.back + ' prices') : '') +
+    (s.skipped ? row('Left alone', 'changed after the yes', s.skipped + ' prices', 'amber') : '') + (s.hand ? row('Changed by hand in the sale', 'check these', s.hand + ' prices', 'red') : '') + row('Approved', s.why, s.by + ' · ' + when(s.at)) + '<details><summary><span>Prices in this sale</span><i class="ti ti-chevron-down"></i></summary>' + s.list.map(function (x) { return row(x.t, '', rsN(x.price) + ' → ' + rsN(x.sale)); }).join('') + (s.n > s.list.length ? '<div class="r mut">and ' + (s.n - s.list.length) + ' more</div>' : '') + '</details>' +
     (live ? '<div class="f"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"></div><div class="errl" id="sE" role="alert"></div><button class="btn red" type="button" id="sGo">' + (s.state === 'Approved' ? 'Take the yes back' : 'End the sale now') + '</button>' : '') + '</section>';
   scrollTo(0, 0); saleBack();
   if (live) el('sGo').onclick = function () { var w = el('sW').value.trim(); if (w.length < 5) { el('sE').textContent = 'Write the reason (at least 5 letters)'; return; }
     askPin({ title: s.state === 'Approved' ? 'Take the yes back?' : 'End ' + s.title + ' now?', text: s.state === 'Approved' ? 'No price will change.' : 'All prices go back within about 10 minutes.', go: s.state === 'Approved' ? 'Take back' : 'End now', call: function (p) { return ['appSaleStop', [TOKEN, s.id, w, p]]; }, done: function () { toast('Saved'); openSales(); } }); };
 }
-function openSaleItems(id) { el('main').innerHTML = backBtn('Sales') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; saleBack(); var q = ++SEQ;
-  api('getAppSaleItems', [TOKEN, id], function (d) { if (q === SEQ) { SE = d; drawSaleItems(); } }, function (m) { if (q === SEQ) el('hx').innerHTML = failBox(m); }); }
+function openSaleNew() {
+  SEQ++; var day = function (n) { return new Date(Date.now() + 5 * 3600000 + n * 86400000).toISOString().slice(0, 10); };
+  el('main').innerHTML = backBtn('Sales') + '<div class="hd" style="margin-bottom:10px"><div><h2>New sale</h2><p>Any days you choose. Prices go back by themselves at the end.</p></div></div><section class="card">' +
+    '<div class="f" style="margin-top:0"><label for="nT">Name</label><input id="nT" type="text" maxlength="60" autocomplete="off" placeholder="Winter offer"><small>Only you see this name. Customers see the old price crossed and the new price.</small></div>' +
+    '<div class="f"><label for="nS">Starts</label><select id="nS"><option value="">Now</option><option value="d">On a day, at 12 midnight</option></select></div><div class="f" id="nFb" hidden><label for="nF">First day</label><input id="nF" type="date" min="' + day(1) + '" value="' + day(1) + '"></div>' +
+    '<div class="f"><label for="nL">Last day</label><input id="nL" type="date" min="' + day(0) + '" value="' + day(2) + '"><small>The sale ends that night at 12</small></div><div class="errl" id="sE" role="alert"></div><button class="btn pri" type="button" id="nGo">Next: products and discount</button></section>';
+  scrollTo(0, 0); saleBack(); el('nS').onchange = function () { el('nFb').hidden = !this.value; };
+  el('nGo').onclick = function () {
+    var ms = function (v) { return Date.parse(v + 'T00:00:00+05:00'); }, t = el('nT').value.trim(), a = el('nS').value ? ms(el('nF').value) : 0, b = ms(el('nL').value) + 86400000, m = t.length < 3 ? 'Write a name for the sale' : isNaN(a) || isNaN(b) ? 'Choose the days' : b <= (a || Date.now()) ? 'The last day must be after the start' : '';
+    el('sE').textContent = m; if (!m) openSaleItems('own', { title: t, from: a, to: b });
+  };
+}
+/** An event of the store page, or a sale of our own (own = { title, from 0 = now, to }). */
+function openSaleItems(id, own) { el('main').innerHTML = backBtn('Sales') + '<div id="hx"><div class="sk"></div><div class="sk"></div></div>'; saleBack(); var q = ++SEQ;
+  api('getAppSaleItems', [TOKEN, id, own ? own.from : 0, own ? own.to : 0], function (d) { if (q !== SEQ) return; SE = d; d.own = own || null; if (own) d.ev.title = own.title; drawSaleItems();
+    api('getAppSaleKeep', [TOKEN], function (k) { if (q === SEQ && SE === d) { d.keep = k; d.paint(); } }, function () {}); }, function (m) { if (q === SEQ) el('hx').innerHTML = failBox(m); }); }
 function rsN(n) { return Number(n).toLocaleString('en-US'); }
+// the same sums as the server (SalePrices.js saleOff_, app/AppSales.js saleNo_); the server counts again at the yes
+function saleOff(price, k, v) { return k === 'rs' ? price - v : Math.max(1, Math.round(price * (100 - v) / 1000) * 10 - 1); }
+function saleNo(v, sale, max) { return !(sale < v.price) || sale < 1 ? 'too small to lower' : v.cost && sale <= v.cost ? 'under its cost' : sale < v.price * (100 - max) / 100 ? 'more than ' + max + '% off' : ''; }
+/** About what is left of one booked order of one piece: returns, courier, tax, packing and ads at the store's average. */
+function saleLeft(k, d, price, cost) { return Math.round((k.rate * ((price + (price < d.free ? d.fee : 0)) * (1 - k.tax) - cost - k.fee - k.pack) - (1 - k.rate) * k.back - k.ads) / 10) * 10; }
 function drawSaleItems() {
-  var d = SE, e = d.ev, can1 = function (p) { return !p.busy && p.v.some(function (v) { return !v.no; }); };
-  var small = function (p) { var o = [], lo = p.v.filter(function (v) { return !v.no; });
-    if (p.busy) o.push('<span class="red">Already in ' + esc(p.busy) + '</span>');
-    if (p.offers) o.push('<span class="amber">Has Buy 2 / Buy 3 offers: they come off the sale price too</span>');
-    if (lo.some(function (v) { return v.price >= d.free && v.sale < d.free; })) o.push('<span class="amber">Falls under free delivery: the customer pays delivery</span>');
-    if (p.v.some(function (v) { return v.compare > v.price; })) o.push('Has a crossed price already: in the sale today\'s real price is crossed');
-    if (lo.some(function (v) { return !v.cost; })) o.push('Cost not known'); return o.join('<br>'); };
-  el('main').innerHTML = backBtn('Sales') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(e.title) + ' · ' + e.pct + '%</h2><p>' + esc(saleSpan(e)) + '</p></div></div>' + (e.on ? '' : '<div class="sum bad"><i class="ti ti-alert-circle"></i><div>This event is switched off in Customize, Events</div></div>') +
-    '<section class="card"><div class="hd" style="margin:0"><div><h3>Products</h3><p id="sN"></p></div><button class="btn sm" type="button" id="sAll" style="margin-left:auto"></button></div>' + (d.products.map(function (p, i) {
-      return '<label class="tick"><input type="checkbox" data-i="' + i + '"' + (can1(p) ? '' : ' disabled') + '><span style="flex:1"><b style="font-weight:500">' + esc(p.title) + '</b><small style="display:block">' + small(p) + '</small>' + p.v.map(function (v) {
-        return '<span style="display:flex;justify-content:space-between;gap:10px;margin-top:3px"><span class="mut">' + esc(v.name || 'Price') + '</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">' + (v.no ? '<span class="red">' + esc(v.no) + '</span>' : '<s class="mut">' + rsN(v.price) + '</s> <b style="font-weight:600">Rs ' + rsN(v.sale) + '</b>' + (v.cost ? ' <span class="mut">· cost ' + rsN(v.cost) + '</span>' : '')) + '</span></span>'; }).join('') + '</span></label>'; }).join('') || '<div class="r mut">No product in this event</div>') + '</section>' +
+  var d = SE, e = d.ev, can = d.products.filter(function (p) { return !p.offers && !p.busy; }), out = d.products.filter(function (p) { return p.offers || p.busy; });
+  var kind = function (id, lb) { return '<select ' + id + ' aria-label="' + esc(lb) + '" style="width:92px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 8px;font-size:16px"><option value="rs">Rs off</option><option value="pct">% off</option></select>'; };
+  var box = function (id, lb) { return '<input ' + id + ' type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="' + esc(lb) + '" style="width:92px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px">'; };
+  can.forEach(function (p) { p.k = 'rs'; p.d = ''; });
+  el('main').innerHTML = backBtn('Sales') + '<div class="hd" style="margin-bottom:10px"><div><h2>' + esc(e.title) + '</h2><p>' + esc((d.own && !d.own.from ? 'now' : when(e.from)) + ' to ' + when(e.to)) + '</p></div></div>' + (e.on ? '' : '<div class="sum bad"><i class="ti ti-alert-circle"></i><div>This event is switched off in Customize, Events</div></div>') +
+    '<section class="card"><h3>Same discount for all</h3><p>Fills every product below. You can then change or empty any of them.</p><div style="display:flex;gap:8px;flex-wrap:wrap">' + kind('id="aK"', 'Rupees or percent, all products') + box('id="aV"', 'Discount for all products') + '<button class="btn" type="button" id="aGo" style="min-height:44px">Put on all</button><button class="btn" type="button" id="aNo" style="min-height:44px">Empty all</button></div></section>' +
+    '<section class="card" style="margin-top:12px"><h3>Products</h3><p id="sN" aria-live="polite"></p>' + (can.map(function (p, i) {
+      return '<div style="border-top:1px solid var(--line);padding:12px 0"><b style="display:block;font-weight:500;margin-bottom:8px">' + esc(p.title) + '</b><div style="display:flex;gap:8px">' + kind('data-k="' + i + '"', 'Rupees or percent, ' + p.title) + box('data-v="' + i + '"', 'Discount, ' + p.title) + '</div><div data-o="' + i + '" style="margin-top:6px"></div></div>'; }).join('') || '<div class="r mut">No product can be in this sale</div>') + '</section>' +
+    (out.length ? '<section class="card" style="margin-top:12px"><h3>Left out</h3><p>These already give a discount</p>' + out.map(function (p) { return row(p.title, '', p.busy ? 'In ' + p.busy : p.offers === 'bundle' ? 'Bundle' : 'Buy 2 / Buy 3', 'mut'); }).join('') + '</section>' : '') +
     '<section class="card" style="margin-top:12px"><div class="f" style="margin-top:0"><label for="sW">Reason</label><input id="sW" type="text" maxlength="160" autocomplete="off"><small>The Owners get a notification with this sale</small></div><div class="errl" id="sE" role="alert"></div><button class="btn pri" type="button" id="sGo">Approve this sale</button></section>';
   scrollTo(0, 0); saleBack();
-  var bx = [].slice.call(el('main').querySelectorAll('[data-i]')), picked = function () { return bx.filter(function (b) { return b.checked; }).map(function (b) { return d.products[b.dataset.i]; }); };
-  var count = function () { var n = picked().length; el('sN').textContent = n + ' of ' + d.products.length + ' chosen'; el('sAll').textContent = n ? 'None' : 'All'; };
-  bx.forEach(function (b) { b.onchange = count; }); el('sAll').onclick = function () { var on = !picked().length; bx.forEach(function (b) { if (!b.disabled) b.checked = on; }); count(); }; count();
+  var num = function (t) { return /^\d+$/.test(String(t).trim()) ? Number(t) : 0; };
+  var sums = function () { // what would be sent, and how many products lose money
+    var r = { items: [], n: 0, loss: 0, bad: '' };
+    can.forEach(function (p) { var t = String(p.d).trim(), v = num(t), got = 0, loss = 0; if (!t) return; if (!v) { r.bad = r.bad || p.title + ': write a whole number'; return; }
+      p.v.forEach(function (x) { var s = saleOff(x.price, p.k, v); if (saleNo(x, s, d.max)) return; got++; r.items.push({ vid: x.vid, was: x.price, now: s, k: p.k, v: v }); if (d.keep && x.cost && saleLeft(d.keep, d, s, x.cost) < 0) loss = 1; });
+      if (got) { r.n++; r.loss += loss; } else r.bad = r.bad || p.title + ': this discount is not possible'; });
+    return r; };
+  var one = function (i) {
+    var p = can[i], v = num(p.d), h = '';
+    p.v.forEach(function (x) {
+      var s = v ? saleOff(x.price, p.k, v) : 0, no = v ? saleNo(x, s, d.max) : '', on = v && !no, L = d.keep && x.cost ? function (n) { var a = saleLeft(d.keep, d, n, x.cost); return '<span' + (a < 0 ? ' class="red"' : '') + '>' + (a < 0 ? '-Rs ' + rsN(-a) : 'Rs ' + rsN(a)) + '</span>'; } : null, sm = [];
+      sm.push(x.cost ? 'Cost Rs ' + rsN(x.cost) + (L ? ' · left per order about ' + L(x.price) + (on ? ', in the sale ' + L(s) : '') : '') : '<span class="amber">Cost not known, so ORDI cannot say what is left</span>');
+      if (on && x.price >= d.free && s < d.free) sm.push('<span class="amber">Falls under Rs ' + rsN(d.free) + ': the customer pays Rs ' + rsN(d.fee) + ' delivery</span>');
+      if (on && x.compare > x.price) sm.push('Today\'s crossed price ' + rsN(x.compare) + ' becomes ' + rsN(x.price) + ' in the sale');
+      h += '<div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>' + esc(x.name || 'Price') + '</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">' + (on ? '<s class="mut">' + rsN(x.price) + '</s> <b style="font-weight:600">Rs ' + rsN(s) + '</b>' : 'Rs ' + rsN(x.price)) + '</span></div>' + (no ? '<div class="red" style="font-size:12.5px">Stays as it is: ' + esc(no) + '</div>' : '') + '<div class="mut" style="font-size:12.5px">' + sm.join('<br>') + '</div>';
+    });
+    if (String(p.d).trim() && !v) h = '<div class="red" style="font-size:12.5px">Write a whole number</div>' + h;
+    el('main').querySelector('[data-o="' + i + '"]').innerHTML = h;
+  };
+  var count = function () { var r = sums(); el('sN').innerHTML = r.n ? r.n + ' of ' + can.length + ' in the sale' + (r.loss ? ' · <span class="red">' + r.loss + ' at a loss</span>' : '') : 'Write a discount only on the products you want in the sale'; };
+  var all = function () { can.forEach(function (p, i) { one(i); }); count(); };
+  d.paint = all;
+  el('main').querySelectorAll('[data-v]').forEach(function (b) { b.oninput = function () { can[b.dataset.v].d = b.value; one(b.dataset.v); count(); }; });
+  el('main').querySelectorAll('[data-k]').forEach(function (b) { b.onchange = function () { can[b.dataset.k].k = b.value; one(b.dataset.k); count(); }; });
+  var fill = function (k, v) { can.forEach(function (p, i) { p.k = k; p.d = v; el('main').querySelector('[data-k="' + i + '"]').value = k; el('main').querySelector('[data-v="' + i + '"]').value = v; }); el('sE').textContent = ''; all(); };
+  if (e.pct) { el('aK').value = 'pct'; el('aV').value = e.pct; }
+  el('aGo').onclick = function () { var v = num(el('aV').value); if (!v) { el('aV').focus(); toast('Write the discount first'); return; } fill(el('aK').value, String(v)); };
+  el('aNo').onclick = function () { fill('rs', ''); };
+  all();
   el('sGo').onclick = function () {
-    var ps = picked(), w = el('sW').value.trim(), items = []; el('sE').textContent = '';
-    ps.forEach(function (p) { p.v.forEach(function (v) { if (!v.no) items.push({ vid: v.vid, was: v.price, now: v.sale }); }); });
-    if (!items.length) { el('sE').textContent = 'Choose at least one product'; return; } if (w.length < 5) { el('sE').textContent = 'Write the reason (at least 5 letters)'; return; }
-    askPin({ title: 'Approve ' + e.title + '?', text: ps.length + (ps.length === 1 ? ' product' : ' products') + ' · ' + e.pct + '% lower · ' + saleSpan(e), go: 'Approve', call: function (p) { return ['appSaleApprove', [TOKEN, { id: e.id, from: e.from, to: e.to, pct: e.pct, items: items, why: w }, p]]; },
-      done: function (r) { toast(r.on ? 'Approved' : 'Approved. Sale prices are still switched off'); openSales(); } });
+    var r = sums(), w = el('sW').value.trim(), m = r.bad || (!r.items.length ? 'Write a discount on at least one product' : w.length < 5 ? 'Write the reason (at least 5 letters)' : ''); el('sE').textContent = m; if (m) return;
+    askPin({ title: 'Approve ' + e.title + '?', text: r.n + (r.n === 1 ? ' product' : ' products') + ' · ' + (d.own && !d.own.from ? 'starts within about 10 minutes, to ' + when(e.to) : saleSpan(e)) + (r.loss ? ' · ' + r.loss + ' at a loss' : ''), go: 'Approve', call: function (p) { return ['appSaleApprove', [TOKEN, { id: e.id, title: e.title, from: d.own ? d.own.from : e.from, to: e.to, pct: e.pct, items: r.items, why: w }, p]]; },
+      done: function (x) { toast(x.on ? 'Approved' : 'Approved. Sale prices are still switched off'); openSales(); } });
   };
 }
 
