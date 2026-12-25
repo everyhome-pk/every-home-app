@@ -2722,8 +2722,10 @@ function todayRunCard(d) {
     var x = R[p], open = TD_RUN[p];
     if (x.none) return '<div class="td-run"><div class="td-rh"><b>' + p + '</b><span>Not available</span></div><p class="mnote">ORDI could not read this just now.</p></div>';
     var kind = [x.cbo ? n(x.cbo, 'campaign') + ' with campaign budget (CBO)' : '', x.abo ? n(x.abo, 'campaign') + ' with ' + set(p) + ' budgets (ABO)' : ''].filter(Boolean).join('<br>');
-    return '<div class="td-run"><div class="td-rh"><b>' + p + '</b><span class="num">' + (x.camps ? money(x) : 'Nothing is running') + '</span></div>' +
+    return '<div class="td-run"><div class="td-rh"><b>' + p + '</b><span class="num">' + (x.camps ? money(x) : (x.stop || []).length ? 'Not running' : 'Nothing is running') + '</span></div>' +
       (x.camps ? '<p class="mnote"><b style="color:var(--text)">' + n(x.camps, 'campaign') + ' · ' + n(x.sets, set(p)) + '</b><br>' + kind + '</p>' : '') +
+      (x.stop || []).map(function (s) { var t = s.since ? (pkDay(new Date(s.since)) === pkDay(new Date()) ? '' : 'yesterday ') + pkTime(s.since) : ''; // on in the Ads Manager, but no money is spent
+        return '<p class="mnote" style="color:var(--amber)"><b>' + esc(s.n) + '</b><br>' + (s.why === 'balance' ? 'Switched on, but no balance left in ' + esc(s.acc) + (t ? ' · last spend ' + esc(t) : '') : 'Switched on, but no money spent ' + (t ? 'since ' + esc(t) : 'since yesterday') + ' · check ' + esc(s.acc)) + '</p>'; }).join('') +
       (x.idle ? '<p class="mnote">' + n(x.idle, 'campaign') + ' switched on, but no ' + set(p) + ' is running in ' + (x.idle === 1 ? 'it' : 'them') + '</p>' : '') +
       (x.bad.length ? '<p class="mnote" style="color:var(--amber)">Not read, so not counted: ' + esc(x.bad.join(', ')) + '</p>' : '') +
       (open ? x.list.map(function (c) { return '<div class="td-rc"><div class="td-rh"><b>' + esc(c.n) + '</b><span class="num">' + money(c) + '</span></div><small class="mnote">' + (c.on === 'CBO' ? 'Campaign budget (CBO)' : 'Budget on each ' + set(p) + ' (ABO)') + ' · ' + n(c.count, set(p)) + '</small>' +
