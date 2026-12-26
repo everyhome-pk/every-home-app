@@ -5678,33 +5678,15 @@ function sheetCounts(name, reminder, extra) {
   if (extra && extra.n) for (var i = 0; i < extra.n; i++) c[msgKey(name, extra.kind)].push(Date.now());
   return c;
 }
-// The courier page message: 3 short lines (user 2026-11-14: short and simple): who, how many and what kinds, the link.
-// Reminder = only queries without an answer, with how many wait over 24 h.
-var PAGE_SHORT = { proof: 'Proof', stop: 'Stop return', reattempt: 'Reattempt', late: 'Late', check: 'Status check', return: 'Return', claim: 'Claim', retlate: 'Late return' };
-// short and premium (user 2026-11-18): the link card (relay) says how many queries are open and which kinds, so the text
-// carries only the title, the 24 h warning when there is one, the link on its own line and thanks; no relay → the counts
-// stay in the text
-function pageMessage(name, reminder, extra) {
-  if (ndrNew()) { // plain talk, no kinds, no reminder of its own (owner 2026-12-25)
-    var w = courWaiting(name), n = w.wait + ((extra && extra.n) || 0);
-    return name + ', ' + (n ? n + ' parcel' + (n > 1 ? 's' : '') + ' par aap ka jawab chahiye.' + (w.old ? '\n' + w.old + ' parcel' + (w.old > 1 ? 's' : '') + ' ka jawab 24 ghante se nahi aaya.' : '') : 'sab parcels ka jawab mil gaya.') +
-      '\n\n' + courierSheetLink(name, 'reattempt').replace(/#.*$/, '') + '\n\nShukriya, ' + STORE;
-  }
-  // the plain page link, no link card (user 2026-11-24: the card with the big logo looked odd in the group; only the counts)
-  var c = sheetCounts(name, reminder, extra), card = '';
-  var link = courierSheetLink(name, 'reattempt').replace(/#.*$/, '');
-  var total = Object.keys(c).reduce(function (a, k) { return a + c[k].length; }, 0);
-  var old = Object.keys(c).reduce(function (a, k) { return a + c[k].filter(function (ms) { return Date.now() - ms >= 86400000; }).length; }, 0);
-  var parts = PAGE_KINDS.filter(function (t) { return c[t[0]].length; }).map(function (t, i) { return (i + 1) + ') ' + PAGE_SHORT[t[0]] + ': ' + c[t[0]].length; }).join('\n');
-  var head = '*' + STORE + ' → ' + name + (reminder ? ' · Reminder*' : ' · New queries*');
-  if (!total) return head + '\nSab queries ka jawab aa gaya. Shukriya!\n\n' + link;
-  var lines = [head];
-  if (!card) lines.push(total + (total === 1 ? ' query' : ' queries') + (reminder ? ' pending' : '') + '\n' + parts);
-  if (old) lines.push('⚠️ ' + old + (old === 1 ? ' query is' : ' queries are') + ' over 24 hours · please prioritise');
-  return lines.join('\n') + '\n\n' + link + '\n\nShukriya 🙏';
+// The courier page message, the same from every screen (owner's own words 2026-12-26): how many wait, what to do, the link.
+// No kinds, no 24 h line, no separate reminder.
+function pageMessage(name, extra) {
+  var n = courWaiting(name).wait + ((extra && extra.n) || 0), link = courierSheetLink(name, 'reattempt').replace(/#.*$/, '');
+  return name + ' — ' + (n ? n + ' Pending Quer' + (n > 1 ? 'ies' : 'y') + '\nBarah-e-karam neeche diye gaye link mein parcels ke masail hal kar ke update dein.' :
+    'No Pending Queries\nSab parcels ka jawab mil gaya hai. Shukriya.') + '\n\n' + link;
 }
 function sheetMessage(name, reminder, extra) {
-  if (shW(name) === 'page') return pageMessage(name, reminder, extra);
+  if (shW(name) === 'page') return pageMessage(name, extra);
   var c = sheetCounts(name, reminder, extra), today = pkDay(new Date());
   var head = '*' + STORE + ' → ' + name + (reminder ? ' · Reminder' : '') + ' · ' + niceDay(today) + '*';
   var total = Object.keys(c).reduce(function (a, k) { return a + c[k].length; }, 0);
@@ -9205,7 +9187,6 @@ function openLead(at, ask) { // ask = the result whose question is open ('Call l
   at = x.at;
   var open = x.live, ph = leadPhone(x), name = x.name || '', edit = x.state !== 'Ordered', same = el('ldWin') && el('ldWin').getAttribute('data-at') === String(at), y = same ? el('panel').scrollTop : 0;
   var miss = [['name', name], ['city', x.city], ['address', x.address]].filter(function (m) { return !m[1] && (m[0] !== 'address' || d.contact); }).map(function (m) { return m[0]; });
-  var msg = 'Assalam o Alaikum' + (name ? ' ' + name : '') + '! Aap ne ' + (d.store ? d.store + ' par ' : '') + 'order form bhara tha' + (x.items ? ' (' + x.items + ')' : '') + '. Kya hum aap ka order laga dein?';
   var copy = function (label, v) { return '<button type="button" class="ld-c" data-copy="' + esc(v) + '" data-copied="' + label + ' copied" aria-label="Copy ' + label.toLowerCase() + '"' + (v ? '' : ' hidden') + '><i class="ti ti-copy"></i></button>'; };
   var fld = function (k, label, v, attr) { // typed right here; saved when you leave the field
     if (!edit) return '<div class="ld-f"><div><small>' + label + '</small><b' + (v ? '' : ' class="no"') + '>' + esc(v || 'Not filled') + '</b></div>' + copy(label, v) + '</div>';
@@ -9223,7 +9204,7 @@ function openLead(at, ask) { // ask = the result whose question is open ('Call l
     : ask === 'Not interested' ? '<div class="ld-q"><small>Why?</small><div class="ld-res">' + (d.why || []).map(function (w) { return chip('data-why="' + esc(w) + '"', w); }).join('') + '</div></div>' : '';
   el('panel').innerHTML = '<button id="ldBack" data-back hidden></button><h3>Incomplete order</h3><div id="ldWin" data-at="' + at + '"><div id="ldBad" aria-live="polite">' + leadBadHtml(at) + '</div>' +
     '<div class="ld-h"><div><b>' + esc(name || 'No name yet') + '</b><small>' + esc([leadAgo(x), x.from ? 'from ' + x.from : 'source not known'].join(' · ')) + '</small></div>' + (open ? '<span class="' + (miss.length ? 'miss' : 'full') + '">' + (miss.length ? 'Missing: ' + miss.join(', ') : 'All filled') + '</span>' : '') + '</div>' +
-    (d.contact && edit ? '<div class="btns"><a class="btn ton grow" href="tel:+' + esc(x.phone) + '"><i class="ti ti-phone"></i>Call</a><a class="btn ton grow" target="_blank" href="' + esc(waLink(x.phone, msg)) + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a></div>' : '') +
+    (d.contact && edit ? '<div class="btns"><a class="btn ton grow" href="tel:+' + esc(x.phone) + '"><i class="ti ti-phone"></i>Call</a><a class="btn ton grow" target="_blank" href="' + esc(waLink(x.phone, '')) + '"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a></div>' : '') +
     (x.state !== 'Open' ? '<div class="ld-st">' + esc(leadSay(x)) + '</div>' : '') +
     (open ? '<div class="pday"><span>CALL RESULT</span></div><div class="ld-res">' + (d.results || []).map(function (k) { return chip('data-ls="' + esc(k) + '"', k, ask === k); }).join('') + '</div>' + q
       : edit ? '<div class="btns"><button type="button" class="btn grow" id="ldOpen"><i class="ti ti-refresh"></i>Reopen</button></div>' : '') +
