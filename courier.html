@@ -47,6 +47,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 @keyframes in{from{transform:translateX(40px);opacity:0}}@keyframes up{from{transform:translateY(12px);opacity:0}}
 @media (max-width:900px){.ch{position:fixed;left:0;right:0;top:var(--vvt,0);height:var(--vvh,100dvh);z-index:30}.ch.in{animation:in .22s ease-out}.ch.non{display:none}#emo{display:none}}
 @media (min-width:901px){.ls{flex:0 0 400px;border-right:1px solid var(--ln)}.ct0{padding-left:16px}.ct0 .back{display:none}.qa{display:flex;flex-wrap:wrap}.qa span{white-space:nowrap}.cb2{max-width:min(82%,560px)}.sr{max-width:560px}.rw b button{display:inline-grid;opacity:0}.rw:hover b button,.rw b button:focus-visible{opacity:1}.hd{padding-right:12px}}
+.alb{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#FDF1DC;color:#5C3300;border-bottom:1px solid var(--ln)}.alb i{display:grid;flex:none}.alb i svg{width:24px;height:24px}.alb div{flex:1;min-width:0}.alb b{display:block;font-weight:600}.alb span{display:block}.alb button{flex:none;min-height:44px;padding:0 16px;border-radius:8px;background:var(--p);color:var(--onp);font-weight:600}[data-theme=dark] .alb{background:#33240F;color:#F5D9A8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .alb{background:#33240F;color:#F5D9A8}}@media (max-width:480px){.alb{flex-wrap:wrap}.alb button{width:100%}}
 /* Performance */
 .pf{flex:1;overflow-y:auto;padding:8px 16px 32px}.pf>*{max-width:1100px;margin-left:auto;margin-right:auto}
 .n-per{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--sub);margin-bottom:12px}.n-per button{height:44px;display:flex;align-items:center}.n-per button em{font-style:normal;background:var(--gry);color:var(--ink);border-radius:17px;height:34px;padding:0 14px;display:flex;align-items:center;font-weight:500}.n-per button.on em{background:var(--p);color:var(--onp)}
@@ -275,7 +276,7 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
     var c0 = $('cht'), same = DRAWN.sel === SEL, mid = same && c0 && c0.scrollHeight - c0.scrollTop - c0.clientHeight > 80 ? c0.scrollTop : -1;
     ORDER = rows.map(function (r) { return r.id; });
     var empty = FIND || (FIND !== null && CITY) ? '<b>No parcel matches</b>' : TAB === 'w' ? '<b>All answered</b>Thank you. New messages appear here by themselves.' : TAB === 'a' ? 'Your answered parcels appear here.' : 'Finished parcels of the last 14 days appear here.';
-    $('wrap').innerHTML = headHtml() + (FIND !== null ? '<div class="sr"><input id="q" type="search" placeholder="Tracking ID or city" aria-label="Search" value="' + esc(FIND) + '"><select id="city" aria-label="City">' + cityOpts() + '</select></div>' : '') +
+    $('wrap').innerHTML = '<div id="alb">' + alertBar() + '</div>' + headHtml() + (FIND !== null ? '<div class="sr"><input id="q" type="search" placeholder="Tracking ID or city" aria-label="Search" value="' + esc(FIND) + '"><select id="city" aria-label="City">' + cityOpts() + '</select></div>' : '') +
       '<div class="tb" role="tablist">' + [['w', 'Waiting'], ['a', 'Answered'], ['d', 'Done']].map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + ' ' + listOf(t[0]).length + '</button>'; }).join('') + '</div>' +
       (DF && TAB === 'd' ? '<div class="df"><span>' + esc([DF.cat ? resOf({ cat: DF.cat })[1] : '', DF.day ? 'Asked ' + dayName(DF.day) : ''].filter(Boolean).join(', ')) + '</span><button class="ib" type="button" data-dfx aria-label="Show all">' + ic('x') + '</button></div>' : '') +
       '<div class="bd"><div class="ls" id="list">' + (rows.map(rowHtml).join('') || '<div class="no">' + empty + '</div>') + '</div>' + (x ? chatHtml(x, !same) : '<section class="ch non"><div class="no">Choose a parcel</div></section>') + '</div>';
@@ -907,14 +908,15 @@ function vnFile(id, fetchFn, ok, fail) {
   var MENU_AT = 0; document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-menu]') && document.querySelector('.rq-menu')) MENU_AT = Date.now(); }, true);
   function menu(b) {
     if (Date.now() - MENU_AT < 400) return; // the tap that closed it
-    var r = b.getBoundingClientRect(), me = ls(NK), on = alertState() === 'on';
-    rqMenu(r.right - 240, r.bottom, [['', me ? 'Your name: ' + esc(me) : 'Add your name', nameBox]].concat(TEAM ? [] : [['', 'Notifications: ' + (on ? 'on' : 'off'), function () { if (on) { toast('Notifications are on'); return; } sessionStorage.removeItem('cp_not_now_' + C); alertCard(); }]],
+    var r = b.getBoundingClientRect(), me = ls(NK), on = pushOnNow(); // off: the strip on top says it
+    rqMenu(r.right - 240, r.bottom, [['', me ? 'Your name: ' + esc(me) : 'Add your name', nameBox]].concat(TEAM || !on ? [] : [['', 'Alerts: on', function () { toast('Alerts are on, on this ' + HERE); }]],
       [['', 'Performance', function () { VIEW = 'p'; SEL = ''; if (!(history.state && history.state.cp)) history.pushState({ cp: 1 }, ''); render(); }], ['', 'Refresh, updated ' + esc(D.at), function () { load(false); }]]));
     document.querySelector('.rq-menu').style.width = '240px';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button,[data-open],[data-pday]'); if (!t || !D) return;
     if (t.dataset.view) closeSide2();
+    else if (t.dataset.al) alertGo(t.dataset.al);
     else if (t.hasAttribute('data-menu')) menu(t);
     else if (t.hasAttribute('data-find')) { FIND = FIND === null ? '' : null; CITY = ''; render(); if ($('q')) $('q').focus(); }
     else if (t.dataset.tab) { TAB = t.dataset.tab; if (TAB !== 'd') DF = null; var s = SEL && find(SEL); if (s && tabOf(s) !== TAB) SEL = ''; render(); }
@@ -948,9 +950,8 @@ function vnFile(id, fetchFn, ok, fail) {
     var vv = window.visualViewport, fit = function () { if (vv.scale > 1.05) return; var r = document.documentElement.style; r.setProperty('--vvh', Math.round(vv.height) + 'px'); r.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); };
     vv.addEventListener('resize', function () { var c = $('cht'), end = c && c.scrollHeight - c.scrollTop - c.clientHeight < 60; fit(); if (end) c.scrollTop = c.scrollHeight; }); vv.addEventListener('scroll', fit); fit();
   })();
-  // alerts (user 2026-11-26: couriers work mostly on desktops, several people each, not used to settings): a big
-  // "Turn on alerts" card on every open until alerts are on (Not now hides it for this visit); the person's name once;
-  // each device tells the store its state (on / off / blocked / not possible) so the store can call whoever has it off.
+  // alerts (user 2026-11-26: couriers work mostly on desktops, several people each, not used to settings): the strip on top,
+  // the person's name once; each device tells the store its state (on / off / blocked / not possible).
   // Allowed → a real push (page closed too) through the site's service worker + Firebase. Never on our own team's browser.
   var PUSHC = { sdk: 'https://www.gstatic.com/firebasejs/10.12.2/', vapid: 'BGboGpidy4um8pJb6Tdc8WjfPXK3H9R9RBQk1aNmJBczc3NCc26Qr-Zo_TLf35KpWItjruIMQgQYhJvuxXqhapc',
     config: { apiKey: 'AIzaSyCJrbjdiJT7RN28Rp8m3_vAa-j7Zu6_04g', authDomain: 'ordi-2ba43.firebaseapp.com', projectId: 'ordi-2ba43',
@@ -976,50 +977,58 @@ function vnFile(id, fetchFn, ok, fail) {
           var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(PUSHC.config);
           app.messaging().getToken({ vapidKey: PUSHC.vapid, serviceWorkerRegistration: reg }).then(function (t) {
             if (!t) return done(false);
-            ls('cp_push_' + C, t); report('on', t); done(true);
+            ls('cp_push_' + C, t); report('on', t); done(true, reg);
           }, function () { done(false); });
         } catch (e) { done(false); }
       }, function () { done(false); }); }, function () { done(false); });
     }, function () { done(false); });
   }
   var BELL = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
-  function alertCard() {
-    var st = alertState(), old = $('alc'); if (old) old.remove();
-    if (st === 'on' || sessionStorage.getItem('cp_not_now_' + C)) return;
-    var store = (D && D.store) || 'the store', nm = '<label for="aln">Your name</label><input id="aln" maxlength="40" autocomplete="name" placeholder="e.g. Asif" value="' + esc(ls(NK)) + '">';
-    var body = st === 'blocked'
-      ? '<h2>Alerts are blocked</h2><p>This browser was told not to show alerts from this page. Turn them on in 3 steps:</p>' +
-        '<ol><li>Click the <b>lock</b> icon at the left of the address bar.</li><li>Set <b>Notifications</b> to <b>Allow</b>.</li><li>Click the button below.</li></ol>' +
-        '<button class="al-go" id="algo">Done · Reload page</button>'
-      : st === 'unsupported'
-        ? '<h2>Alerts</h2><p>This browser cannot show alerts. On a computer, open this link in <b>Google Chrome</b> or <b>Microsoft Edge</b>. On iPhone: tap <b>Share → Add to Home Screen</b>, then open it from there.</p>' +
-          '<button class="al-go" id="algo">OK</button>'
-        : '<h2>Turn on alerts</h2><p>Get an alert on this ' + (/Android|iPhone|iPad/.test(navigator.userAgent) ? 'phone' : 'computer') + ' when ' + esc(store) + ' sends a message, even when this page is closed.</p>' + nm +
-          '<button class="al-go" id="algo">Turn on alerts</button><small>Keep Windows "Do not disturb" off to see them.</small>';
-    var bg = document.createElement('div'); bg.className = 'al-bg'; bg.id = 'alc';
-    bg.innerHTML = '<div class="al" role="dialog" aria-modal="true" aria-labelledby="alt"><div class="al-ic">' + BELL + '</div>' + body.replace('<h2>', '<h2 id="alt">') +
-      (st === 'unsupported' ? '' : '<button class="al-no" id="alno">Not now</button>') + '</div>';
-    document.body.appendChild(bg);
-    var close = function () { bg.remove(); };
-    if ($('alno')) $('alno').onclick = function () { sessionStorage.setItem('cp_not_now_' + C, '1'); close(); };
-    $('algo').onclick = function () {
-      var n = $('aln'); if (n && n.value.trim()) ls(NK, n.value.trim().slice(0, 40));
-      if (st === 'blocked') { location.reload(); return; }
-      if (st === 'unsupported') { sessionStorage.setItem('cp_not_now_' + C, '1'); close(); return; }
-      var b = $('algo'); b.disabled = true; b.textContent = 'Please click Allow…';
-      try { var A = window.AudioContext || window.webkitAudioContext; if (A && !chime.a) chime.a = new A(); } catch (e) {}
-      Notification.requestPermission().then(function (r) {
-        if (r !== 'granted') { report(r === 'denied' ? 'blocked' : 'off'); alertCard(); return; }
-        b.textContent = 'Turning on…';
-        pushRegister(function (ok) { close(); toast(ok ? 'Alerts are on ✓' : 'Alerts are on for this page while it is open'); if (ok) chime(); });
-      });
+  // the strip on top (owner 2026-12-26: 0 of 12 devices had alerts on; the card that covered the page was closed with "Not now",
+  // and a computer that clicked Turn on got no further). It stays until alerts are really on, one click asks the browser,
+  // every way it can stop says what to do next, and Allow in the address bar is noticed by itself.
+  var AL = ''; // '' · ask = the browser is asking · busy = allowed, being set up · bad = allowed, but no push on this device
+  var PHONE = /Android|iPhone|iPad/.test(navigator.userAgent), HERE = PHONE ? 'phone' : 'computer', TAP = PHONE ? 'Tap' : 'Click';
+  function alertBar() {
+    if (TEAM || !D) return '';
+    var st = alertState(), st2 = esc(D.store), b = function (k, t) { return '<button type="button" data-al="' + k + '">' + t + '</button>'; };
+    var x = st === 'on' ? (AL === 'busy' ? ['Turning on alerts…', 'This takes a few seconds'] : AL === 'bad' ? ['Alerts work only while this page is open', 'The last step did not finish on this ' + HERE, b('on', 'Try again')] : null)
+      : st === 'blocked' ? ['Alerts are blocked in this browser', 'You do not see when ' + st2 + ' writes. 3 steps to allow them', b('how', 'Show me how')]
+      : st === 'unsupported' ? ['This browser cannot show alerts', /iPhone|iPad/.test(navigator.userAgent) ? 'Tap Share, then Add to Home Screen, and open it from there' : 'Open this page in Google Chrome or Microsoft Edge', /iPhone|iPad/.test(navigator.userAgent) ? '' : b('copy', 'Copy link')]
+      : AL === 'ask' ? [TAP + ' Allow in the box at the top', 'No box? ' + TAP + ' the bell or lock icon beside the address, then Allow']
+      : ['Alerts are off on this ' + HERE, 'Turn them on to see at once when ' + st2 + ' writes, even when this page is closed', b('on', 'Turn on alerts')];
+    return x ? '<div class="alb" role="status"><i>' + BELL + '</i><div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>' + (x[2] || '') + '</div>' : '';
+  }
+  function alertDraw(st) { if (st !== undefined) AL = st; if ($('alb')) $('alb').innerHTML = alertBar(); }
+  function alertSetup(mine) { // allowed: the push itself. mine = the person just clicked
+    if (AL === 'busy') return; alertDraw(mine ? 'busy' : '');
+    var over = false, end = function (ok, reg) {
+      if (over) return; over = true; if (!ok) report('off'); alertDraw(ok || pushOnNow() ? '' : 'bad'); if (!ok || !mine) return;
+      chime(); toast('Alerts are on. Nothing on the screen? Turn off "Do not disturb"');
+      try { reg.showNotification(D.store, { body: 'Alerts are on. New messages show like this.', icon: 'ordi-192.png', tag: 'cp-on' }); } catch (e) {} // seen = it works
+      if (!ls(NK)) nameBox();
     };
+    pushRegister(end); setTimeout(function () { end(false); }, 25000); // a blocked network never answers
+  }
+  function alertGo(k) {
+    if (k === 'how') return alertHow();
+    if (k === 'copy') { try { navigator.clipboard.writeText(location.href).then(function () { toast('Link copied. Paste it in Chrome or Edge'); }, function () {}); } catch (e) {} return; }
+    if (alertState() === 'on') return alertSetup(true);
+    alertDraw('ask');
+    Notification.requestPermission().then(function (r) { if (r === 'granted') return alertSetup(true); report(r === 'denied' ? 'blocked' : 'off'); alertDraw(''); }, function () { alertDraw(''); });
+  }
+  function alertHow() {
+    var bg = document.createElement('div'); bg.className = 'al-bg';
+    bg.innerHTML = '<div class="al" role="dialog" aria-modal="true" aria-labelledby="alt"><div class="al-ic">' + BELL + '</div><h2 id="alt">Allow alerts</h2>' +
+      '<ol><li>' + TAP + ' the <b>lock</b> or <b>settings</b> icon beside the address.</li><li>Set <b>Notifications</b> to <b>Allow</b>.</li><li>Come back here, it turns on by itself.</li></ol><button class="al-go" type="button">OK</button></div>';
+    document.body.appendChild(bg); var ok = bg.querySelector('.al-go'); ok.focus(); ok.onclick = function () { bg.remove(); };
   }
   function alertsStart() {
     if (TEAM || alertsStart.done) return; alertsStart.done = true;
     var st = alertState();
-    if (st === 'on') pushRegister(); else report(st);
-    alertCard();
+    if (st === 'on') alertSetup(false); else report(st);
+    // allowed or blocked in the address bar: no reload needed
+    try { navigator.permissions.query({ name: 'notifications' }).then(function (q) { q.onchange = function () { var n = alertState(); if (n === 'on') alertSetup(true); else { report(n); alertDraw(''); } }; }, function () {}); } catch (e) {}
   }
   document.addEventListener('click', function wake() { try { var A = window.AudioContext || window.webkitAudioContext; if (A && !chime.a) chime.a = new A(); } catch (e) {} document.removeEventListener('click', wake, true); }, true);
   window.matchMedia('(min-width:901px)').addEventListener('change', function () { if (D) render(); });
