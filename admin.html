@@ -732,6 +732,7 @@ var KEYS = {
   shopify: { ids: ['shopify'], f: [['Client ID', 't'], ['Client secret', 'p']], hint: 'Shopify Dev Dashboard → the ORDI app → Settings. A new secret must also go to the developer the same day, or a confirmed order is told a few minutes later instead of at once.' },
   metaAds: { ids: ['metaAds'], f: [['Access token', 'p']], hint: 'Meta Business settings → System users → Generate token (ads_read).' },
   tiktokEvents: { ids: ['tiktokEvents'], f: [['Access token', 'p']], hint: 'TikTok Events Manager → the pixel → Settings → Events API → Generate access token. This is not the TikTok Ads login.' },
+  tiktokApp: { ids: ['tiktokApp'], f: [['App ID', 't'], ['Secret', 'p']], hint: 'business-api.tiktok.com → My Apps → your app → Basic Information. TikTok opens next: tick every ad account and confirm.' },
   push: { ids: ['push'], f: [['The whole text of the .json key file', 'a']], hint: 'Firebase → Project settings → Service accounts → Generate new private key. Open the file, copy all of it, paste it here, then delete the file.' }
 };
 function keyHtml(c, now) {
@@ -739,13 +740,13 @@ function keyHtml(c, now) {
   if (!c.key || !(KEYS[c.id] || tt)) return '';
   return '<div style="padding:0 0 12px">' + (c.keys || []).map(function (k) {
     var t = k.name + ': ', w = ago(k.at, now) + ' · ' + k.by, m = { Waiting: ['amber', 'being tried now, up to 5 minutes · ' + w], Done: ['mut', 'changed ' + w], Refused: ['red', k.note + '. The old one stays · ' + w] }[k.state] || ['red', (k.note || 'Not changed') + ' · ' + w];
-    return '<small style="display:block;margin-bottom:6px" class="' + m[0] + '">' + esc(t + m[1]) + '</small>'; }).join('') + (tt ? '<button class="btn sm" type="button" data-act="tiktok">' + (c.until ? 'Connect TikTok again' : 'Connect TikTok') + '</button></div>' : '<button class="btn sm" type="button" data-key="' + c.id + '" data-name="' + esc(c.name) + '">' + (c.state === 'none' ? 'Enter ' : 'Change ') + (c.id === 'traxPortal' ? 'login' : 'key') + '</button></div>');
+    return '<small style="display:block;margin-bottom:6px" class="' + m[0] + '">' + esc(t + m[1]) + '</small>'; }).join('') + (tt ? '<button class="btn sm" type="button" data-act="tiktok">' + (c.until ? 'Connect TikTok again' : 'Connect TikTok') + '</button> <button class="btn sm" type="button" data-key="tiktokApp" data-name="TikTok">Permanent connection</button></div>' : '<button class="btn sm" type="button" data-key="' + c.id + '" data-name="' + esc(c.name) + '">' + (c.state === 'none' ? 'Enter ' : 'Change ') + (c.id === 'traxPortal' ? 'login' : 'key') + '</button></div>');
 }
 /** The owner is back from TikTok's yes / no page with ?code&state (TTBACK, taken out of the address at once). */
 var TTBACK = (function () {
-  var q = new URLSearchParams(location.search); if (!q.get('code') && !q.get('error')) return null;
+  var q = new URLSearchParams(location.search); if (!q.get('code') && !q.get('auth_code') && !q.get('error')) return null;
   history.replaceState(null, '', location.pathname + '#conn');
-  return { code: q.get('code') || '', state: q.get('state') || '' };
+  return { code: q.get('auth_code') || q.get('code') || '', state: q.get('state') || '' };
 })();
 function ttFinish() {
   var f = TTBACK; TTBACK = null; if (!f) return;
@@ -765,21 +766,22 @@ function actHtml(c, d) {
   if (c.id !== 'push' || c.state === 'none') return '';
   return '<div style="padding:0 0 12px">' + askedHtml(d.acts.test, d.now) + askedHtml(d.acts.brief, d.now) + '<div class="acts" style="margin-top:0"><button class="btn sm" type="button" data-act="test">Send me a test</button><button class="btn sm" type="button" data-act="brief">Send the morning brief now</button></div></div>';
 }
+function goTikTok(r) { if (/^https:\/\/business-api\.tiktok\.com\//.test(r.url || '')) location.href = r.url; else toast('TikTok did not open. Try again'); }
 function doAct(b, what) {
   if (what === 'test') { save(b, 'appPanelRun', [TOKEN, 'test'], function () { toast('Comes to your phones within 5 minutes'); openConn(); }); return; }
   if (what === 'hook') { askPin({ title: 'Connect Shopify instant confirmation?', text: 'Shopify then tells ORDI at once when an order is confirmed or cancelled.', go: 'Connect', call: function (p) { return ['appHookConnect', [TOKEN, p]]; }, done: function (r) { toast(r.same ? 'It was already connected. It shows here after the next order' : 'Connected. It shows here after the next order'); openConn(); } }); return; }
   if (what === 'tiktok') { askPin({ title: 'Connect TikTok?', text: 'TikTok opens now. Log in with the account that runs the ads and press Authorize. ORDI only reads the spend; TikTok asks for this again every 30 days.', go: 'Open TikTok',
-    call: function (p) { return ['appTikTokStart', [TOKEN, location.origin + location.pathname, p]]; }, done: function (r) { if (/^https:\/\/business-api\.tiktok\.com\//.test(r.url || '')) location.href = r.url; else toast('TikTok did not open. Try again'); } }); return; }
+    call: function (p) { return ['appTikTokStart', [TOKEN, location.origin + location.pathname, p]]; }, done: goTikTok }); return; }
   var brief = what === 'brief';
   askPin({ title: brief ? 'Send the morning brief now?' : 'Make the courier sheets?', text: brief ? 'Everyone who gets the morning brief gets it once more, within 5 minutes.' : 'One Google sheet for each courier that has none yet.', go: brief ? 'Send' : 'Make', call: function (p) { return ['appPanelRun', [TOKEN, what, p]]; }, done: function () { toast('Asked · within 5 minutes'); openConn(); } });
 }
 function drawKey(id, name) {
-  var K = KEYS[id], what = id === 'traxPortal' ? 'login' : 'key';
-  el('main').innerHTML = backBtn('Connections') + '<section class="card" style="max-width:620px"><h3>' + esc(name) + ' · new ' + what + '</h3><p>' + esc(K.hint) + '</p>' +
+  var K = KEYS[id], what = id === 'traxPortal' ? 'login' : 'key', tta = id === 'tiktokApp';
+  el('main').innerHTML = backBtn('Connections') + '<section class="card" style="max-width:620px"><h3>' + esc(name) + ' · ' + (tta ? 'permanent connection' : 'new ' + what) + '</h3><p>' + esc(K.hint) + '</p>' +
     (K.ids.length > 1 ? '<div class="f"><label for="kAcc">Account</label><select id="kAcc"><option value="0">The account used now</option><option value="1">Old account (its parcels are still on the way)</option></select></div>' : '') +
     K.f.map(function (f, i) { var a = ' id="k' + i + '" autocomplete="' + (f[1] === 'p' ? 'new-password' : 'off') + '" autocapitalize="off" spellcheck="false"'; return '<div class="f"><label for="k' + i + '">' + esc(f[0]) + '</label>' + (f[1] === 'a' ? '<textarea rows="5"' + a + '></textarea>' : '<input type="' + (f[1] === 'p' ? 'password' : 'text') + '" maxlength="2000"' + a + '>') + '</div>'; }).join('') +
     (K.f.some(function (f) { return f[1] === 'p'; }) ? '<label class="tick" style="border:0"><input type="checkbox" id="kSee"><span>Show what I typed</span></label>' : '') +
-    '<div class="see">It is locked on this device before it leaves, then tried at the service. If it works it takes the place of the old one; if not, the old one stays. Nobody can see it again.</div><div class="errl" id="kE" role="alert"></div><button class="btn pri" type="button" id="kGo">Continue</button></section>';
+    '<div class="see">' + (tta ? 'The Secret is locked on this device, used once and not kept. ORDI only reads. The connection you have now stays until the new one has been tried.' : 'It is locked on this device before it leaves, then tried at the service. If it works it takes the place of the old one; if not, the old one stays. Nobody can see it again.') + '</div><div class="errl" id="kE" role="alert"></div><button class="btn pri" type="button" id="kGo">Continue</button></section>';
   scrollTo(0, 0); el('bk').onclick = openConn;
   if (el('kSee')) el('kSee').onchange = function () { K.f.forEach(function (f, i) { if (f[1] === 'p') el('k' + i).type = el('kSee').checked ? 'text' : 'password'; }); };
   el('kGo').onclick = function () {
@@ -787,9 +789,13 @@ function drawKey(id, name) {
     var v = K.f.map(function (f, i) { return f[0] === 'Password' ? el('k' + i).value : el('k' + i).value.trim(); }), i = v.findIndex(function (x) { return !x.trim(); });
     if (i !== -1) { el('kE').textContent = 'Enter the ' + (id === 'push' ? 'key' : K.f[i][0]); el('k' + i).focus(); return; }
     if (id === 'push' && !/"private_key"/.test(v[0])) { el('kE').textContent = 'This is not the whole text of the key file'; return; }
+    if (tta && !/^\d{8,25}$/.test(v[0])) { el('kE').textContent = 'The App ID is only digits'; return; }
     if (!window.crypto || !crypto.subtle) { el('kE').textContent = 'This browser cannot lock a key. Use a newer one'; return; }
     el('kE').textContent = '';
     var kid = K.ids[el('kAcc') ? Number(el('kAcc').value) : 0], own = ['trax', 'leopards', 'shopify'].indexOf(id) !== -1;
+    if (tta) { askPin({ title: 'Open TikTok?', text: 'Tick every ad account there and confirm. Both owners get a notification.', go: 'Open TikTok', call: function (p) {
+      return new Promise(function (ok, no) { google.script.run.withSuccessHandler(ok).withFailureHandler(no).appKeyBox(TOKEN); }).then(function (k) { return lockKey(k.app, kid, JSON.stringify(v)); }).then(function (b) { return ['appTikTokAppStart', [TOKEN, { page: location.origin + location.pathname, box: b }, p]]; });
+    }, done: goTikTok }); return; }
     askPin({ title: 'Use this new ' + what + ' for ' + name + '?', text: 'Both owners get a notification. The key itself is never in it.', go: 'Use it', call: function (p) {
       return new Promise(function (ok, no) { google.script.run.withSuccessHandler(ok).withFailureHandler(no).appKeyBox(TOKEN); }).then(function (k) {
         var t = JSON.stringify(v); return Promise.all([lockKey(k.w1, kid, t), own ? lockKey(k.app, kid, t) : '']); }).then(function (b) { return ['appKeySave', [TOKEN, { id: kid, box: b[0], own: b[1] }, p]]; });
