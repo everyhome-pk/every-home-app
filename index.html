@@ -4552,13 +4552,15 @@ function nxDays(a, b) { return Math.round((Date.parse(pkDay(new Date(b))) - Date
 function nxWhen(n) { return n <= 0 ? 'the same day' : n === 1 ? 'the next day' : 'in ' + n + ' days'; }
 function nxShort(t) { t = String(t || '').trim(); return t.length > 26 ? t.slice(0, 24).trim() + '…' : t; }
 function nxFailWhy(x) { var w = niceReason(x.why).replace(/^courier says /i, ''); return w ? w.charAt(0).toLowerCase() + w.slice(1) : ''; }
+// out = no failed try written, but the rider went out again and it was turned back with a reason (owner 2026-12-26)
+function nxAgain(x) { return x.tried ? 'Tried again' : 'Went out again'; }
 // one sentence per finished case
 function nxDoneLine(x) {
   var ok = x.final === 'DELIVERED', back = x.final === 'RTO_INITIATED' ? 'coming back' : 'returned';
   if (!x.ask) return ok ? 'Delivered, courier not asked' : (back === 'returned' ? 'Returned' : 'Coming back') + ', courier not asked';
   if (ok) return 'Asked, delivered ' + nxWhen(nxDays(x.ask.at, x.end));
   if (x.broke) return 'Said "' + nxShort(x.said.t) + '", no new try, ' + back;
-  if (x.tried) return 'Tried again' + (nxFailWhy(x) ? ', ' + nxFailWhy(x) : '') + ', ' + back;
+  if (x.tried || x.out) return nxAgain(x) + (nxFailWhy(x) ? ', ' + nxFailWhy(x) : '') + ', ' + back;
   return (x.said ? 'Answered, no new try, ' : 'Never answered, ') + back;
 }
 // the closed cases to show: the 30-day list, and what closed today after it was made
@@ -6611,7 +6613,7 @@ function nxResult(x) {
     add('We asked', (NX_ASK[x.ask.k] || NX_ASK.reattempt) + (x.asks > 1 ? ' (' + x.asks + ' times)' : '') + (x.ask.w ? ': ' + x.ask.w : ''), x.ask.at);
     if (x.said) add(cour + ' said', '"' + x.said.t + '"', x.said.at); else add(cour + ' said', 'No answer');
   } else add('We asked', 'Nothing');
-  add('Result', ok ? 'Delivered' + (x.why ? ' after another failed try' : '') : (x.ask ? x.tried ? 'Tried again' + (nxFailWhy(x) ? ', ' + nxFailWhy(x) : '') + '. ' : 'No new try. ' : '') + (st === 'Returned' ? 'Returned to us' : 'On its way back'), x.end);
+  add('Result', ok ? 'Delivered' + (x.why ? ' after another failed try' : '') : (x.ask ? x.tried || x.out ? nxAgain(x) + (nxFailWhy(x) ? ', ' + nxFailWhy(x) : '') + '. ' : 'No new try. ' : '') + (st === 'Returned' ? 'Returned to us' : 'On its way back'), x.end);
   return '<div class="nx-res"><h2 class="nx-is-' + (ok ? 'green' : x.broke ? 'red' : 'grey') + '">' + st + (x.broke ? ', promise not kept' : '') + '</h2><dl>' + r.join('') + '</dl></div>';
 }
 function openDone(cn) {
