@@ -988,7 +988,7 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 .nx-h{margin:0;padding:24px 16px 8px;font-size:14px;line-height:20px;font-weight:600;color:var(--nx-ink)}.nx-h-broke,.nx-h-asks,.nx-h-noact,.nx-h-noreply{color:var(--nx-red)}.nx-h-stop,.nx-h-back,.nx-h-replied{color:var(--nx-amb)}
 .nx .nx-r .wa-in{align-items:center;gap:0;min-height:96px;padding:8px 4px 8px 16px;background:var(--card) !important}.nx .nx-r:hover .wa-in{filter:none}.nx-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nx-1,.nx-2{display:flex;align-items:center}.nx-1 .num,.nx-2 b{margin-left:auto;padding-left:8px;flex:none;font-weight:600}.nx-1 .num{font-size:14px}.nx-2{color:var(--nx-2)}.nx-2 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-2 b,.nx-old{color:var(--nx-red);font-weight:600}
-.nx-3{color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-3.nx-call,.nx-t .k-w .nx-call{color:var(--nx-p);font-weight:500}.nx-draft{color:var(--nx-red) !important}.nx-4{display:flex;align-items:center;gap:8px}.nx-4 .nx-3{flex:1;min-width:0}.nx-un{color:var(--nx-ink) !important;font-weight:600}.nx-2 b.nx-at{color:var(--nx-3);font-weight:400}.nx-2 b.nx-at.on{color:var(--nx-p);font-weight:600}
+.nx-3{color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-3.nx-call,.nx-t .k-w .nx-call{color:var(--nx-p);font-weight:500}.nx-draft{color:var(--nx-red) !important}.nx-nx{color:var(--nx-p);font-weight:500;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-nx i{font-size:14px;margin-right:4px;vertical-align:-1px}.nx-stp{display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--nx-ln)}.nx-stp p{flex:1;min-width:0;margin:0}.nx-stp span{display:block;font-size:12px;line-height:16px;color:var(--nx-3)}.nx-stp b{display:block;font-size:14px;line-height:20px;font-weight:600;color:var(--nx-ink)}.nx-stp button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--nx-p);color:#fff;font:600 14px/20px inherit;font-family:inherit;cursor:pointer}[data-mode="dark"] .nx-stp button{color:#0B1A18}.nx-4{display:flex;align-items:center;gap:8px}.nx-4 .nx-3{flex:1;min-width:0}.nx-un{color:var(--nx-ink) !important;font-weight:600}.nx-2 b.nx-at{color:var(--nx-3);font-weight:400}.nx-2 b.nx-at.on{color:var(--nx-p);font-weight:600}
 .nx-n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--nx-p);color:#fff;font-size:12px;line-height:20px;font-weight:600}.k-s .nx-n{margin-left:6px;vertical-align:top;margin-top:2px}.k-s .nx-tag{max-width:calc(100% - 28px)}[data-mode="dark"] .nx-n{color:#0C2321}
 .nx-ref{padding:0;border:0;background:none;color:inherit;font-size:16px;line-height:24px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}.nx-dot{flex:none;display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:4px;background:var(--nx-p)}
 a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;color:var(--nx-p);font-size:22px;text-decoration:none}.nx-r>.wa-in>.nx-m:last-child{margin-right:12px}
@@ -1009,9 +1009,9 @@ a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width
   .nx-tag{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:24px;padding:0 8px;border-radius:12px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.nx-tag::before{content:"";flex:none;width:6px;height:6px;border-radius:3px;background:currentColor}
   .tn-red{color:var(--nx-red);background:var(--nx-redb)}.tn-amber{color:var(--nx-amb);background:var(--nx-ambb)}.tn-grey{color:var(--nx-3);background:var(--nx-gry)}.tn-green{color:var(--nx-grn);background:var(--nx-grnb)}
   .nx-foot{padding:8px 24px;background:var(--nx-hd)}.nx-tot{display:block;margin-left:auto}
-  .nx-cy{display:none}
+  .nx-cy{display:none}.nx-t .k-w:has(.nx-nx){padding-top:7px;padding-bottom:7px;line-height:20px}
   .nx-td .k-w{width:auto}.nx-td .k-s{width:120px}.nx-t .nx-tg,.nx-t .nx-tg:hover>*{cursor:default;background:none}.nx-t .nx-tg th{overflow:visible;border-bottom:0;height:44px;padding-top:10px;font-weight:600}
-  @container (max-width:1230px){.k-h,.k-c{display:none}}
+  @container (max-width:1230px){.k-h,.k-c{display:none}.nx-t:not(.nx-td) .k-u,.nx-t:not(.nx-td) .k-y{display:none}.nx-t:not(.nx-td) .nx-cy{display:inline}}
   @container (max-width:1020px){.k-u,.k-n,.k-y{display:none}.nx-cy{display:inline}}
   @container (max-width:760px){.k-a,.k-p{display:none}.k-s{width:150px}}
   body:has(#tab-ndr.nx:not([hidden])) .wrap,body:has(#tab-ndr.nx:not([hidden])) .top{max-width:1480px}
@@ -4585,7 +4585,49 @@ function nxRow(c, due) {
     sub: bad ? 'Not saved, open and send again' : by ? by.by.split(' ')[0] + ' is calling' : dr ? 'Draft: ' + dr : sub || (pl[0] === 'call' ? why : st), note: bad ? 'fail' : by ? 'call' : dr ? 'draft' : '',
     tries: c.attempts || 0, hours: c.returning ? 0 : c.hours || 0, old: old, due: d, prepaid: !d && due[c.cn] != null, name: cleanName(c.name), city: shortCity(c.city),
     own: String(c.handler || '').split(' ')[0], phone: c.phone || '', fresh: !c.returning && !un && isNewCase(c), closed: false,
-    un: un, rep: rep, time: rep ? waTime(rep) : '', msg: rep ? sub : '' }; // like a chat list: their words, the time, how many are new
+    un: un, rep: rep, time: rep ? waTime(rep) : '', msg: rep ? sub : '',
+    next: (pl[0] === 'call' || pl[0] === 'courier') && !bad && !by && !dr && can('ndr.work') ? nxStep(c) : '' }; // like a chat list: their words, the time, how many are new
+}
+// ---------- the next step of a case in plain words (owner 2026-12-26): a new person knows what to do without asking ----------
+// written on the list only where the work is ours (To call, Courier); in Waiting the open chat says when it comes back
+var NX_ASKC = { norefuse: 'ask if they really refused it', home: 'ask which day somebody is home', area: 'ask when the place is open', addr: 'ask for a landmark near the house', nocall: 'ask for a second phone number', never: 'ask if the rider came' };
+var NX_ASKW = [[/CASH|AMOUNT|MONEY/, 'ask which day the cash is ready'], [/CONSIGNEE'?S REQUEST|FUTURE|RESCHEDUL/, 'ask which day to deliver'], [/SELF COLLECTION|NON.?SERVICE|OUT OF (AREA|ZONE)/, 'ask if they can collect it from the office']];
+function nxCallFor(c) {
+  var w = c.reason || c.courierStatus, r = reasonRule(w), u = String(w || '').toUpperCase(), x = NX_ASKW.filter(function (y) { return y[0].test(u); })[0];
+  return (r && NX_ASKC[r[2]]) || (x && x[1]) || 'ask if they still want it';
+}
+function nxLateFor(c) {
+  var t = String(c.type || ''), co = c.courier || 'the courier';
+  return /not picked/i.test(t) ? 'Check it was handed over, then ask ' + co : /with rider/i.test(t) ? 'Ask ' + co + ' if it was delivered' : /no rider/i.test(t) ? 'Ask ' + co + ' to send a rider' : /origin/i.test(t) ? 'Ask ' + co + ' to send it on' : 'Ask ' + co + ' where it is';
+}
+function nxReplyFor(c) {
+  var t = ticketOf(c), k = nxTalk(c), co = c.courier || 'the courier', w = k && k.ms ? k.t : t ? [t.status, t.reply].filter(Boolean).join(' ') : '';
+  if (k && k.ms && c.lastCallMs > k.ms) return 'Tell ' + co + ' what the customer said';
+  if (/voice message/i.test(w)) return 'Listen to it, then answer ' + co;
+  if (/addres|\bpata\b/i.test(w)) return 'Call for the right address, then send it to ' + co;
+  if (/refus|mana kar/i.test(w)) return 'Call, ask if they really refused it';
+  if (/phone nahi|call nahi utha|not respond|number (band|off)|no answer/i.test(w)) return 'Call, ask for a second phone number';
+  return 'Read it, then answer ' + co;
+}
+function nxStep(c) {
+  var pl = nxPlace(c), g = pl[1], t = ticketOf(c), co = c.courier || 'the courier';
+  if (pl[0] === 'call') return g === 'stop' ? 'Call now, ask if they still want it' : g === 'new' ? 'Call, ' + nxCallFor(c) :
+    c.sent === 'Attempt failed' ? 'Call again, the new try failed too' : c.callBack ? 'Call now, it is the call back time' : 'Call again, there was no answer';
+  if (pl[0] === 'courier') return g === 'asks' ? (c.scan && c.lastCallMs > c.scan.ms ? '' : 'Call the customer, then ') + (c.scan && c.lastCallMs > c.scan.ms ? 'Tell ' : 'tell ') + co + ': deliver or return' :
+    g === 'replied' ? nxReplyFor(c) : g === 'broke' ? (pageOnly() && ((N.data.couriers || {})[c.courier] || {}).page ? 'Send the ready message to ' + co : 'Ask ' + co + ' again') :
+    g === 'noact' ? 'Ask ' + co + ' which day it goes out' : g === 'noreply' ? (/Escalated/.test((t && t.result) || '') ? 'Call your contact at ' + co : 'Remind ' + co + ' on WhatsApp') : nxLateFor(c);
+  if (pl[0] === 'ret') return 'Nothing to do now. Scan it in Returns when it arrives';
+  if (pl[0] !== 'wait' || g === 'promise') return ''; // a promise has its own line in the chat
+  if (g === 'return') return 'Nothing to do now. It comes back by itself';
+  if (g === 'ready') return pageOnly() ? 'Nothing to do now. It goes to ' + co + ' by itself' : 'Send the list to ' + co;
+  if (g === 'later' || g === 'wait') return 'Nothing to do now. ' + (c.callBack ? 'Call again ' + cbAt(c.callBack) : c.lastCallMs ? 'Call again ' + pkTime(c.lastCallMs + CALL_AGAIN_HOURS * 3600000) : 'It comes back to To call');
+  return 'Nothing to do now. If ' + co + ' does not answer in 24 hours, it comes back to you';
+}
+// in the open chat, under the customer; asking about a late parcel is one tap right there
+function nxStepDraw() {
+  var h = el('nxStep'), c = h && N.openCn && ndrCaseOf(N.openCn), w = c && can('ndr.work') && !NX_FAIL[c.cn] ? nxStep(c) : ''; if (!h) return;
+  var a = w && nxPlace(c)[1] === 'late' ? waActions(c).filter(function (x) { return x[0] === 'late'; })[0] : null;
+  nxPut('nxStep', !w ? '' : '<div class="nx-stp"><p><span>Next step</span><b>' + esc(w) + '</b></p>' + (a ? '<button type="button" data-waa="late" data-wav="' + esc(a[1]) + '" data-wacn2="' + esc(c.cn) + '">Ask ' + esc(c.courier) + '</button>' : '') + '</div>');
 }
 function nxClosedRow(x) {
   var ok = x.final === 'DELIVERED', st = ok ? 'Delivered' : x.final === 'RTO_DELIVERED' ? 'Returned' : /^RTO/.test(x.final) ? 'Returning' : x.final || 'Closed';
@@ -4658,13 +4700,14 @@ function nxNum(r) { return r.un ? '<span class="nx-n num" role="img" aria-label=
 // a late parcel is the courier's to trace: calling the customer does nothing (owner 2026-11-15)
 function nxCall(r) { return r.phone && !(r.tab === 'courier' && r.group === 'late') ? '<a class="nx-call" data-call="' + esc(r.cn) + '" href="' + telHref(r.phone) + '" aria-label="Call ' + esc(r.name || r.ref) + '"><i class="ti ti-phone"></i></a>' : ''; }
 function nxAttr(r, cls) { return ' class="' + cls + (r.closed ? '' : ' wa-r') + (N.openCn === r.cn ? ' nx-sel' : '') + '" ' + (r.closed ? 'data-nxd' : 'data-wacn') + '="' + esc(r.cn) + '"'; }
+function nxNextP(r) { return r.next ? '<div class="nx-nx"><i class="ti ti-arrow-right" aria-hidden="true"></i><span class="vh">Next step: </span>' + esc(r.next) + '</div>' : ''; }
 function nxPhoneRow(r) {
   return '<div' + nxAttr(r, 'nx-r') + '>' + (r.closed ? '' : '<div class="wa-sw"><i class="ti ti-phone"></i></div>') + '<div class="wa-in"><div class="nx-m">' +
     '<div class="nx-1"><button type="button" class="nx-ref">' + esc(r.ref) + '</button>' + nxDot(r) + '<span class="num">' + nxMoney(r) + '</span></div>' +
     '<div class="nx-2"><span>' + esc(r.cour + ' ' + r.cn + (r.closed && r.city ? ', ' + r.city : '')) + '</span>' + (r.time ? '<b class="num nx-at' + (r.un ? ' on' : '') + '">' + esc(r.time) + '</b>' : r.old ? '<b class="num">' + nxAge(r) + '</b>' : '') + '</div>' +
-    '<div class="nx-4"><div class="nx-3' + (r.un ? ' nx-un' : '') + (r.note ? ' nx-' + r.note : r.closed && /red|green/.test(r.tone) ? ' nx-is-' + r.tone : '') + '">' + esc((r.closed ? [r.sub] : [r.sub, r.msg ? '' : r.city]).filter(Boolean).join(', ')) + '</div>' + nxNum(r) + '</div></div>' + nxCall(r) + '</div></div>';
+    '<div class="nx-4"><div class="nx-3' + (r.un ? ' nx-un' : '') + (r.note ? ' nx-' + r.note : r.closed && /red|green/.test(r.tone) ? ' nx-is-' + r.tone : '') + '">' + esc((r.closed ? [r.sub] : [r.sub, r.msg ? '' : r.city]).filter(Boolean).join(', ')) + '</div>' + nxNum(r) + '</div>' + nxNextP(r) + '</div>' + nxCall(r) + '</div></div>';
 }
-var NX_COLS = [['o', 'Order'], ['t', 'Tracking'], ['c', 'Courier'], ['w', 'Reason'], ['n', 'Tries'], ['a', 'Open for'], ['s', 'Status'], ['m', 'COD'], ['u', 'Customer'], ['y', 'City'], ['h', 'Handled by'], ['p', 'Call']];
+var NX_COLS = [['o', 'Order'], ['t', 'Tracking'], ['c', 'Courier'], ['w', 'Reason, next step'], ['n', 'Tries'], ['a', 'Open for'], ['s', 'Status'], ['m', 'COD'], ['u', 'Customer'], ['y', 'City'], ['h', 'Handled by'], ['p', 'Call']];
 // computer: the wide table only while no case is open; beside an open one the list is a column of phone rows
 var NX_SIDE = false;
 function nxWide() { return DESK.matches && !NX_SIDE; }
@@ -4686,7 +4729,7 @@ var NX_DCOLS = [['o', 'Order'], ['t', 'Tracking'], ['c', 'Courier'], ['w', 'What
 function nxTable(rows, done) {
   var cols = done ? NX_DCOLS : NX_COLS, grp = '';
   return '<table class="nx-t' + (done ? ' nx-td' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th scope="col" class="k-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
-    var td = { t: esc(r.cn), c: esc(r.cour), w: (r.note ? '<span class="nx-' + r.note + '">' + esc(r.sub) + '</span>' : r.msg ? '<span class="nx-ms' + (r.un ? ' nx-un' : '') + '">' + esc(r.msg) + '</span>' : esc(r.why)) + (r.city ? '<span class="nx-cy">, ' + esc(r.city) + '</span>' : ''), n: r.tries || '', a: nxAge(r), m: nxMoney(r), u: esc(r.name), y: esc(r.city), h: esc(r.own), p: nxCall(r),
+    var td = { t: esc(r.cn), c: esc(r.cour), w: (r.note ? '<span class="nx-' + r.note + '">' + esc(r.sub) + '</span>' : r.msg ? '<span class="nx-ms' + (r.un ? ' nx-un' : '') + '">' + esc(r.msg) + '</span>' : esc(r.why)) + (r.city ? '<span class="nx-cy">, ' + esc(r.city) + '</span>' : '') + nxNextP(r), n: r.tries || '', a: nxAge(r), m: nxMoney(r), u: esc(r.name), y: esc(r.city), h: esc(r.own), p: nxCall(r),
       s: r.st ? '<span class="nx-tag tn-' + r.tone + '">' + esc(r.rep ? 'Replied ' + r.time : r.st) + '</span>' + nxNum(r) : '' };
     var day = done && r.group !== grp ? '<tr class="nx-tg"><th colspan="2" scope="rowgroup">' + NX_GH.done.filter(function (g) { return g[0] === r.group; }).map(function (g) { return g[1]; }).join('') + '</th></tr>' : ''; grp = r.group;
     return day + '<tr' + nxAttr(r, 'nx-tr') + '>' + cols.map(function (c) { var k = c[0];
@@ -4739,6 +4782,7 @@ function renderNdrNew() {
     (tot && !dn ? '<span class="nx-tot num">Total COD ' + rs(tot) + '</span>' : '') + '</div>';
   nxPut('nlist', html);
   if (N.openCn && el('nxPr') && !NX_PRO) nxPrDraw();
+  if (N.openCn) nxStepDraw();
 }
 // the parts only the new list has are shown or hidden here, so the switch works at once, both ways
 function ndrShell() {
@@ -6631,9 +6675,9 @@ function openChat(cn) {
   var acts = waActions(c).filter(function (x) { return x[0] !== 'rec'; });
   var actBar = acts.length ? '<div class="wa-acts">' + acts.map(function (x) { return '<button type="button" class="btn mini" data-waa="' + x[0] + '" data-wav="' + esc(x[1]) + '" data-wacn2="' + esc(cn) + '"><i class="ti ti-' + x[2] + '"></i>' + esc(x[3]) + '</button>'; }).join('') + '</div>' : '';
   var subD = [c.ref, shortCity(c.city), c.attempts ? 'Attempt ' + c.attempts + ' of ' + ndrMax() : ''].filter(Boolean).join(' · '); // tries in the header, not on the card (nothing twice)
-  openPage({ cls: 'wa-pg' + (nx ? ' nx-pg' : ''), av: nx ? '' : waInit(c.name), title: ttl, sub: subD, tag: tag, body: (nx ? '<div class="nx-top"><div id="nxFail" role="alert"></div><aside id="pcard" class="pcd"></aside><div id="nxPr"></div>' + actBar + '</div><div>' : actBar + '<div class="wag"><aside id="pcard" class="pcd"></aside>') + '<div id="chBox">' + skList(5) + '</div>' + (nx ? '<div class="nx-nw"><button type="button" id="nxNew" hidden></button></div>' : '') + '</div>', bar: bar });
+  openPage({ cls: 'wa-pg' + (nx ? ' nx-pg' : ''), av: nx ? '' : waInit(c.name), title: ttl, sub: subD, tag: tag, body: (nx ? '<div class="nx-top"><div id="nxFail" role="alert"></div><aside id="pcard" class="pcd"></aside><div id="nxStep"></div><div id="nxPr"></div></div><div>' : actBar + '<div class="wag"><aside id="pcard" class="pcd"></aside>') + '<div id="chBox">' + skList(5) + '</div>' + (nx ? '<div class="nx-nw"><button type="button" id="nxNew" hidden></button></div>' : '') + '</div>', bar: bar });
   if (nx) { el('nxNew').onclick = function () { nxDown(true); }; el('pgBody').onscroll = function () { if (el('nxNew') && !el('nxNew').hidden && nxAtEnd()) nxNewMsg(0); }; }
-  pcardDraw(c); if (nx) { NX_PRO = ''; nxPrDraw(); nxFailDraw(); nxMark(cn); }
+  pcardDraw(c); if (nx) { NX_PRO = ''; nxPrDraw(); nxStepDraw(); nxFailDraw(); nxMark(cn); }
   if (can('ndr.work')) waCompose(cn, '', true);
   // line 1 = where the parcel is now (the courier's latest scan), line 2 = order · city · tries; tap the name = parcel page with its tracking
   var sw = c.scan ? scanWords(c.scan) : '', bad = c.scan && /DELIVERY_ATTEMPTED|RTO_INITIATED/.test(c.scan.norm);
