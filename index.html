@@ -988,7 +988,8 @@ button,a,.chip,.tile,.act,.li,.opt,[data-go]{touch-action:manipulation}
 .nx-h{margin:0;padding:24px 16px 8px;font-size:14px;line-height:20px;font-weight:600;color:var(--nx-ink)}.nx-h-broke,.nx-h-asks,.nx-h-noact,.nx-h-noreply{color:var(--nx-red)}.nx-h-stop,.nx-h-back,.nx-h-replied{color:var(--nx-amb)}
 .nx .nx-r .wa-in{align-items:center;gap:0;min-height:96px;padding:8px 4px 8px 16px;background:var(--card) !important}.nx .nx-r:hover .wa-in{filter:none}.nx-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nx-1,.nx-2{display:flex;align-items:center}.nx-1 .num,.nx-2 b{margin-left:auto;padding-left:8px;flex:none;font-weight:600}.nx-1 .num{font-size:14px}.nx-2{color:var(--nx-2)}.nx-2 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-2 b,.nx-old{color:var(--nx-red);font-weight:600}
-.nx-3{color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-3.nx-call,.nx-t .k-w .nx-call{color:var(--nx-p);font-weight:500}.nx-draft{color:var(--nx-red) !important}
+.nx-3{color:var(--nx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-3.nx-call,.nx-t .k-w .nx-call{color:var(--nx-p);font-weight:500}.nx-draft{color:var(--nx-red) !important}.nx-4{display:flex;align-items:center;gap:8px}.nx-4 .nx-3{flex:1;min-width:0}.nx-un{color:var(--nx-ink) !important;font-weight:600}.nx-2 b.nx-at{color:var(--nx-3);font-weight:400}.nx-2 b.nx-at.on{color:var(--nx-p);font-weight:600}
+.nx-n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--nx-p);color:#fff;font-size:12px;line-height:20px;font-weight:600}.k-s .nx-n{margin-left:6px;vertical-align:top;margin-top:2px}.k-s .nx-tag{max-width:calc(100% - 28px)}[data-mode="dark"] .nx-n{color:#0C2321}
 .nx-ref{padding:0;border:0;background:none;color:inherit;font-size:16px;line-height:24px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}.nx-dot{flex:none;display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:4px;background:var(--nx-p)}
 a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;color:var(--nx-p);font-size:22px;text-decoration:none}.nx-r>.wa-in>.nx-m:last-child{margin-right:12px}
 .nx-none{padding:64px 24px;text-align:center;font-size:16px;line-height:24px;color:var(--nx-3)}.nx-none p{margin:0 0 16px}.nx-none button{height:44px;padding:0 16px;border:1px solid var(--nx-bd);border-radius:8px;background:none;color:var(--nx-p);font-size:14px;font-weight:600;cursor:pointer}
@@ -3799,13 +3800,13 @@ function noActTicket(t) { return !!t && /^🔁/.test(String(t.result || '')); }
 var badgeSeenNew = 0;
 function updateBadge() {
   var b = el('badge'); if (!N.data || !N.data.cases) return;
-  var todo = N.data.cases.filter(ndrNew() ? function (c) { return nxPlace(c)[0] === 'call'; } : ndrCounts).length, // new list: the same number as its To call tab
+  var nw = ndrNew(), rep = nw ? N.data.cases.concat(N.data.returning || []).filter(nxNeeds).length : 0, call = N.data.cases.filter(nw ? function (c) { return nxPlace(c)[0] === 'call' && !nxNeeds(c); } : ndrCounts).length, todo = call + rep, // new list: To call + the courier's new messages and questions
     fresh = curTab === 'ndr' ? 0 : newCases().length;
   // the number is always "to do"; new cases make it pop once
   if (fresh > badgeSeenNew) { b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); }
   badgeSeenNew = fresh;
   b.textContent = todo > 99 ? '99+' : String(todo); b.style.display = todo ? '' : 'none';
-  b.title = todo + ' to call' + (fresh ? ' · ' + fresh + ' new' : '');
+  b.title = call + ' to call' + (rep ? ' · ' + rep + ' from the courier' : '') + (fresh ? ' · ' + fresh + ' new' : '');
   // installed app: the same number on the phone's app icon
   try { if (navigator.setAppBadge) { if (todo && can('ndr.view')) navigator.setAppBadge(todo); else navigator.clearAppBadge(); } } catch (e) {}
 }
@@ -3814,7 +3815,9 @@ function loadNdr(fresh) {
     // sound / pill only for a parcel that was not on the NDR list at all before (user 2026-10-27: a case leaving the list
     // or an old case changing its type, e.g. attempt → return started, must not ring)
     var before = N.data && N.data.cases ? N.data.cases.map(function (c) { return c.cn; }) : null;
+    var tk0 = (N.data && N.data.talk) || null;
     N.data = nxKeep(d); snap('ndr', d);
+    if (tk0 && ndrNew()) nxRing(tk0);
     var fr = newCases();
     var added = before ? fr.filter(function (c) { return before.indexOf(c.cn) === -1; }) : [];
     if (added.length && !newPill(added.length, 'case', 'ndr')) alertNew(added[0]);
@@ -4312,7 +4315,7 @@ function ndrCaseOf(cn) { var d = (typeof N !== 'undefined' && N.data) || {}; ret
 var WA_COL = { Trax: '#E54B2B', Leopards: '#1F4E9C' };
 function waInit(n) { var p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + ((p[1] || '')[0] || '')).toUpperCase(); }
 function waMine(c) { var me = String(typeof USER === 'string' ? USER : '').trim().toLowerCase().split(/\s+/)[0]; return !!me && String(c.handler || '').toLowerCase().indexOf(me) !== -1; }
-function waUnread(c) { var t = ticketOf(c), sl = ndrSlot(c)[1]; return isNewCase(c) || (sl === 'replied' && !(chatSeenAll()[c.cn])); }
+function waUnread(c) { return isNewCase(c) || (ndrSlot(c)[1] === 'replied' && chatUnread(c, ticketOf(c))); } // every new answer, not only the first
 function ndrWaHead(typed, by, doneToday, wk, last) {
   var cs = (N.data && N.data.couriers) || {};
   var groups = Object.keys(cs).map(function (name) {
@@ -4489,32 +4492,55 @@ var NX_GH = { call: [['stop', 'Return started'], ['back', 'Call back'], ['new', 
   done: [['today', 'Today'], ['yest', 'Yesterday'], ['week', 'Last 7 days'], ['old', 'Earlier']] };
 var NX_EMPTY = { call: 'Nobody to call right now', courier: 'Nothing to decide for the couriers', wait: 'Nothing is waiting', done: 'No finished case in the last 30 days' };
 // the courier asks deliver again or return (Trax "Shipper Advise Requested") and we have not answered since
-function nxAsks(c) { var t = ticketOf(c); return !!c.scan && /shipper advi[sc]e/i.test(c.scan.raw || '') && !(t && t.sentMs && t.sentMs > c.scan.ms); }
+function nxAsks(c) { var t = ticketOf(c); return !!c.scan && /shipper advi[sc]e/i.test(c.scan.raw || '') && !(t && t.sentMs && t.sentMs > c.scan.ms) && !((nxTalk(c) || {}).us > c.scan.ms); }
 // we spoke last and it is under 24 h ago: the courier's turn, whatever the query on their page is called (owner 2026-12-25:
 // with the courier we only talk, no urgent, no kinds). NX_TOLD = a message just sent from this phone
 var NX_TOLD = {};
+// the talk of a parcel (server: app/AppNdrTalk.js) = { ms, who, t: the courier's last message, n: how many nobody has read, us: when we last wrote }
+function nxTalk(c) { return (N.data.talk || {})[c.cn] || null; }
+// how many of the courier's messages are new: read on this phone counts at once, read on another with the next list
+function nxUn(c) {
+  var k = nxTalk(c); if (!N.data.talk) return chatUnread(c, ticketOf(c)) ? 1 : 0;
+  return k && k.n && k.ms > Number(store('eh_cseen_' + c.cn) || 0) && !(NX_TOLD[c.cn] > k.ms) ? k.n : 0;
+}
+// their request is closed (an answer closes a late / status one) but nobody has done anything with the answer yet: no word
+// from us, no call, no scan after it. Without this it was only "Late" or "Waiting" (owner 2026-12-26)
+function nxAnswer(c) { var k = nxTalk(c); return !!k && k.ms > Math.max(k.us, NX_TOLD[c.cn] || 0, c.lastCallMs || 0, (c.scan || {}).ms || 0) && Date.now() - k.ms < 3 * 86400000; }
+// a new answer while the app is open: said once, with whose it is
+function nxRing(was) {
+  var c = N.data.cases.concat(N.data.returning || []).filter(function (x) { return x.cn !== N.openCn && nxUn(x) && nxTalk(x).ms > ((was[x.cn] || {}).ms || 0); }).sort(function (a, b) { return nxTalk(b).ms - nxTalk(a).ms; })[0];
+  if (c) { toast((c.courier || 'Courier') + ' replied · ' + (c.ref || c.cn)); chime(false); }
+}
 function nxTold(c) {
+  var tk = nxTalk(c); if (tk && tk.us > tk.ms && tk.us > Date.now() - 86400000) return true;
   var t = ticketOf(c), ours = t && t.channel && (!(t.status || t.reply) || t.reopen) ? Math.max(t.usMs || 0, t.sentMs || 0) : 0;
   return Math.max(NX_TOLD[c.cn] || 0, ours) > Date.now() - 86400000;
 }
 // the courier's promise (server: app/AppNdrPromise.js): t.pr = { at, due, broke, back }. A new answer is read first
 // (Courier replied), then it waits under Promised; its day over without a try = back on top of Courier
 function nxPr(c) { var t = ticketOf(c), p = t && t.pr; return p && !(p.broke && NX_TOLD[c.cn] > p.broke) ? p : null; }
-function nxPrPlace(c) { var p = nxPr(c); return !p ? null : p.broke ? ['courier', 'broke'] : chatUnread(c, ticketOf(c)) ? ['courier', 'replied'] : ['wait', 'promise']; }
+function nxPrPlace(c) { var p = nxPr(c); return !p ? null : p.broke ? ['courier', 'broke'] : nxUn(c) ? ['courier', 'replied'] : ['wait', 'promise']; }
 function nxDayWord(day) { var t = pkDay(new Date()); return day === t ? 'today' : day === addDays(t, 1) ? 'tomorrow' : day === addDays(t, -1) ? 'yesterday' : niceDay(day); }
 // on its way back, but we still talk with the courier about it: a new reply to read, a stop we asked for (3 days)
 function nxBack(c) {
   var p = nxPr(c); if (p && (!p.broke || Date.now() - p.broke < 3 * 86400000)) return nxPrPlace(c);
   var t = ticketOf(c), said = t && (t.status || t.reply), age = t && t.sentMs ? Date.now() - t.sentMs : 1e12;
   if (nxTold(c)) return ['wait', 'told'];
-  if (chatUnread(c, t)) return ['courier', 'replied'];
+  if (nxUn(c)) return ['courier', 'replied'];
   if (t && t.type === 'stop' && (!said || t.reopen) && age < 3 * 86400000) return ['courier', 'noreply'];
   return ['ret', 'ret'];
 }
+// the courier waits for a word from us: a message nobody has read, or their question (deliver again or return)
+function nxNeeds(c) { return !!nxUn(c) || nxPlace(c)[1] === 'asks'; }
 function nxPlace(c) {
   if (c.returning) return nxBack(c);
   var v = ndrView(c), g = v[1];
   if (v[0] === 'closed') return ['done', g];
+  if (/^(reattempt|late|check|stalled|transit)$/.test(g) && !(ticketOf(c) || {}).channel) {
+    if (nxAnswer(c)) return ['courier', 'replied'];
+    // the desk still says "sent" but nothing is open with the courier any more: it would wait here for ever
+    if (v[0] === 'wait' && N.data.talk && !inOutbox(c) && c.sent !== 'Queued' && !nxTold(c)) return ['courier', (nxTalk(c) || {}).ms ? 'noact' : 'noreply'];
+  }
   if (v[0] === 'wait') return ['wait', g];
   if (/^(replied|noact|noreply|reattempt|stop|late|check|new)$/.test(g) && nxPr(c)) return nxPrPlace(c);
   if (/^(replied|noact|noreply|new)$/.test(g) && nxTold(c)) return ['wait', 'told'];
@@ -4531,7 +4557,7 @@ function nxDue(c, due) { var d = due[c.cn]; return d == null ? Number(c.cod) || 
 function nxDueMap() { var m = {}; ((P.data && P.data.parcels) || []).forEach(function (p) { if (p.cn && p.adv) m[p.cn] = Math.max(0, Number(p.due) || 0); }); return m; }
 // one row: why = the courier's reason, st / tone = the state, sub = the phone's third line
 function nxRow(c, due) {
-  var pl = nxPlace(c), g = pl[1], t = ticketOf(c), said = t ? [t.status, t.reply].filter(Boolean).join(' – ') : '', d = nxDue(c, due);
+  var pl = nxPlace(c), g = pl[1], t = ticketOf(c), k = nxTalk(c), said = t && (t.status || t.reply) ? [t.status, t.reply].filter(Boolean).join(' – ') : (k && k.t) || '', d = nxDue(c, due);
   var why = c.watch ? lateText(c.type) : niceReason(c.reason || c.courierStatus) || c.courierStatus || 'Delivery failed', st = '', tone = 'grey', sub = '';
   why = why.charAt(0).toUpperCase() + why.slice(1);
   if (g === 'stop' && pl[0] === 'call') { st = 'Return started'; tone = 'amber'; }
@@ -4539,7 +4565,7 @@ function nxRow(c, due) {
   else if (g === 'broke') { st = 'Promise not kept'; tone = 'red'; sub = '"' + nxShort(said) + '", ' + (t.pr.back ? 'return started' : 'no new try since'); }
   else if (g === 'promise') { st = 'Promised by ' + nxDayWord(t.pr.due); sub = 'By ' + nxDayWord(t.pr.due); }
   else if (g === 'asks') { st = 'Deliver or return?'; tone = 'red'; sub = 'Deliver again or return it?'; }
-  else if (g === 'replied') { st = 'Courier replied'; tone = 'amber'; sub = said; }
+  else if (g === 'replied') { st = 'Courier replied'; tone = 'amber'; sub = k && k.ms ? (k.who ? k.who + ': ' : '') + k.t : said; }
   else if (g === 'noact') { st = 'Replied, nothing done'; tone = 'red'; sub = said || st; }
   else if (g === 'noreply') { st = /Escalated/.test(t && t.result || '') ? 'No answer 48 h' : 'No answer 24 h'; tone = 'red'; }
   else if (g === 'late' && pl[0] === 'courier') { st = 'Late'; tone = 'amber'; sub = why; }
@@ -4552,12 +4578,14 @@ function nxRow(c, due) {
     st = c.early ? 'Returned early' : c.wanted ? 'Customer wanted it' : 'On its way back';
     tone = c.early || c.wanted ? 'red' : 'grey'; sub = said || st;
   }
+  var un = nxUn(c), rep = g === 'replied' && k && k.ms ? k.ms : 0;
   var by = (N.data.calling || {})[c.cn], bad = NX_FAIL[c.cn] || nxOutBad(c.cn), dr = NX_SAVE[c.cn] ? '' : draftText(c.cn), old = (pl[0] === 'call' || pl[0] === 'courier') && c.hours >= 24;
   return { cn: c.cn, ref: c.ref || c.cn, cour: c.courier || '', why: why, st: st, tone: tone, tab: pl[0], group: g,
     // someone on the phone with this customer, or an answer typed and not sent, comes before everything else
     sub: bad ? 'Not saved, open and send again' : by ? by.by.split(' ')[0] + ' is calling' : dr ? 'Draft: ' + dr : sub || (pl[0] === 'call' ? why : st), note: bad ? 'fail' : by ? 'call' : dr ? 'draft' : '',
     tries: c.attempts || 0, hours: c.returning ? 0 : c.hours || 0, old: old, due: d, prepaid: !d && due[c.cn] != null, name: cleanName(c.name), city: shortCity(c.city),
-    own: String(c.handler || '').split(' ')[0], phone: c.phone || '', fresh: !c.returning && waUnread(c), closed: false };
+    own: String(c.handler || '').split(' ')[0], phone: c.phone || '', fresh: !c.returning && !un && isNewCase(c), closed: false,
+    un: un, rep: rep, time: rep ? waTime(rep) : '', msg: rep ? sub : '' }; // like a chat list: their words, the time, how many are new
 }
 function nxClosedRow(x) {
   var ok = x.final === 'DELIVERED', st = ok ? 'Delivered' : x.final === 'RTO_DELIVERED' ? 'Returned' : /^RTO/.test(x.final) ? 'Returning' : x.final || 'Closed';
@@ -4613,7 +4641,7 @@ function nxShown(f) {
     nxDoneRows(true).forEach(function (x) { if (!on[x.cn] && keep(x)) out.ret.push(nxClosedRow(x)); });
     nxDoneRows().forEach(function (x) { if (!on[x.cn] && keep(x)) out.done.push(nxClosedRow(x)); });
   }
-  ['call', 'courier', 'wait'].forEach(function (k) { out[k] = out[k].map(function (r, i) { return [r, i]; }).sort(function (a, b) { return gi(a[0]) - gi(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); });
+  ['call', 'courier', 'wait'].forEach(function (k) { out[k] = out[k].map(function (r, i) { return [r, i]; }).sort(function (a, b) { return gi(a[0]) - gi(b[0]) || (b[0].rep || 0) - (a[0].rep || 0) || a[1] - b[1]; }).map(function (x) { return x[0]; }); });
   return out;
 }
 // what a courier still has to answer on its page: { wait, old = over 24 h }
@@ -4626,14 +4654,15 @@ function courWaiting(name) {
 function nxMoney(r) { return r.prepaid ? 'Prepaid' : r.due ? rs(r.due) : ''; }
 function nxAge(r) { return r.hours < 1 ? '' : r.hours < 48 ? Math.round(r.hours) + ' h' : Math.floor(r.hours / 24) + ' d'; }
 function nxDot(r) { return r.fresh ? '<i class="nx-dot" role="img" aria-label="New"></i>' : ''; }
+function nxNum(r) { return r.un ? '<span class="nx-n num" role="img" aria-label="' + r.un + ' new ' + (r.un > 1 ? 'messages' : 'message') + '">' + r.un + '</span>' : ''; }
 // a late parcel is the courier's to trace: calling the customer does nothing (owner 2026-11-15)
 function nxCall(r) { return r.phone && !(r.tab === 'courier' && r.group === 'late') ? '<a class="nx-call" data-call="' + esc(r.cn) + '" href="' + telHref(r.phone) + '" aria-label="Call ' + esc(r.name || r.ref) + '"><i class="ti ti-phone"></i></a>' : ''; }
 function nxAttr(r, cls) { return ' class="' + cls + (r.closed ? '' : ' wa-r') + (N.openCn === r.cn ? ' nx-sel' : '') + '" ' + (r.closed ? 'data-nxd' : 'data-wacn') + '="' + esc(r.cn) + '"'; }
 function nxPhoneRow(r) {
   return '<div' + nxAttr(r, 'nx-r') + '>' + (r.closed ? '' : '<div class="wa-sw"><i class="ti ti-phone"></i></div>') + '<div class="wa-in"><div class="nx-m">' +
     '<div class="nx-1"><button type="button" class="nx-ref">' + esc(r.ref) + '</button>' + nxDot(r) + '<span class="num">' + nxMoney(r) + '</span></div>' +
-    '<div class="nx-2"><span>' + esc(r.cour + ' ' + r.cn + (r.closed && r.city ? ', ' + r.city : '')) + '</span>' + (r.old ? '<b class="num">' + nxAge(r) + '</b>' : '') + '</div>' +
-    '<div class="nx-3' + (r.note ? ' nx-' + r.note : r.closed && /red|green/.test(r.tone) ? ' nx-is-' + r.tone : '') + '">' + esc((r.closed ? [r.sub] : [r.sub, r.city]).filter(Boolean).join(', ')) + '</div></div>' + nxCall(r) + '</div></div>';
+    '<div class="nx-2"><span>' + esc(r.cour + ' ' + r.cn + (r.closed && r.city ? ', ' + r.city : '')) + '</span>' + (r.time ? '<b class="num nx-at' + (r.un ? ' on' : '') + '">' + esc(r.time) + '</b>' : r.old ? '<b class="num">' + nxAge(r) + '</b>' : '') + '</div>' +
+    '<div class="nx-4"><div class="nx-3' + (r.un ? ' nx-un' : '') + (r.note ? ' nx-' + r.note : r.closed && /red|green/.test(r.tone) ? ' nx-is-' + r.tone : '') + '">' + esc((r.closed ? [r.sub] : [r.sub, r.msg ? '' : r.city]).filter(Boolean).join(', ')) + '</div>' + nxNum(r) + '</div></div>' + nxCall(r) + '</div></div>';
 }
 var NX_COLS = [['o', 'Order'], ['t', 'Tracking'], ['c', 'Courier'], ['w', 'Reason'], ['n', 'Tries'], ['a', 'Open for'], ['s', 'Status'], ['m', 'COD'], ['u', 'Customer'], ['y', 'City'], ['h', 'Handled by'], ['p', 'Call']];
 // computer: the wide table only while no case is open; beside an open one the list is a column of phone rows
@@ -4657,12 +4686,12 @@ var NX_DCOLS = [['o', 'Order'], ['t', 'Tracking'], ['c', 'Courier'], ['w', 'What
 function nxTable(rows, done) {
   var cols = done ? NX_DCOLS : NX_COLS, grp = '';
   return '<table class="nx-t' + (done ? ' nx-td' : '') + '"><thead><tr>' + cols.map(function (c) { return '<th scope="col" class="k-' + c[0] + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
-    var td = { t: esc(r.cn), c: esc(r.cour), w: (r.note ? '<span class="nx-' + r.note + '">' + esc(r.sub) + '</span>' : esc(r.why)) + (r.city ? '<span class="nx-cy">, ' + esc(r.city) + '</span>' : ''), n: r.tries || '', a: nxAge(r), m: nxMoney(r), u: esc(r.name), y: esc(r.city), h: esc(r.own), p: nxCall(r),
-      s: r.st ? '<span class="nx-tag tn-' + r.tone + '">' + esc(r.st) + '</span>' : '' };
+    var td = { t: esc(r.cn), c: esc(r.cour), w: (r.note ? '<span class="nx-' + r.note + '">' + esc(r.sub) + '</span>' : r.msg ? '<span class="nx-ms' + (r.un ? ' nx-un' : '') + '">' + esc(r.msg) + '</span>' : esc(r.why)) + (r.city ? '<span class="nx-cy">, ' + esc(r.city) + '</span>' : ''), n: r.tries || '', a: nxAge(r), m: nxMoney(r), u: esc(r.name), y: esc(r.city), h: esc(r.own), p: nxCall(r),
+      s: r.st ? '<span class="nx-tag tn-' + r.tone + '">' + esc(r.rep ? 'Replied ' + r.time : r.st) + '</span>' + nxNum(r) : '' };
     var day = done && r.group !== grp ? '<tr class="nx-tg"><th colspan="2" scope="rowgroup">' + NX_GH.done.filter(function (g) { return g[0] === r.group; }).map(function (g) { return g[1]; }).join('') + '</th></tr>' : ''; grp = r.group;
     return day + '<tr' + nxAttr(r, 'nx-tr') + '>' + cols.map(function (c) { var k = c[0];
       return k === 'o' ? '<th scope="row" class="k-o"><button type="button" class="nx-ref">' + esc(r.ref) + '</button>' + nxDot(r) + '</th>'
-        : '<td class="k-' + k + (k === 'a' && r.old ? ' nx-old' : '') + '"' + (/[wsuty]/.test(k) ? ' title="' + esc({ w: r.note ? r.sub : r.why, s: r.st, u: r.name, t: r.cn, y: r.city }[k]) + '"' : '') + '>' + td[k] + '</td>'; }).join('') + '</tr>';
+        : '<td class="k-' + k + (k === 'a' && r.old ? ' nx-old' : '') + '"' + (/[wsuty]/.test(k) ? ' title="' + esc({ w: r.note ? r.sub : r.msg || r.why, s: r.st, u: r.name, t: r.cn, y: r.city }[k]) + '"' : '') + '>' + td[k] + '</td>'; }).join('') + '</tr>';
   }).join('') + '</tbody></table>';
 }
 function nxRows(rows) { return nxWide() ? nxTable(rows) : rows.map(nxPhoneRow).join(''); }
@@ -4688,7 +4717,7 @@ function renderNdrNew() {
   var cs = Object.keys(N.data.couriers || {}).concat((N.data.cases || []).map(function (c) { return c.courier; })).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
   nxPut('nxFilt', (cs.length > 1 ? '<select id="nxCour" aria-label="Courier"><option value="">All couriers</option>' + cs.map(function (x) { return '<option' + (x === NX.cour ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' : '') +
     '<button type="button" data-nx="mine" aria-pressed="' + NX.mine + '">Only mine</button>' + (dn ? '' : '<button type="button" data-nx="last" aria-pressed="' + !!N.last + '">Last try</button>'));
-  nxPut('nxTabs', NX_TABS.map(function (t) { return '<button type="button" data-nxt="' + t[0] + '" aria-pressed="' + (!q && NX.tab === t[0]) + '">' + t[1] + (t[0] === 'done' ? '' : ' <span class="num">' + n(t[0]) + '</span>') + '</button>'; }).join(''));
+  nxPut('nxTabs', NX_TABS.map(function (t) { return '<button type="button" data-nxt="' + t[0] + '" aria-pressed="' + (!q && NX.tab === t[0]) + '">' + t[1] + (t[0] === 'done' ? '' : ' <span class="num">' + n(t[0]) + '</span>') + ((all[t[0]] || []).some(function (r) { return r.un; }) ? '<i class="nx-dot" role="img" aria-label="New messages"></i>' : '') + '</button>'; }).join(''));
   nxPut('nchips', N.type ? '<div class="nx-ctx"><button type="button" data-fx="n">' + esc(NDR_TYPES[N.type] || N.type) + '<i class="ti ti-x" aria-label="Show all"></i></button></div>' :
     dn ? '<div class="nx-dn" role="group" aria-label="Result">' + NX_DF.map(function (x) { return '<button type="button" class="nxc" data-nxdf="' + x[0] + '" aria-pressed="' + (NX.done === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('') + '</div>' : '');
   // the couriers, one line each, only where they are the work
@@ -6662,7 +6691,7 @@ function openChat(cn) {
     if (lastC && lastC > Number(store('eh_cseen_' + cn) || 0)) { store('eh_cseen_' + cn, String(lastC)); api('appChatSeen', [TOKEN, cn], function () {}, function () {}); }
     if (!el('chBox')) return;
     draw(r, false);
-    chatMarkSeen(cn, t);
+    chatMarkSeen(cn, t); if (ndrNew()) { renderNdr(); updateBadge(); }
     document.querySelectorAll('.nc-pv[data-chat="' + cn + '"], .nc-chatb[data-chat="' + cn + '"]').forEach(function (b) { b.classList.remove('un'); b.querySelectorAll('.pv-dot').forEach(function (d) { d.remove(); }); b.querySelectorAll('.tb.un').forEach(function (x) { x.classList.remove('un'); }); });
   }, function () { if (el('chBox') && !shown) el('chBox').innerHTML = '<small style="color:var(--muted)">Could not load the chat</small>'; });
 }

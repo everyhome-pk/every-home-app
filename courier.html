@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .df{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 0 16px;border-bottom:1px solid var(--ln);background:var(--talk)}
 .bd{flex:1;display:flex;min-height:0}.ls{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain}
 .rw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:12px 16px;border-bottom:1px solid var(--ln);cursor:pointer}.rw:hover{background:var(--talk)}.rw[aria-current=true]{background:var(--sel)}
-.rw b{font-size:16px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw i{font-style:normal;color:var(--sub);line-height:24px;white-space:nowrap}.rw i.old{color:var(--red);font-weight:600}.rw p{grid-column:1/-1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw p.un{font-weight:600}.rw p.un:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--p)}.rw small{grid-column:1/-1;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw p.red{color:var(--red)}.rw p.grn{color:var(--grn)}
+.rw b{font-size:16px;line-height:24px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw i{font-style:normal;color:var(--sub);line-height:24px;white-space:nowrap}.rw i.old{color:var(--red);font-weight:600}.rw p{grid-column:1/-1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw p.un{font-weight:600;grid-column:1}.rw i.on{color:var(--p);font-weight:600}.rw em{font-style:normal;justify-self:end;align-self:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--p);color:var(--onp,#fff);font-size:12px;line-height:20px;font-weight:600;text-align:center}.rw small{grid-column:1/-1;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw p.red{color:var(--red)}.rw p.grn{color:var(--grn)}
 .rw b button{width:28px;height:24px;margin-left:2px;vertical-align:top;color:var(--sub);display:none;place-items:center}.rw b svg{width:16px;height:16px}
 .no{margin:auto;padding:64px 24px;text-align:center;color:var(--sub);max-width:360px}.no b{display:block;color:var(--ink);font-weight:600}.err{padding:64px 24px;text-align:center}
 .ch{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:var(--talk)}
@@ -134,7 +134,9 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
   // ---------- data ----------
   var SEEN = (function () { try { return JSON.parse(ls('cp_seen_' + C) || 'null'); } catch (e) { return null; } })();
   function lastUs(x) { return (x.history || []).filter(function (e) { return e.k === 'us'; }).reduce(function (m, e) { return Math.max(m, e.ms || 0); }, 0); }
-  function unread(x) { var l = lastUs(x); return SEEN && l > (SEEN[x.id] || 0) && x.id !== SEL ? (x.history || []).filter(function (e) { return e.k === 'us' && e.ms > (SEEN[x.id] || 0); }).length : 0; }
+  // a request opened by a message (written at the same moment) is that message: no line of its own, not counted twice
+  function real(h) { return (h || []).filter(function (e, i, a) { return !(e.k === 'us' && !e.m && a.some(function (m) { return m.k === 'us' && m.m && m.ms === e.ms; })); }); }
+  function unread(x) { var l = lastUs(x); return SEEN && l > (SEEN[x.id] || 0) && x.id !== SEL ? real(x.history).filter(function (e) { return e.k === 'us' && e.ms > (SEEN[x.id] || 0); }).length : 0; }
   function markSeen(id) {
     var x = id && D && find(id); if (!x || !SEEN) return;
     var l = lastUs(x), was = SEEN[x.id] || 0;
@@ -210,10 +212,10 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
   function ourWords(x, e, last) {
     var t = String(e.what || '').replace(/"/g, '');
     if (e.m) return t;
-    if (last) { // the request in force: ours, then the customer's words when they are not in it already
+    if (last && (x.ask || x.says)) { // the request in force: ours, then the customer's words when they are not in it already
       if (x.kind === 'proof' && x.says) return x.says;
       var ask = String(x.ask || '').replace(/ · /g, '\n');
-      return [ask, x.says && String(x.ask || '').indexOf(x.says) === -1 ? x.says : ''].filter(Boolean).join('\n') || 'Jawab ka intezar hai';
+      return [ask, x.says && String(x.ask || '').indexOf(x.says) === -1 ? x.says : ''].filter(Boolean).join('\n');
     }
     if (/^Sent/.test(t)) { var m = ASKW.filter(function (w) { return w[0].test(t); })[0]; return m ? m[1] : 'Is ka jawab abhi baaqi hai'; }
     D.kinds.forEach(function (k) { if (t.indexOf(k.label + ' · ') === 0) t = t.slice(k.label.length + 3); });
@@ -221,7 +223,7 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
   }
   function theirWords(e) { return String(e.what || '').replace(/"/g, '').replace(/^Answered · (?=.)/, ''); } // "Answered" = the server's word for a message without a ready answer
   function talk(x) { // the messages and scans, oldest first; the request itself when the log does not have it
-    var h = (x.history || []).slice(), us = h.filter(function (e) { return e.k === 'us' && !e.m && !e.del; });
+    var h = real(x.history), us = h.filter(function (e) { return e.k === 'us' && !e.m && !e.del; });
     if (!us.length && (x.ask || x.says)) { h.push({ k: 'us', who: D.store, what: x.ask, ms: x.sentMs || 0, when: x.sentAt || '' }); h.sort(function (a, b) { return a.ms - b.ms; }); }
     if ((x.status || x.reply) && !h.some(function (e) { return e.k === 'you'; })) h.push({ k: 'you', who: x.by || D.courier, what: [x.status, x.reply].filter(Boolean).join(' · '), ms: Date.now(), when: x.at || '' });
     return h;
@@ -229,6 +231,8 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
   function askOf(h) { return h.filter(function (e) { return e.k === 'us' && !e.m && !e.del; }).pop(); }
   // how long it waits: since the request, or since our message after their answer
   function waitH(x) { var l = x.reopen && lastUs(x); return l ? Math.max(0, Math.floor((Date.now() - l) / 3600000)) : x.hours; }
+  // the time of our last message, like a chat list; from 24 h on, how long it waits
+  function atOf(ms) { return !ms ? '' : pkDay(ms) === D.today ? new Date(ms).toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' }) : dayName(pkDay(ms)); }
   function age(h) { return h < 1 ? 'New' : h < 48 ? h + ' h' : Math.floor(h / 24) + ' days'; }
   var RES = { delivered: ['grn', 'Delivered'], ulta: ['red', 'Returned, we had asked to deliver'], failed: ['', 'Tried again, not delivered'], noaction: ['', 'No update after your answer'] };
   function resOf(x) { return RES[x.cat] && x.result !== 'Courier fault' ? RES[x.cat] : ['', x.result]; }
@@ -244,7 +248,7 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
   function listOf(t) {
     var l = (t === 'd' ? D.done.filter(function (x) { return !DF || ((!DF.day || x.day === DF.day) && (!DF.cat || x.cat === DF.cat)); }) : D.open.filter(function (x) { return tabOf(x) === t; })).filter(match);
     return l.sort(function (a, b) {
-      return (FIND !== null && CITY === '*' ? (a.city || 'zz').toLowerCase().localeCompare((b.city || 'zz').toLowerCase()) : 0) || (t === 'w' ? waitH(b) - waitH(a) : t === 'a' ? lastYou(b) - lastYou(a) : endMs(b) - endMs(a));
+      return (FIND !== null && CITY === '*' ? (a.city || 'zz').toLowerCase().localeCompare((b.city || 'zz').toLowerCase()) : 0) || (t === 'w' ? (unread(b) ? 1 : 0) - (unread(a) ? 1 : 0) || (unread(a) && lastUs(b) - lastUs(a)) || waitH(b) - waitH(a) : t === 'a' ? lastYou(b) - lastYou(a) : endMs(b) - endMs(a));
     });
   }
   function shortAt(x) { var p = String(x.at || '').split(/,\s*/); return pkDay(lastYou(x) || Date.now()) === D.today ? p[1] || p[0] : p[0]; } // today: the time, else the day
@@ -252,8 +256,8 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
     var t = tabOf(x), h = talk(x), e = h.filter(function (m) { return (m.k === 'us' || m.k === 'you') && !m.del; }).pop(), un = unread(x), r = t === 'd' ? resOf(x) : null, w = waitH(x);
     var words = r ? r[1] : !e ? '' : e.vm ? 'Voice message' : e.ph || e.src ? 'Photo' : e.k === 'us' ? ourWords(x, e, e === askOf(h)) : theirWords(e).replace(/ · /g, ', '), rq = rqParse(words); if (rq) words = rq.rest;
     return '<div class="rw" role="button" tabindex="0" data-open="' + esc(x.id) + '" aria-current="' + (x.id === SEL) + '"><b>' + esc(x.cn) + '<button type="button" data-copy="' + esc(x.cn) + '" aria-label="Copy tracking ID ' + esc(x.cn) + '" title="Copy tracking ID">' + ic('c') + '</button></b>' +
-      (t === 'w' ? '<i class="' + (w >= 24 ? 'old' : '') + '">' + age(w) + '</i>' : '<i>' + esc(t === 'd' ? x.closedAt || dayName(x.day) : shortAt(x)) + '</i>') +
-      '<p class="' + (r ? r[0] : un ? 'un' : '') + '" dir="auto">' + (!r && e && e.k === 'you' ? 'You: ' : '') + esc(words.replace(/[ ,:]*\n\s*/g, ', ')) + '</p><small dir="auto">' + esc(x.city || 'No city') + '</small></div>';
+      (t === 'w' ? '<i class="' + (w >= 24 ? 'old' : un ? 'on' : '') + '">' + (w >= 24 ? age(w) : atOf(lastUs(x) || x.sentMs) || age(w)) + '</i>' : '<i>' + esc(t === 'd' ? x.closedAt || dayName(x.day) : shortAt(x)) + '</i>') +
+      '<p class="' + (r ? r[0] : un ? 'un' : '') + '" dir="auto">' + (!r && e && e.k === 'you' ? 'You: ' : '') + esc(words.replace(/[ ,:]*\n\s*/g, ', ')) + '</p>' + (un ? '<em role="img" aria-label="' + un + ' new ' + (un > 1 ? 'messages' : 'message') + '">' + un + '</em>' : '') + '<small dir="auto">' + esc(x.city || 'No city') + '</small></div>';
   }
   var ORDER = [], DRAWN = {};
   function headHtml(back) {
