@@ -4479,11 +4479,13 @@ function draftText(cn) {
 // Only with the switch (ndrNew). Whose turn a case is stays ndrSlot's / ndrView's rule: nxPlace only gives the tab and the
 // heading, nxRow the words of one row, nxShown what the search and filters leave; the drawing comes after them.
 var NX = { tab: 'call', cour: '', mine: false, open: false, done: 'all' };
-var NX_TABS = [['call', 'To call'], ['courier', 'Courier'], ['wait', 'Waiting'], ['ret', 'Returning'], ['done', 'Finished']];
+// a parcel on its way back is the Returns screen's work, so it has no tab here (owner 2026-12-26): only the search finds it
+var NX_TABS = [['call', 'To call'], ['courier', 'Courier'], ['wait', 'Waiting'], ['done', 'Finished']];
+var NX_FIND = NX_TABS.slice(0, 3).concat([['ret', 'Returning']], NX_TABS.slice(3));
 var NX_GH = { call: [['stop', 'Return started'], ['back', 'Call back'], ['new', 'New']],
   courier: [['asks', 'Courier asks you'], ['replied', 'Courier replied'], ['noact', 'Replied, nothing done'], ['noreply', 'No answer'], ['late', 'Late'], ['ready', 'In the courier list']],
   done: [['today', 'Today'], ['yest', 'Yesterday'], ['week', 'Last 7 days'], ['old', 'Earlier']] };
-var NX_EMPTY = { call: 'Nobody to call right now', courier: 'Nothing to decide for the couriers', wait: 'Nothing is waiting', ret: 'No parcel on its way back', done: 'No finished case in the last 30 days' };
+var NX_EMPTY = { call: 'Nobody to call right now', courier: 'Nothing to decide for the couriers', wait: 'Nothing is waiting', done: 'No finished case in the last 30 days' };
 // the courier asks deliver again or return (Trax "Shipper Advise Requested") and we have not answered since
 function nxAsks(c) { var t = ticketOf(c); return !!c.scan && /shipper advi[sc]e/i.test(c.scan.raw || '') && !(t && t.sentMs && t.sentMs > c.scan.ms); }
 // we spoke last and it is under 24 h ago: the courier's turn, whatever the query on their page is called (owner 2026-12-25:
@@ -4493,8 +4495,16 @@ function nxTold(c) {
   var t = ticketOf(c), ours = t && t.channel && (!(t.status || t.reply) || t.reopen) ? Math.max(t.usMs || 0, t.sentMs || 0) : 0;
   return Math.max(NX_TOLD[c.cn] || 0, ours) > Date.now() - 86400000;
 }
+// on its way back, but we still talk with the courier about it: a new reply to read, a stop we asked for (3 days)
+function nxBack(c) {
+  var t = ticketOf(c), said = t && (t.status || t.reply), age = t && t.sentMs ? Date.now() - t.sentMs : 1e12;
+  if (nxTold(c)) return ['wait', 'told'];
+  if (chatUnread(c, t)) return ['courier', 'replied'];
+  if (t && t.type === 'stop' && (!said || t.reopen) && age < 3 * 86400000) return ['courier', 'noreply'];
+  return ['ret', 'ret'];
+}
 function nxPlace(c) {
-  if (c.returning) return ['ret', 'ret'];
+  if (c.returning) return nxBack(c);
   var v = ndrView(c), g = v[1];
   if (v[0] === 'closed') return ['done', g];
   if (v[0] === 'wait') return ['wait', g];
@@ -4525,10 +4535,10 @@ function nxRow(c, due) {
   else if (g === 'ready') st = 'Not sent yet';
   else if (g === 'later') st = 'Call back ' + cbAt(c.callBack);
   else if (g === 'wait') st = c.callBack ? 'Call back ' + cbAt(c.callBack) : c.lastCallMs && /no answer|phone off/i.test(c.outcome || '') ? 'Call again ' + pkTime(c.lastCallMs + CALL_AGAIN_HOURS * 3600000) : 'Called';
-  else if (g === 'return') st = 'Coming back';
+  else if (g === 'return') st = 'Let it return';
   else if (/^(told|reattempt|late|check|stop)$/.test(g)) st = 'Waiting for ' + (c.courier || 'the courier');
   if (g === 'ret') {
-    st = nxTold(c) ? 'Waiting for ' + (c.courier || 'the courier') : t && t.type === 'stop' ? (said ? 'Courier replied' : 'No answer 24 h') : c.early ? 'Returned early' : c.wanted ? 'Customer wanted it' : 'On its way back';
+    st = c.early ? 'Returned early' : c.wanted ? 'Customer wanted it' : 'On its way back';
     tone = c.early || c.wanted ? 'red' : 'grey'; sub = said || st;
   }
   var by = (N.data.calling || {})[c.cn], bad = NX_FAIL[c.cn] || nxOutBad(c.cn), dr = NX_SAVE[c.cn] ? '' : draftText(c.cn), old = (pl[0] === 'call' || pl[0] === 'courier') && c.hours >= 24;
@@ -4564,11 +4574,12 @@ function nxDoneLine(x) {
   return (x.said ? 'Answered, no new try, ' : 'Never answered, ') + back;
 }
 // the closed cases to show: the 30-day list, and what closed today after it was made
-function nxDoneRows() {
+// finished = delivered or back with us; a parcel still on its way back is found by the search (back = those)
+function nxDoneRows(back) {
   var on = {}, open = {}, out = [];
-  (N.data.returning || []).forEach(function (c) { open[c.cn] = 1; }); // still on its way back: Returning, not finished
+  (N.data.returning || []).forEach(function (c) { open[c.cn] = 1; });
   (NX_DONE.rows || []).forEach(function (x) { if (!open[x.cn]) { on[x.cn] = 1; out.push(x); } });
-  return (N.data.closed || []).filter(function (x) { return !on[x.cn] && !open[x.cn]; }).concat(out);
+  return (N.data.closed || []).filter(function (x) { return !on[x.cn] && !open[x.cn]; }).concat(out).filter(function (x) { return (x.final === 'RTO_INITIATED') === !!back; });
 }
 function nxDoneLoad(force) {
   if (NX_DONE.busy || (!force && (NX_DONE.err || Date.now() - NX_DONE.at < 600000))) return;
@@ -4587,7 +4598,8 @@ function nxShown(f) {
     if (keep(c) && (!f.type || caseType(c) === f.type) && (!f.last || ndrLastTry(c))) { var r = nxRow(c, due); out[r.tab].push(r); }
   });
   if (!only) {
-    (d.returning || []).forEach(function (c) { if (!on[c.cn] && keep(c)) out.ret.push(nxRow(c, due)); });
+    (d.returning || []).forEach(function (c) { if (!on[c.cn] && keep(c)) { var r = nxRow(c, due); out[r.tab].push(r); } });
+    nxDoneRows(true).forEach(function (x) { if (!on[x.cn] && keep(x)) out.ret.push(nxClosedRow(x)); });
     nxDoneRows().forEach(function (x) { if (!on[x.cn] && keep(x)) out.done.push(nxClosedRow(x)); });
   }
   ['call', 'courier'].forEach(function (k) { out[k] = out[k].map(function (r, i) { return [r, i]; }).sort(function (a, b) { return gi(a[0]) - gi(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); });
@@ -4678,7 +4690,7 @@ function renderNdrNew() {
   var html = '', rows = [];
   if (q) {
     f.q = q; var hit = nxShown(f);
-    NX_TABS.forEach(function (t) { var r = hit[t[0]]; if (!r.length) return; rows = rows.concat(r); html += '<section><h2 class="nx-h">' + t[1] + '</h2>' + nxRows(r) + '</section>'; });
+    NX_FIND.forEach(function (t) { var r = hit[t[0]]; if (!r.length) return; rows = rows.concat(r); html += '<section><h2 class="nx-h">' + t[1] + '</h2>' + nxRows(r) + '</section>'; });
   } else { rows = dn ? (N.last ? nxShown(Object.assign({}, f, { last: false })) : all).done.filter(function (r) { return NX.done === 'all' || (NX.done === 'ok' ? r.ok : NX.done === 'broke' ? r.broke : !r.ok); }) : all[NX.tab]; html = rows.length ? nxGroups(NX.tab, rows) : ''; }
   if (dn && !NX_DONE.rows) html = '<div class="nx-load" role="status">' + (NX_DONE.err ? 'Could not load the last 30 days <button type="button" data-nx="redo">Try again</button>' : 'Loading the last 30 days…') + '</div>' + html;
   else if (!rows.length) html = '<div class="nx-none"><p>' + (q ? 'No case matches "' + esc(N.q) + '"' : on || N.type || (dn && NX.done !== 'all') ? 'No case with these filters' : NX_EMPTY[NX.tab]) + '</p>' + (on ? '<button type="button" data-nx="clear">Clear filters</button>' : '') + '</div>';
