@@ -100,6 +100,22 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
 .rqb{background:var(--card);color:var(--sub)}.vn{--vn-on:var(--p);--vn-t:var(--sub)}.emo-box button{font-family:inherit}
 .al-go{background:var(--p);color:var(--onp)}.al-go:hover{background:var(--p);filter:brightness(.94)}.al-no{min-height:44px}
 .vr-ov{border-radius:22px;background:var(--gry);color:var(--ink)}
+/* sizes only (owner 26 Dec 2026): more parcels and messages on one screen. Desktop is measured at 1537 x 595: header 48, row 68, heading 32, Done 36, chat header 48, composer 88 */
+.qa .qm{display:none}
+@media (min-width:901px){
+.hd{padding:2px 12px 2px 16px}.alb{padding-top:4px;padding-bottom:4px}
+.rw{padding:5px 16px;scroll-margin-top:32px}.rw b{font-size:15px;line-height:20px}.rw i{line-height:20px}.rw p{line-height:19px}.rw small{line-height:18px}.rw em{height:18px;min-width:18px;line-height:18px;padding:0 5px;border-radius:9px}.rw b button{height:20px}
+.hh{padding:0 16px;line-height:31px}button.hh{min-height:36px}.ok{padding:12px 16px}
+.ct0{min-height:48px;padding:1px 4px 1px 16px}.ct0 b{font-size:15px;line-height:20px}.ct0 span{line-height:18px}
+.cht{padding:8px 16px;gap:6px}.done{padding:8px 16px}
+.wr{padding:5px 16px calc(6px + env(safe-area-inset-bottom))}.qa{margin-bottom:2px}.qa button{min-height:30px}.qa span{min-height:28px}
+}
+@media (max-width:900px){
+.rw{padding:8px 16px}.rw b,.rw i{line-height:22px}.rw p{line-height:19px}.rw em{height:18px;min-width:18px;line-height:18px;padding:0 5px;border-radius:9px}.rw small{line-height:18px}
+/* two ready answers and More; a chosen one from the menu shows below them */
+.qa{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.qa button{min-height:44px;min-width:44px}.qa span{padding:2px 8px}.qa .qm{display:flex}.qa .qx{grid-column:1/-1}.qa .qx[aria-pressed=false]{display:none}
+.sn textarea{padding-left:12px;padding-right:12px}
+}
 </style>
 </head>
 <body>
@@ -341,10 +357,10 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
     return '<section class="ch' + (fresh ? ' in' : '') + '" aria-label="' + esc(x.cn) + '"><div class="ct0"><button class="ib back" type="button" data-close aria-label="Back">' + ic('b') + '</button><div><b>' + esc(x.cn) + '</b><span dir="auto">' + esc(x.city || 'No city') + '</span></div><button class="ib" type="button" data-copy="' + esc(x.cn) + '" aria-label="Copy tracking ID" title="Copy tracking ID">' + ic('c') + '</button></div>' +
       '<div class="cht" id="cht">' + talkHtml(x) + '</div>' +
       (!isOpen(x) ? '<div class="done">' + esc(resOf(x)[1]) + '</div>' : '<div class="wr" id="drop">' +
-        (ed ? '' : '<div class="qa">' + (kindOf(x.kind) || { answers: [] }).answers.map(function (a) { return '<button type="button" data-ans="' + esc(a) + '" aria-pressed="' + (a === pick) + '"><span>' + esc(a.replace(/ · /g, ', ')) + '</span></button>'; }).join('') + '</div>') +
+        (ed ? '' : '<div class="qa">' + (kindOf(x.kind) || { answers: [] }).answers.map(function (a, i, all) { return (i === 2 && all.length > 2 ? '<button type="button" class="qm" id="qm" data-more aria-haspopup="menu"><span>More</span></button>' : '') + '<button type="button"' + (i > 1 ? ' class="qx"' : '') + ' data-ans="' + esc(a) + '" aria-pressed="' + (a === pick) + '"><span>' + esc(a.replace(/ · /g, ', ')) + '</span></button>'; }).join('') + '</div>') +
         (ed ? '<div class="rq-bar"><div class="rq"><b>Edit message</b><span>' + esc(EDIT.text) + '</span></div><button type="button" class="rq-x" id="edX" aria-label="Cancel edit">✕</button></div>' : RQ && RQ.id === x.id ? '<div class="rq-bar">' + rqHtml(RQ, '') + '<button type="button" class="rq-x" id="rqX" aria-label="Cancel reply">✕</button></div>' : '') +
         '<div class="sn"><button class="ib" id="photo" type="button" aria-label="Add a photo" title="Add a photo">' + ic('a') + '</button><button class="ib" id="emo" type="button" aria-label="Emoji" title="Emoji">' + ic('e') + '</button>' +
-        '<textarea id="words" rows="1" maxlength="500" aria-label="Message ' + esc(D.store) + '" placeholder="' + (pick ? 'Add a line (optional)' : 'Message ' + esc(D.store)) + '">' + esc(w0) + '</textarea>' +
+        '<textarea id="words" rows="1" maxlength="500" aria-label="Message ' + esc(D.store) + '" placeholder="' + (pick ? 'Add a line (optional)' : desk() ? 'Message ' + esc(D.store) : 'Message...') + '">' + esc(w0) + '</textarea>' +
         '<button class="go' + (on ? '' : ' vr-mic') + '" type="button" id="save" aria-label="' + (on ? 'Send' : 'Hold to record a voice message') + '">' + (on ? SVG_SEND : SVG_MIC) + '</button></div></div>') + '</section>';
   }
   var EMO = [['Smileys', '😀 😃 😄 😁 😆 😅 😂 🤣 😊 🙂 😉 😍 😘 😎 🤗 🤔 😐 😑 🙄 😏 😬 😢 😭 😡 😤 😱 😴 🤒 😷 🤐 🥲 🙏'],
@@ -676,6 +692,7 @@ function vnFile(id, fetchFn, ok, fail) {
       rqMenu(r.left, r.top - 104, [['', 'Choose a photo', pickF], ['', 'Paste a screenshot', pasteShot]]);
     };
     if ($('emo')) $('emo').onclick = function () { emoOpen($('emo'), $('words'), 'cp_emo'); };
+    if ($('qm')) $('qm').onmousedown = function (e) { e.preventDefault(); }; // the keyboard stays, so the menu opens where the button is
     var dz = $('drop');
     if (dz) { dz.ondragover = function (e) { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = function () { dz.classList.remove('over'); };
       dz.ondrop = function (e) { e.preventDefault(); dz.classList.remove('over'); var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) sendPhoto(f, SEL); }; }
@@ -908,7 +925,7 @@ function vnFile(id, fetchFn, ok, fail) {
     var ok = function () { ls(NK, i.value.trim().slice(0, 40)); bg.remove(); render(); };
     bg.querySelector('.al-go').onclick = ok; bg.querySelector('.al-no').onclick = function () { bg.remove(); }; i.onkeydown = function (e) { if (e.key === 'Enter') ok(); if (e.key === 'Escape') bg.remove(); e.stopPropagation(); };
   }
-  var MENU_AT = 0; document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-menu]') && document.querySelector('.rq-menu')) MENU_AT = Date.now(); }, true);
+  var MENU_AT = 0; document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-menu],[data-more]') && document.querySelector('.rq-menu')) MENU_AT = Date.now(); }, true);
   function menu(b) {
     if (Date.now() - MENU_AT < 400) return; // the tap that closed it
     var r = b.getBoundingClientRect(), me = ls(NK), on = pushOnNow(); // off: the strip on top says it
@@ -916,11 +933,18 @@ function vnFile(id, fetchFn, ok, fail) {
       [['', 'Performance', function () { VIEW = 'p'; SEL = ''; if (!(history.state && history.state.cp)) history.pushState({ cp: 1 }, ''); render(); }], ['', 'Refresh, updated ' + esc(D.at), function () { load(false); }]]));
     document.querySelector('.rq-menu').style.width = '240px';
   }
+  // phone: the ready answers after the first two; choosing one is the same as tapping its button
+  function moreAns(b) {
+    if (Date.now() - MENU_AT < 400) return;
+    var r = b.getBoundingClientRect(), a = [].slice.call(b.parentNode.querySelectorAll('.qx'));
+    rqMenu(r.right, r.top - a.length * 44 - 16, a.map(function (q) { return ['', esc(q.textContent), function () { PICK[SEL] = PICK[SEL] === q.dataset.ans ? '' : q.dataset.ans; render(); }]; }));
+  }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button,[data-open],[data-pday]'); if (!t || !D) return;
     if (t.dataset.view) closeSide2();
     else if (t.dataset.al) alertGo(t.dataset.al);
     else if (t.hasAttribute('data-menu')) menu(t);
+    else if (t.hasAttribute('data-more')) moreAns(t);
     else if (t.hasAttribute('data-find')) { FIND = FIND === null ? '' : null; CITY = ''; render(); if ($('q')) $('q').focus(); }
     else if (t.hasAttribute('data-done')) { DONE = !DONE; render(); if (DONE && $('dn')) $('dn').scrollIntoView({ block: 'start' }); }
     else if (t.hasAttribute('data-dfx')) { DF = null; render(); }
