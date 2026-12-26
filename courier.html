@@ -24,7 +24,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .hd{flex:none;display:flex;align-items:center;padding:10px 4px 6px 16px}.hd.bk{padding-left:4px}.hd>div{flex:1;min-width:0}.hd b{display:block;font-size:18px;line-height:24px;font-weight:600}.hd span{display:block;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--sub);border-radius:50%}.ib:hover{background:var(--gry)}
 .sr{flex:none;display:flex;gap:8px;padding:0 16px 8px}.sr input,.sr select{height:44px;border:0;border-radius:22px;background:var(--gry);color:var(--ink);font-size:16px;padding:0 16px;min-width:0}.sr input{flex:1 1 55%}.sr select{flex:1 1 45%;max-width:260px}
-.tb{flex:none;display:flex;gap:20px;padding:0 16px;border-bottom:1px solid var(--ln)}.tb button{height:44px;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}.tb [aria-selected=true]{color:var(--p);font-weight:600;border-color:var(--p)}
+.hh{position:sticky;top:0;z-index:1;display:block;box-sizing:border-box;width:100%;padding:12px 16px 8px;background:var(--card);border-bottom:1px solid var(--ln);line-height:20px;font-weight:600;text-align:left}.hh span{font-weight:400;color:var(--sub)}.hh.w,.hh.w span{color:var(--p)}button.hh{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px}.hh .ic{color:var(--sub);transition:transform .15s}.hh[aria-expanded=true] .ic{transform:rotate(180deg)}
+.rw{scroll-margin-top:52px}.rw.a b{font-weight:500;color:var(--sub)}.rw.a p{color:var(--sub)}.ok{padding:20px 16px;color:var(--sub);border-bottom:1px solid var(--ln)}.ok b{display:block;color:var(--ink);font-weight:600}@media(prefers-reduced-motion:reduce){.hh .ic{transition:none}}
 .df{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 0 16px;border-bottom:1px solid var(--ln);background:var(--talk)}
 .bd{flex:1;display:flex;min-height:0}.ls{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain}
 .rw{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:12px 16px;border-bottom:1px solid var(--ln);cursor:pointer}.rw:hover{background:var(--talk)}.rw[aria-current=true]{background:var(--sel)}
@@ -108,8 +109,8 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
 (function () {
   (function () { var t = new URLSearchParams(location.search).get('t'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); })(); // the app's look when opened from the app
   var API = 'https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec', P = new URLSearchParams(location.search), C = P.get('c') || '', V = P.get('v') || '', S = P.get('s') || '';
-  // TAB w = Waiting, a = Answered, d = Done; FIND null = search closed; DF = a day / a result chosen in Performance
-  var D = null, VIEW = 'q', TAB = 'w', SEL = '', FOCUS = false, PICK = {}, FIND = null, CITY = '', DF = null, PER = 7, busy = false, SENDING = 0, SENT_N = 0;
+  // one list (owner 2026-12-26, was three tabs): w = Reply needed, a = Answered, not finished, d = Done, closed until DONE; FIND null = search closed; DF = a day / a result chosen in Performance
+  var D = null, VIEW = 'q', DONE = false, SEL = '', FOCUS = false, PICK = {}, FIND = null, CITY = '', DF = null, PER = 7, busy = false, SENDING = 0, SENT_N = 0;
   var PH = {}, NK = 'cp_name_' + C, $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
@@ -121,7 +122,7 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
     x.send(JSON.stringify({ fn: fn, args: args }));
   }
   var IC = { s: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', m: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>', b: '<path d="M15 5l-7 7 7 7"/>', c: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>',
-    a: '<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.3-2.3L15 7"/>', e: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>' };
+    a: '<path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.3-2.3L15 7"/>', e: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', d: '<path d="M6 9l6 6 6-6"/>' };
   function ic(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
   function kindOf(k) { return D.kinds.filter(function (x) { return x.key === k; })[0]; }
   function answered(x) { return !!(x.status || x.reply) && !x.reopen; } // we wrote after their answer = it waits for them again
@@ -185,7 +186,7 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
       var before = {}; if (D && SEEN) D.open.forEach(function (x) { before[x.id] = unread(x); });
       D = d; ls('cp_snap_' + C, JSON.stringify(d));
       if (!SEEN) { SEEN = {}; D.open.forEach(function (x) { SEEN[x.id] = lastUs(x); }); ls('cp_seen_' + C, JSON.stringify(SEEN)); } // first visit: nothing is "new"
-      if (!load.q && P.get('q')) { load.q = true; var qx = find(P.get('q')); if (qx) { SEL = qx.id; VIEW = 'q'; TAB = tabOf(qx); } } // opened from a notification
+      if (!load.q && P.get('q')) { load.q = true; var qx = find(P.get('q')); if (qx) { SEL = qx.id; VIEW = 'q'; if (tabOf(qx) === 'd') DONE = true; } } // opened from a notification
       if (SEL && !find(SEL)) SEL = '';
       if (SEL) markSeen(SEL);
       if (!VR) render(); alertNew(before); if (d.live) liveListen(d.live); alertsStart(); if (!quiet) toast('Up to date');
@@ -254,9 +255,9 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
   }
   function shortAt(x) { var p = String(x.at || '').split(/,\s*/); return pkDay(lastYou(x) || Date.now()) === D.today ? p[1] || p[0] : p[0]; } // today: the time, else the day
   function rowHtml(x) {
-    var t = tabOf(x), h = talk(x), e = h.filter(function (m) { return (m.k === 'us' || m.k === 'you') && !m.del; }).pop(), un = unread(x), r = t === 'd' ? resOf(x) : null, w = waitH(x);
+    var t = tabOf(x), h = talk(x), e = h.filter(function (m) { return (m.k === 'us' || m.k === 'you') && !m.del; }).pop(), un = t === 'd' ? 0 : unread(x), r = t === 'd' ? resOf(x) : null, w = waitH(x);
     var words = r ? r[1] : !e ? '' : e.vm ? 'Voice message' : e.ph || e.src ? 'Photo' : e.k === 'us' ? ourWords(x, e, e === askOf(h)) : theirWords(e).replace(/ · /g, ', '), rq = rqParse(words); if (rq) words = rq.rest;
-    return '<div class="rw" role="button" tabindex="0" data-open="' + esc(x.id) + '" aria-current="' + (x.id === SEL) + '"><b>' + esc(x.cn) + '<button type="button" data-copy="' + esc(x.cn) + '" aria-label="Copy tracking ID ' + esc(x.cn) + '" title="Copy tracking ID">' + ic('c') + '</button></b>' +
+    return '<div class="rw ' + t + '" role="button" tabindex="0" data-open="' + esc(x.id) + '" aria-current="' + (x.id === SEL) + '"><b>' + esc(x.cn) + '<button type="button" data-copy="' + esc(x.cn) + '" aria-label="Copy tracking ID ' + esc(x.cn) + '" title="Copy tracking ID">' + ic('c') + '</button></b>' +
       (t === 'w' ? '<i class="' + (w >= 24 ? 'old' : un ? 'on' : '') + '">' + (w >= 24 ? age(w) : atOf(lastUs(x) || x.sentMs) || age(w)) + '</i>' : '<i>' + esc(t === 'd' ? x.closedAt || dayName(x.day) : shortAt(x)) + '</i>') +
       '<p class="' + (r ? r[0] : un ? 'un' : '') + '" dir="auto">' + (!r && e && e.k === 'you' ? 'You: ' : '') + esc(words.replace(/[ ,:]*\n\s*/g, ', ')) + '</p>' + (un ? '<em role="img" aria-label="' + un + ' new ' + (un > 1 ? 'messages' : 'message') + '">' + un + '</em>' : '') + '<small dir="auto">' + esc(x.city || 'No city') + '</small></div>';
   }
@@ -266,29 +267,31 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
       : '<header class="hd"><div><b>' + esc(D.courier) + '</b><span>Messages from ' + esc(D.store) + '</span></div><button class="ib" type="button" data-find aria-label="Search" aria-expanded="' + (FIND !== null) + '">' + ic(FIND === null ? 's' : 'x') + '</button><button class="ib" type="button" data-menu aria-label="Menu" aria-haspopup="menu">' + ic('m') + '</button></header>';
   }
   function cityOpts() {
-    var m = {}; (TAB === 'd' ? D.done : D.open.filter(function (x) { return tabOf(x) === TAB; })).forEach(function (x) { var c = x.city || 'No city'; m[c] = (m[c] || 0) + 1; });
+    var m = {}; (DF ? D.done : D.open.concat(D.done)).forEach(function (x) { var c = x.city || 'No city'; m[c] = (m[c] || 0) + 1; });
     if (CITY && CITY !== '*' && !m[CITY]) m[CITY] = 0;
     return [['', 'All cities'], ['*', 'Sort by city']].concat(Object.keys(m).sort().map(function (c) { return [c, c + ' (' + m[c] + ')']; })).map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === CITY ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
   }
   function render() {
     if (!D) return; if (VIEW === 'p') { renderP(); return; }
-    var rows = listOf(TAB), x = SEL && find(SEL), a = document.activeElement, foc = a && /^(words|q)$/.test(a.id || '') ? [a.id, a.selectionStart, a.selectionEnd] : null, ls0 = $('list'), top = ls0 && DRAWN.tab === TAB ? ls0.scrollTop : 0;
+    var hunt = !!(FIND !== null && (FIND.trim() || (CITY && CITY !== '*'))), full = DONE || hunt, w = DF ? [] : listOf('w'), an = DF ? [] : listOf('a'), dn = listOf('d'), key = JSON.stringify([DF, FIND, CITY]);
+    var x = SEL && find(SEL), a = document.activeElement, foc = a && /^(words|q)$/.test(a.id || '') ? [a.id, a.selectionStart, a.selectionEnd] : null, ls0 = $('list'), top = ls0 && DRAWN.key === key ? ls0.scrollTop : 0;
     var c0 = $('cht'), same = DRAWN.sel === SEL, mid = same && c0 && c0.scrollHeight - c0.scrollTop - c0.clientHeight > 80 ? c0.scrollTop : -1;
-    ORDER = rows.map(function (r) { return r.id; });
-    var empty = FIND || (FIND !== null && CITY) ? '<b>No parcel matches</b>' : TAB === 'w' ? '<b>All answered</b>Thank you. New messages appear here by themselves.' : TAB === 'a' ? 'Your answered parcels appear here.' : 'Finished parcels of the last 14 days appear here.';
+    ORDER = w.concat(an, DF || full ? dn : []).map(function (r) { return r.id; });
+    var put = function (l) { return l.map(rowHtml).join(''); }, list = DF ? put(dn) : (w.length ? '<div class="hh w" role="heading" aria-level="2">Reply needed <span>' + w.length + '</span></div>' + put(w) : hunt ? '' : '<div class="ok"><b>All answered</b>Thank you. New messages appear here by themselves.</div>') +
+      (an.length ? '<div class="hh" role="heading" aria-level="2">Answered, not finished <span>' + an.length + '</span></div>' + put(an) : '') +
+      (!dn.length ? '' : hunt ? '<div class="hh" role="heading" aria-level="2">Done <span>' + dn.length + '</span></div>' + put(dn) : '<button class="hh" type="button" id="dn" data-done aria-expanded="' + DONE + '"><div>Done <span>' + dn.length + ', last 14 days</span></div>' + ic('d') + '</button>' + (DONE ? put(dn) : ''));
     $('wrap').innerHTML = '<div id="alb">' + alertBar() + '</div>' + headHtml() + (FIND !== null ? '<div class="sr"><input id="q" type="search" placeholder="Tracking ID or city" aria-label="Search" value="' + esc(FIND) + '"><select id="city" aria-label="City">' + cityOpts() + '</select></div>' : '') +
-      '<div class="tb" role="tablist">' + [['w', 'Waiting'], ['a', 'Answered'], ['d', 'Done']].map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + t[1] + ' ' + listOf(t[0]).length + '</button>'; }).join('') + '</div>' +
-      (DF && TAB === 'd' ? '<div class="df"><span>' + esc([DF.cat ? resOf({ cat: DF.cat })[1] : '', DF.day ? 'Asked ' + dayName(DF.day) : ''].filter(Boolean).join(', ')) + '</span><button class="ib" type="button" data-dfx aria-label="Show all">' + ic('x') + '</button></div>' : '') +
-      '<div class="bd"><div class="ls" id="list">' + (rows.map(rowHtml).join('') || '<div class="no">' + empty + '</div>') + '</div>' + (x ? chatHtml(x, !same) : '<section class="ch non"><div class="no">Choose a parcel</div></section>') + '</div>';
+      (DF ? '<div class="df"><span>' + esc(['Done', DF.cat ? resOf({ cat: DF.cat })[1] : '', DF.day ? 'Asked ' + dayName(DF.day) : ''].filter(Boolean).join(', ')) + '</span><button class="ib" type="button" data-dfx aria-label="Show all">' + ic('x') + '</button></div>' : '') +
+      '<div class="bd"><div class="ls" id="list">' + (list || '<div class="no"><b>No parcel matches</b></div>') + '</div>' + (x ? chatHtml(x, !same) : '<section class="ch non"><div class="no">Choose a parcel</div></section>') + '</div>';
     $('list').scrollTop = top; var cur = !same && desk() && document.querySelector('.rw[aria-current=true]'); if (cur) cur.scrollIntoView({ block: 'nearest' });
-    DRAWN = { tab: TAB, sel: SEL }; wire();
+    DRAWN = { key: key, sel: SEL }; wire();
     if ($('cht')) $('cht').scrollTop = mid >= 0 ? mid : $('cht').scrollHeight;
     if (foc && $(foc[0]) && (same || foc[0] === 'q')) { var f = $(foc[0]); f.focus({ preventScroll: true }); try { f.setSelectionRange(foc[1], foc[2]); } catch (e) {} }
   }
   // opening and closing: on a phone the Back button of the phone closes the talk, not the page
   function open(id) {
     var x = find(id); if (!x) return; if (!SEL && !desk() && !(history.state && history.state.cp)) history.pushState({ cp: 1 }, '');
-    SEL = id; VIEW = 'q'; if (tabOf(x) !== TAB) TAB = tabOf(x); markSeen(id); render(); alertNew({});
+    SEL = id; VIEW = 'q'; if (tabOf(x) === 'd') DONE = true; if (DF && listOf('d').indexOf(x) < 0) DF = null; markSeen(id); render(); alertNew({});
   }
   function closeSide() { if (history.state && history.state.cp) history.back(); else { SEL = ''; render(); } }
   window.addEventListener('popstate', function () { if (VR) return; if (SEL || VIEW !== 'q') { SEL = ''; VIEW = 'q'; render(); } });
@@ -828,7 +831,7 @@ function vnFile(id, fetchFn, ok, fail) {
       return;
     }
     if (!st && !w) return;
-    var full = RQ && RQ.id === x.id ? (rqMake(RQ) + w).trim() : w, was = { status: x.status, reply: x.reply, by: x.by, at: x.at, reopen: x.reopen }, waits = tabOf(x) === 'w', order = TAB === 'w' ? ORDER.slice() : [], next = waits ? nextOpen(x.id, order) : '';
+    var full = RQ && RQ.id === x.id ? (rqMake(RQ) + w).trim() : w, was = { status: x.status, reply: x.reply, by: x.by, at: x.at, reopen: x.reopen }, waits = tabOf(x) === 'w', order = ORDER.slice(), next = waits ? nextOpen(x.id, order) : '';
     var ev = { k: 'you', who: (who || D.courier) + ':', by: cpWho(), what: [st, full].filter(Boolean).join(' · '), ms: Date.now(), when: '', nw: 1, pend: 1 };
     (x.history = x.history || []).push(ev); RQ = null; delete PICK[x.id]; delete PICK['w' + x.id]; SENDING++; SENT_N++;
     if (st) x.status = st; x.reply = full; x.by = who || D.courier; x.reopen = false; x.at = '';
@@ -919,14 +922,14 @@ function vnFile(id, fetchFn, ok, fail) {
     else if (t.dataset.al) alertGo(t.dataset.al);
     else if (t.hasAttribute('data-menu')) menu(t);
     else if (t.hasAttribute('data-find')) { FIND = FIND === null ? '' : null; CITY = ''; render(); if ($('q')) $('q').focus(); }
-    else if (t.dataset.tab) { TAB = t.dataset.tab; if (TAB !== 'd') DF = null; var s = SEL && find(SEL); if (s && tabOf(s) !== TAB) SEL = ''; render(); }
+    else if (t.hasAttribute('data-done')) { DONE = !DONE; render(); if (DONE && $('dn')) $('dn').scrollIntoView({ block: 'start' }); }
     else if (t.hasAttribute('data-dfx')) { DF = null; render(); }
     else if (t.dataset.scx) { SCX[t.dataset.scx] = 1; var c = $('cht'), low = c.scrollHeight - c.scrollTop; render(); $('cht').scrollTop = $('cht').scrollHeight - low; }
     else if (t.dataset.ans) { PICK[SEL] = PICK[SEL] === t.dataset.ans ? '' : t.dataset.ans; render(); }
     else if (t.dataset.copy) { try { navigator.clipboard.writeText(t.dataset.copy).then(function () { toast('Tracking ID copied'); }, function () {}); } catch (er) {} }
     else if (t.hasAttribute('data-close')) closeSide();
     else if (t.dataset.per) { PER = t.dataset.per === 'm' ? 'm' : Number(t.dataset.per); renderP(); }
-    else if (t.dataset.pday) { DF = { day: t.dataset.pday }; TAB = 'd'; closeSide2(); }
+    else if (t.dataset.pday) { DF = { day: t.dataset.pday }; DONE = false; closeSide2(); }
     else if (t.hasAttribute('data-rqb')) rqStartCp(t.closest('.cb2'));
     else if (t.hasAttribute('data-fwb')) cpForward(t.closest('.cb2'));
     else if (t.dataset.ph) {
