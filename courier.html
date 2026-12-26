@@ -12,7 +12,7 @@
 <!-- The courier's page, new design (owner 25 Dec 2026, docs/research/ordi-design-study-2026-12-23.md section 17; live 26 Dec).
      Server calls (app/AppCourierPage.js); the kind of a request is never shown. -->
 <style>
-:root{--card:#fff;--p:#00756B;--onp:#fff;--sel:#E1F1EF;--ink:#0C2321;--sub:#4C615E;--ln:#E3EBEA;--bd:#CFDBD9;--red:#B42318;--redb:#FEF3F2;--amb:#8A5300;--grn:#1B6E3C;--gry:#EBF1F0;--us:#D3EAE6;--talk:#F3F6F6;--sh:0 8px 24px rgba(12,35,33,.16);--vr-bg:#EBF1F0;--vr-ink:#0C2321;--emo-bg:#fff;color-scheme:light}
+:root{--card:#fff;--p:#00756B;--onp:#fff;--sel:#E5EFED;--ink:#1F2937;--sub:#56657A;--ln:#E2E8F0;--bd:#CBD5E1;--red:#B91C1C;--redb:#FEF3F2;--amb:#8A5300;--grn:#1B6E3C;--gry:#F3F5F6;--us:#E5EFED;--talk:#F3F5F6;--sh:0 8px 24px rgba(31,41,55,.16);--vr-bg:#F3F5F6;--vr-ink:#1F2937;--emo-bg:#fff;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--card:#121C2B;--p:#4FC9BA;--onp:#0B1A18;--sel:#17342F;--ink:#E6EAF0;--sub:#9FB0C3;--ln:#1F2A3C;--bd:#33425A;--red:#FF9B8F;--redb:#33191A;--amb:#F2C46D;--grn:#7BD6A0;--gry:#1F2B3D;--us:#1B4540;--talk:#0F1726;--sh:0 8px 24px rgba(0,0,0,.5);--vr-bg:#1F2B3D;--vr-ink:#E6EAF0;--emo-bg:#1F2B3D;color-scheme:dark}}
 :root[data-theme=dark]{--card:#121C2B;--p:#4FC9BA;--onp:#0B1A18;--sel:#17342F;--ink:#E6EAF0;--sub:#9FB0C3;--ln:#1F2A3C;--bd:#33425A;--red:#FF9B8F;--redb:#33191A;--amb:#F2C46D;--grn:#7BD6A0;--gry:#1F2B3D;--us:#1B4540;--talk:#0F1726;--sh:0 8px 24px rgba(0,0,0,.5);--vr-bg:#1F2B3D;--vr-ink:#E6EAF0;--emo-bg:#1F2B3D;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -116,6 +116,14 @@ i.g{background:#2E9D86!important}i.r{background:#D0473A!important}i.a{background
 .qa{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.qa button{min-height:44px;min-width:44px}.qa span{padding:2px 8px}.qa .qm{display:flex}.qa .qx{grid-column:1/-1}.qa .qx[aria-pressed=false]{display:none}
 .sn textarea{padding-left:12px;padding-right:12px}
 }
+/* Minimal Professional Teal (owner 26 Dec 2026): colours only, light only. The palette is in :root on top; the names below exist
+   only in light, so var(--x,old) keeps the dark look as it was */
+@media not all and (prefers-color-scheme:dark){:root:not([data-theme=dark]){--hdr:#F7F8F9;--ib:var(--ln);--hh-w:#F0F5F4;--hh-n:#F3F5F6;--hh-t:#475569;--hh-d:var(--sub);--qt:#475569;--vgo:var(--p);--mut:var(--sub);--tst:#1F2937}:root:not([data-theme=dark]) ::placeholder{color:var(--sub);opacity:1}}
+:root[data-theme=light]{--hdr:#F7F8F9;--ib:var(--ln);--hh-w:#F0F5F4;--hh-n:#F3F5F6;--hh-t:#475569;--hh-d:var(--sub);--qt:#475569;--vgo:var(--p);--mut:var(--sub);--tst:#1F2937}:root[data-theme=light] ::placeholder{color:var(--sub);opacity:1}
+.hd{background:var(--hdr,transparent)}.hd .ib:hover{background:var(--ib,var(--gry))}
+.hh{background:var(--hh-n,var(--card));color:var(--hh-t,var(--ink))}.hh span{color:var(--hh-t,var(--sub))}.hh.w{background:var(--hh-w,var(--card))}.hh.w,.hh.w span{color:var(--p)}
+button.hh,.hh:has(+.rw.d){color:var(--hh-d,var(--ink))}button.hh span,.hh:has(+.rw.d) span{color:var(--hh-d,var(--sub))}
+.qa [aria-pressed=false] span,.qa .qm span{color:var(--qt,var(--ink))}.vr-go{background:var(--vgo,#00A884)}.emo-h,.fwd-h small,.fwd-h button,.fwd-o small{color:var(--mut,#667781)}.toast{background:var(--tst,#0C2321)}
 </style>
 </head>
 <body>
