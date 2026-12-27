@@ -13328,6 +13328,7 @@ function rpCard(x) {
     : x.stage === 'tomatch' ? 'Booked in the ' + x.courier + ' portal · ☰ Courier parcels to match → Replacement'
     : x.stage === 'rejected' ? x.dWhy + ' · ' + x.dBy
     : x.stage === 'tobook' && (x.warn || x.book) ? (x.warn || (x.book === 'Booking' ? 'ORDI is booking it with Trax' : x.book))
+    : x.stage === 'tobook' && x.again ? 'ORDI asks Trax again in 5 to 10 minutes'
     : x.stage === 'toapprove' || x.stage === 'tobook' ? 'Asked by ' + x.by + ' · ' + x.at : x.stage === 'failed' ? x.state.replace(/^Failed:\s*/, '')
     : x.newOrder ? 'New order ' + x.newOrder + (x.cn ? ' · ' + x.courier + ' ' + x.cn : '') : x.cn ? x.courier + ' ' + x.cn : '';
   return '<button type="button" class="card rp-c" data-rp="' + esc(x.id) + '" style="border-left:3px solid ' + s[1] + '"><div class="rp-1"><b>' + esc(x.order) + ' · ' + esc(x.customer) + '</b><span style="color:' + s[1] + '">' + s[0] + '</span></div>' + (x.src ? '' : rpBackOf(x, true)) +
@@ -13684,12 +13685,15 @@ function rpOpen(x) {
 function rpBook(x) {
   var courier = x.courier || (x.collectBack ? 'Trax' : (RPD.couriers[0] || 'Trax'));
   var copy = x.order.replace(/^#/, '') + ' Replacement' + (x.collectBack ? '\n' + x.back.map(function (l) { return l.qty + ' ' + l.title; }).join(', ') + ' check kar k collect karni hai' : '');
+  var tryIt = x.canTry && RPD.canBook && /^on$/i.test((RPD.trax || {}).mode || '');
   var draw = function () {
     var cn = el('rbCn') ? el('rbCn').value : '';
     el('panel').innerHTML = '<button class="btn mini" id="rbBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Replacements</button>' +
       '<h3>Book replacement · ' + esc(x.order) + '</h3><p>' + esc(x.customer + ' · ' + x.city + (x.reason ? ' · ' + x.reason : '') + ' · asked by ' + x.by) + '</p>' +
       rpBackOf(x) + '<div style="height:10px"></div>' +
       (x.warn || x.book ? '<p class="mnote" style="color:var(--red);font-weight:600">' + esc(x.warn || (x.book === 'Booking' ? 'ORDI is booking it with Trax right now · wait a few minutes' : x.book)) + '</p>' : '') +
+      (tryIt ? '<button class="btn pri" id="rbTry" type="button" style="width:100%;margin:0 0 6px"><i class="ti ti-refresh"></i>Try again with Trax</button><p class="mnote" id="rbTryN" style="margin-bottom:10px">ORDI books it with Trax by itself. Do not use it if you booked it in the Trax portal.</p>' : '') +
+      (!x.warn && x.again ? '<p class="mnote" style="font-weight:600">ORDI asks Trax again in 5 to 10 minutes. Do not book it in the portal now.</p>' : '') +
       (x.stage === 'failed' ? '<p class="mnote" style="color:var(--red)">' + esc(x.state.replace(/^Failed:\s*/, 'Order not made: ')) + '</p>' : '') +
       rpOutCard(x) + '<div class="card"><div class="sp-dr"><span>Collect</span><span>' + (x.collect ? rs(x.collect) : 'Free') + '</span></div></div>' +
       '<div class="card"><div class="h"><b>1 · Book in the courier portal</b></div><p class="mnote">' + (x.collectBack ? 'Trax · service <b>Replacement</b>: the rider gives the new item and must bring the old one back.' : 'A <b>normal booking</b> (any courier), like a new order. Nothing comes back.') + ' Order ID / instructions:</p>' +
@@ -13701,6 +13705,11 @@ function rpBook(x) {
       '<div class="btns"><button class="btn" id="rbCancel" type="button">Cancel replacement</button><button class="btn pri" id="rbGo" type="button"><i class="ti ti-check"></i>Save · make the order</button></div>';
     panelDraw();
     el('rbBack').onclick = function () { drawReplace(); };
+    if (el('rbTry')) el('rbTry').onclick = function () { // two taps: it is a real booking
+      var b = el('rbTry'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.innerHTML = '<i class="ti ti-check"></i>Sure? Book it with Trax'; el('rbTryN').style.color = 'var(--red)'; return; }
+      b.disabled = true;
+      api('appReplaceAction', [TOKEN, x.id, 'trax', ''], function (r) { RPD = r.data; rpCount(); drawReplace(); toast('ORDI asks Trax again in 5 to 10 minutes'); }, function (e) { b.disabled = false; toast((e && e.message) || 'Not saved'); });
+    };
     rpOutWire(x);
     el('rbCopy').onclick = function () { try { navigator.clipboard.writeText(copy); toast('Copied'); } catch (e) {} };
     el('panel').querySelectorAll('[data-rbk]').forEach(function (b) { b.onclick = function () { courier = b.getAttribute('data-rbk'); draw(); }; });
