@@ -1991,7 +1991,8 @@ function openParcel(key, given) {
     histBlock(p) +
     advcCard(p) + (ndr ? card('Delivery problem', row('NDR case', esc(ndr.type)) + (ndr.outcome && ndr.outcome !== 'Not called yet' ? row('Call result', esc(ndr.outcome)) : '') + (ndr.says ? row('Customer says', esc(String(ndr.says).replace(/\s*Please reattempt again\.?\s*$/i, ''))) : '') +
       (p.attempts ? row('Delivery attempts', p.attempts) : '')) : '') +
-    card('Customer', row('Name', esc(p.name)) + row('Phone', esc(phoneText(p.phone))) + (p.phones || []).map(function (n) { return row('Other number', '<a style="color:var(--brand)" href="' + telHref(n) + '">' + esc(phoneText(n)) + '</a> · <a style="color:var(--brand)" target="_blank" href="' + waLink(phoneDigits(n), '') + '">WhatsApp</a>'); }).join('') + row('City', esc(p.city)) + row('Address', esc(p.address)) + addrIssues(p.address, p.city).map(function (t) { return row('Check', '<span style="color:var(--amber)">' + esc(t) + '</span>'); }).join('')) +
+    card('Customer', row('Name', esc(p.name)) + row('Phone', esc(phoneText(p.phone))) + (p.phones || []).map(function (n) { return row('Other number', '<a style="color:var(--brand)" href="' + telHref(n) + '">' + esc(phoneText(n)) + '</a> · <a style="color:var(--brand)" target="_blank" href="' + waLink(phoneDigits(n), '') + '">WhatsApp</a>'); }).join('') + row('City', esc(p.city)) + row('Address', esc(p.address)) + addrIssues(p.address, p.city).map(function (t) { return row('Check', '<span style="color:var(--amber)">' + esc(t) + '</span>'); }).join(''),
+      editAddrOk(p) ? '<button class="pp-more" style="width:auto;padding:0" id="pdAddr">Edit address ›</button>' : '') +
     card('Order', row('Order from', p.src ? esc(srcName(p.src)) : '') + row('Order date', esc(p.ordered || p.date)) + (p.dispatched ? row('Shipped', esc(p.dispatched)) : '') + row('Items', esc(p.items)) +
       (!ndr && p.attempts ? row('Delivery attempts', p.attempts) : '') + (p.reason || p.lastRaw ? row('Last update', esc(p.reason || p.lastRaw)) : '')) +
     card('Money', (p.adv ? row('Order total', rs(p.total)) + row('Paid in advance', rs(p.adv) + (p.advMethod ? ' · ' + esc(p.advMethod) : '')) + row('COD to collect', p.due > 0 ? rs(p.due) : 'None (prepaid)') : row('COD', rs(p.total))) + (p.charge ? row('Courier fees', rs(p.charge) + chargeParts(p.cb)) : '') + (p.cb && (p.cb[5] + p.cb[6]) ? row('Taxes (WHT + SST)', rs(p.cb[5] + p.cb[6])) : '') +
@@ -2029,6 +2030,7 @@ function openParcel(key, given) {
   advcWire(p);
   if (el('pdAdv')) el('pdAdv').onclick = function () { openAdvance(p); };
   if (el('pdEdit')) el('pdEdit').onclick = function () { openEditOrder(p); };
+  if (el('pdAddr')) el('pdAddr').onclick = function () { openEditAddress(p); };
   if (el('pdCod')) el('pdCod').onclick = function () { openToCod(p); };
   if (el('pdLost')) el('pdLost').onclick = function () { openLost(p); };
   if (el('pdFound')) el('pdFound').onclick = function () { openLost(p, true); };
@@ -9559,6 +9561,54 @@ function openEditOrder(p) {
       }, function (e) { ready((e && e.message) || 'Not saved · open the order again to check'); });
     };
   }, function (e) { if (el('eoSk')) closed((e && e.message) || 'Could not load the order'); });
+}
+
+// ---------- Edit address (owner 2026-12-28): corrected on the confirmation call, before booking; Shopify and ORDI at once ----------
+function editAddrOk(p) {
+  return can('orders.create') && can('customer.contact') && !!p.ref && !p.cn && !p.done && (p.stage === 'pending' || p.stage === 'confirmed');
+}
+function openEditAddress(p) {
+  var head = '<h3>Edit address</h3><p>' + esc(p.ref) + '</p>';
+  el('panel').innerHTML = head + '<div class="sk" id="eaSk" style="height:200px"></div>';
+  openPanel();
+  var closed = function (t) { el('panel').innerHTML = head + '<p class="mnote">' + esc(t) + '</p><div class="btns"><button class="btn" id="eaNo">Close</button></div>'; el('eaNo').onclick = closePanel; };
+  api('getAppEditAddress', [TOKEN, p.ref], function (q) {
+    if (!el('eaSk')) return;
+    if (q.why) return closed(q.why);
+    var busy = false, local = function (n) { return /^923\d{9}$/.test(n) ? '0' + n.slice(2) : n; };
+    el('panel').innerHTML = head + '<div class="nwo">' +
+      '<div class="fld"><label for="eaName">Name</label><input id="eaName" maxlength="60" autocapitalize="words" autocomplete="off"></div>' +
+      '<div class="fld"><label for="eaPhone">Mobile number</label><input id="eaPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></div>' +
+      '<div class="fld"><label for="eaAddr">Full address</label><textarea id="eaAddr" rows="4" placeholder="House / shop, street, area, nearby landmark"></textarea></div>' +
+      '<div class="fld"><label for="eaCity">City</label><input id="eaCity" list="eaCityL" maxlength="60" autocomplete="off"><datalist id="eaCityL">' + addrCities().map(function (c) { return '<option>' + esc(c.charAt(0).toUpperCase() + c.slice(1)) + '</option>'; }).join('') + '</datalist></div>' +
+      '<p class="mnote" id="eaHint" hidden></p><p style="color:var(--muted);font-size:12.5px;margin:10px 0">The parcel is booked with this address. The customer gets no message.</p>' +
+      '<div class="err" id="eaErr" role="alert"></div><div class="btns"><button class="btn" id="eaNo" type="button">Cancel</button><button class="btn pri" id="eaGo" type="button">Save address</button></div></div>';
+    var box = { name: el('eaName'), phone: el('eaPhone'), address: el('eaAddr'), city: el('eaCity') };
+    box.name.value = q.now.name; box.phone.value = local(q.now.phone); box.address.value = q.now.address; box.city.value = q.now.city;
+    var val = function (k) { return box[k].value.replace(/\s+/g, ' ').trim(); };
+    var changed = function () { return q.stale || ['name', 'phone', 'address', 'city'].some(function (k) { return val(k) !== (k === 'phone' ? local(q.now.phone) : q.now[k]); }); };
+    var look = function () {
+      var bad = addrIssues(val('address'), val('city'));
+      el('eaHint').hidden = !bad.length; el('eaHint').textContent = bad.join(' · ');
+      el('eaGo').disabled = busy || !changed();
+    };
+    Object.keys(box).forEach(function (k) { box[k].oninput = function () { el('eaErr').textContent = ''; look(); }; });
+    look();
+    el('eaNo').onclick = closePanel;
+    el('eaGo').onclick = function () {
+      if (busy) return;
+      busy = true; el('eaGo').disabled = true; el('eaGo').textContent = 'Saving…'; el('eaErr').textContent = '';
+      api('appEditAddress', [TOKEN, { ref: p.ref, was: q.now, name: val('name'), phone: val('phone'), address: val('address'), city: val('city') }], function (r) {
+        p.name = r.now.name; p.phone = r.now.phone; p.wa = r.now.phone; p.address = r.now.address; p.city = r.now.city;
+        toast('✅ Address saved'); loadParcels(true);
+        if (!el('eaGo')) return; // closed meanwhile: do not pull the person back
+        closePanel(); openParcel(p.cn || p.ref, p);
+      }, function (e) {
+        busy = false; if (!el('eaGo')) { toast((e && e.message) || 'Address not saved'); return; }
+        el('eaGo').textContent = 'Save address'; el('eaErr').textContent = (e && e.message) || 'Not saved · open the order again to check'; look();
+      });
+    };
+  }, function (e) { if (el('eaSk')) closed((e && e.message) || 'Could not load the address'); });
 }
 
 // ---------- Advance + discount: full advance before booking, discount from Store Settings; W1 edits the Shopify order
