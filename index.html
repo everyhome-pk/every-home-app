@@ -1292,7 +1292,7 @@ a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-27'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-28'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -14085,7 +14085,7 @@ function start() {
   if (qpay) { PAY_OPEN = qpay; setTimeout(function () { showTab('cash'); openPayIfReady(); }, 700); }
   if (qs.get('ask')) { ASK_OPEN = qs.get('ask'); setTimeout(function () { showTab('cash'); }, 700); }
   if (qsy) setTimeout(openSyncStatus, 600);
-  var qwh = qs.get('wh'), qpk = qs.get('pack') || qs.get('partner') || qs.get('match') || qs.get('repl') || qs.get('claim');
+  var qwh = qs.get('wh');
   if (qwh && (can('inventory.count') || can('inventory.approve'))) setTimeout(openWarehouse, 600);
   if (qs.get('match') && can('orders.book')) setTimeout(openMatch, 900);
   if (qs.get('leads') && can('orders.create')) setTimeout(function () { openLeads(qs.get('leads')); }, 900);
@@ -14098,9 +14098,12 @@ function start() {
   if (qsh && can('ndr.work')) setTimeout(openShared, 700);
   applyPerms();
   if (qt && TABS[qt] && canTab(qt)) showTab(qt);
-  if (!(qt || qp || qb || qsy || qpay || qst || qfin || qacct || qpur || qads || qteam || qchg || qrm || qwh || qpk || qsh || qs.get('ask'))) viewRestore(); // a notification decides the screen itself
+  // what a notification can open: a new ?key= goes in this list too (tests/startlink.test.js)
+  var byNote = ['tab', 'p', 'brief', 'remind', 'sync', 'pay', 'stock', 'fin', 'acct', 'pur', 'ads', 'team', 'charge', 'ask', 'wh', 'pack', 'partner', 'match', 'repl', 'claim', 'leads', 'rev', 'share'].some(function (k) { return qs.get(k); });
+  if (!byNote) viewRestore(); // a notification decides the screen itself
   if (qp && (can('parcels.view') || can('returns.view') || can('inventory.view') || can('ndr.view'))) setTimeout(function () { openParcel(qp); }, 600);
-  if (qt || qp || qb || qsy || qpay || qst || qfin || qacct || qpur || qads || qteam || qchg || qwh || qpk || qsh) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
+  // used once: an address left behind opened the same screen again every time the phone loaded the app anew (28 Dec 2026, Incomplete orders)
+  if (byNote) { try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {} }
   // Warm the other tabs in the background so switching is instant.
   loadAllowed();
   setTimeout(fnBadge, 2500); // approvers: expenses waiting
