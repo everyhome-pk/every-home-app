@@ -1292,7 +1292,7 @@ a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-28'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-29'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -1994,7 +1994,9 @@ function openParcel(key, given) {
     card('Customer', row('Name', esc(p.name)) + row('Phone', esc(phoneText(p.phone))) + (p.phones || []).map(function (n) { return row('Other number', '<a style="color:var(--brand)" href="' + telHref(n) + '">' + esc(phoneText(n)) + '</a> · <a style="color:var(--brand)" target="_blank" href="' + waLink(phoneDigits(n), '') + '">WhatsApp</a>'); }).join('') + row('City', esc(p.city)) + row('Address', esc(p.address)) + addrIssues(p.address, p.city).map(function (t) { return row('Check', '<span style="color:var(--amber)">' + esc(t) + '</span>'); }).join(''),
       editAddrOk(p) ? '<button class="pp-more" style="width:auto;padding:0" id="pdAddr">Edit address ›</button>' : '') +
     card('Order', row('Order from', p.src ? esc(srcName(p.src)) : '') + row('Order date', esc(p.ordered || p.date)) + (p.dispatched ? row('Shipped', esc(p.dispatched)) : '') + row('Items', esc(p.items)) +
-      (!ndr && p.attempts ? row('Delivery attempts', p.attempts) : '') + (p.reason || p.lastRaw ? row('Last update', esc(p.reason || p.lastRaw)) : '')) +
+      (!ndr && p.attempts ? row('Delivery attempts', p.attempts) : '') + (p.reason || p.lastRaw ? row('Last update', esc(p.reason || p.lastRaw)) : '') +
+      (noteSee(p) ? '<div class="pd-r" id="pdNoteR" data-ref="' + esc(p.ref) + '" hidden><span>Note</span><b style="white-space:pre-wrap"></b></div>' : ''),
+      noteSee(p) ? '<button class="pp-more" style="width:auto;padding:0" id="pdNote" hidden></button>' : '') +
     card('Money', (p.adv ? row('Order total', rs(p.total)) + row('Paid in advance', rs(p.adv) + (p.advMethod ? ' · ' + esc(p.advMethod) : '')) + row('COD to collect', p.due > 0 ? rs(p.due) : 'None (prepaid)') : row('COD', rs(p.total))) + (p.charge ? row('Courier fees', rs(p.charge) + chargeParts(p.cb)) : '') + (p.cb && (p.cb[5] + p.cb[6]) ? row('Taxes (WHT + SST)', rs(p.cb[5] + p.cb[6])) : '') +
       (cash ? row('Settlement', esc(cash.note || cash.cat)) + row(cash.returned ? 'Courier fees' : 'Net payout', rs(cash.returned ? cash.charges : cash.net)) + (cash.over ? row('Above rate card', rs(cash.over)) : '') : ''),
       cash ? '<button class="pp-more" style="width:auto;padding:0" data-ppr="' + esc(p.cn) + '">Receipt ›</button>' : '') +
@@ -2030,6 +2032,7 @@ function openParcel(key, given) {
   advcWire(p);
   if (el('pdAdv')) el('pdAdv').onclick = function () { openAdvance(p); };
   if (el('pdEdit')) el('pdEdit').onclick = function () { openEditOrder(p); };
+  if (el('pdNote')) { el('pdNote').onclick = function () { openOrderNote(p); }; noteLoad(p); }
   if (el('pdAddr')) el('pdAddr').onclick = function () { openEditAddress(p); };
   if (el('pdCod')) el('pdCod').onclick = function () { openToCod(p); };
   if (el('pdLost')) el('pdLost').onclick = function () { openLost(p); };
@@ -9142,7 +9145,8 @@ function openLeads(at) { // at = first seen: that customer's window (from a noti
 }
 function leadOf(at) { return ((LEADS || {}).list || []).filter(function (l) { return l.at === Number(at); })[0]; }
 function leadPhone(x) { return /^92\d{10}$/.test(x.phone) ? '0' + x.phone.slice(2) : x.phone; } // 03XXXXXXXXX, as people write it here
-function leadAgo(x) { var a = ago(x.upd); return a === 'now' ? 'Just now' : a + ' ago'; }
+// "5h ago · 9:10 PM"; another day is said too: "Yesterday, 9:10 PM" / "26 Dec, 9:10 PM"
+function leadAgo(x) { if (!x.upd) return ''; var a = ago(x.upd), d = waTime(x.upd), t = pkTime(x.upd); return (a === 'now' ? 'Just now' : a + ' ago') + ' · ' + (d === t ? t : d + ', ' + t); }
 function leadWhen(ms) { var d = pkDay(new Date(ms)), t = pkDay(new Date()); return (d === t ? 'today' : d === addDays(t, 1) ? 'tomorrow' : niceDay(d)) + ' ' + pkTime(ms); }
 function leadBad(at) { return (LEAD_OUT[at] || []).some(function (o) { return o.s === 'bad'; }); }
 // what a result does, the same rule as the server (leadNext_, app/AppCodLead.js), so the screen can say it before the answer
@@ -9468,6 +9472,49 @@ function openToCod(p) {
   }, function (e) { if (el('tcSk')) closed((e && e.message) || 'Could not load the order'); });
 }
 
+// ---------- Order note (owner 2026-12-30): the Notes box of the Shopify order, on the parcel page, in Edit order and Edit address ----------
+var NOTE_AT = {}; // order → when its note was saved here: an answer asked for before that is old
+function noteSee(p) { return can('parcels.view') && can('customer.contact') && !!p.ref; }
+function noteClean(s) { return String(s || '').replace(/\r\n?/g, '\n').replace(/ +\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); }
+function noteFld(rows) { return '<div class="fld"><label for="onBox">Note</label><textarea id="onBox" rows="' + rows + '" maxlength="1000" placeholder="For the team, saved on the order"></textarea></div>'; }
+function noteNew(was) { return was != null && !!el('onBox') && noteClean(el('onBox').value) !== was; } // was = undefined: no note box for this person
+function noteDraw(p) { // the row and the button on the parcel page
+  var r = el('pdNoteR'), b = el('pdNote'); if (!r || !b || r.getAttribute('data-ref') !== p.ref) return;
+  r.hidden = !p.onote; r.lastChild.textContent = p.onote || '';
+  b.hidden = p.onote == null || !can('orders.create'); b.textContent = (p.onote ? 'Edit note' : 'Add note') + ' ›';
+}
+function noteLoad(p) {
+  if (!noteSee(p)) return;
+  noteDraw(p);
+  var t0 = Date.now();
+  api('getAppOrderNote', [TOKEN, p.ref], function (d) { if (d.off || NOTE_AT[p.ref] > t0) return; p.onote = d.note; noteDraw(p); }, function () {
+    var r = el('pdNoteR'); if (p.onote == null && r && r.getAttribute('data-ref') === p.ref) { r.hidden = false; r.lastChild.textContent = 'Could not load'; } });
+}
+// the note first, then the rest of the screen (go); a note that did not change goes straight on
+function noteSave(p, was, go, bad) {
+  if (!noteNew(was)) return go(was);
+  api('appOrderNote', [TOKEN, { ref: p.ref, was: was, note: noteClean(el('onBox').value) }], function (r) { NOTE_AT[p.ref] = Date.now(); p.onote = r.note; noteDraw(p); go(r.note); }, bad);
+}
+function openOrderNote(p) {
+  var was = p.onote || '', busy = false;
+  el('panel').innerHTML = '<h3>' + (was ? 'Edit note' : 'Add note') + '</h3><p>' + esc(p.ref) + '</p><div class="nwo">' + noteFld(5) +
+    '<p style="color:var(--muted);font-size:12.5px;margin:10px 0">' + (p.cn ? 'Already booked: the courier does not get this change. The note is for the team.' : 'The customer gets no message.') + '</p>' +
+    '<div class="err" id="onErr" role="alert"></div><div class="btns"><button class="btn" id="onNo" type="button">Cancel</button><button class="btn pri" id="onGo" type="button">Save note</button></div></div>';
+  openPanel();
+  el('onBox').value = was;
+  var look = function () { el('onGo').disabled = busy || !noteNew(was); };
+  el('onBox').oninput = function () { el('onErr').textContent = ''; look(); };
+  look(); el('onNo').onclick = closePanel;
+  el('onGo').onclick = function () {
+    if (busy) return;
+    busy = true; look(); el('onGo').textContent = 'Saving…'; el('onErr').textContent = '';
+    noteSave(p, was, function (n) { toast(n ? '✅ Note saved' : '✅ Note removed'); if (el('onGo')) closePanel(); }, function (e) {
+      busy = false; var t = (e && e.message) || 'Not saved · open the order again to check'; if (!el('onGo')) return toast(t);
+      el('onGo').textContent = 'Save note'; el('onErr').textContent = t; look();
+    });
+  };
+}
+
 // ---------- Edit order (owner 2026-12-25): quantity, add and take out products before booking; saved in Shopify at once ----------
 function editOrdOk(p) {
   return can('orders.create') && p.ref && !p.cn && !p.done && (p.stage === 'pending' || p.stage === 'confirmed') && !(p.adv > 0) && !(p.advc && p.advc.st !== 'no');
@@ -9492,7 +9539,7 @@ function openEditOrder(p) {
     el('panel').innerHTML = head + '<div class="nwo"><div class="fld"><label>Products</label><div id="eoItems"></div></div>' +
       '<div class="nwo-c nwo-s"><div><span>Total now</span><b>' + rs(q.total) + '</b></div>' + (q.ship ? '<div><span>Delivery in it</span><b>' + rs(q.ship) + '</b></div>' : '') +
       (q.disc ? '<label><span><b>New total (Rs)</b></span><input id="eoT" type="text" inputmode="decimal"></label><div id="eoBack" hidden></div>' : '<div class="nwo-t"><span>New total</span><b id="eoTx"></b></div>') + '</div>' +
-      '<p class="mnote" id="eoHint" style="margin-top:10px" hidden></p><p style="color:var(--muted);font-size:12.5px;margin:10px 0">The customer gets no message: tell them the new total.</p>' +
+      '<p class="mnote" id="eoHint" style="margin-top:10px" hidden></p>' + (q.note != null ? noteFld(3) : '') + '<p style="color:var(--muted);font-size:12.5px;margin:10px 0">The customer gets no message: tell them the new total.</p>' +
       '<div class="err" id="eoErr" role="alert"></div><div class="btns"><button class="btn" id="eoNo" type="button">Cancel</button><button class="btn pri" id="eoGo" type="button">Save changes</button></div></div>';
     var num = function () { return Math.round((Number(String((el('eoT') || {}).value || '').replace(/[^0-9.]/g, '')) || 0) * 100) / 100; };
     var sum = function () { return st.shown != null ? st.shown : editOrdSum(q, st); };
@@ -9506,8 +9553,9 @@ function openEditOrder(p) {
       var low = q.lines.filter(function (l) { return st.qty[l.id] > 0 && st.qty[l.id] < l.qty && l.store > l.unit + 1; })[0];
       el('eoHint').hidden = !low;
       if (low) el('eoHint').textContent = 'The price stays ' + rs(low.unit) + ' each. The store price is ' + rs(low.store) + (q.disc ? '. Write another total if the offer does not count any more.' : '.');
-      el('eoGo').disabled = st.busy || !changed();
+      el('eoGo').disabled = st.busy || !(changed() || noteNew(q.note));
     };
+    if (el('onBox')) { el('onBox').value = q.note; el('onBox').oninput = function () { el('eoErr').textContent = ''; money(); }; }
     var qtyBox = function (n, k) { return '<span class="nwo-q"><button type="button" data-q="-1" data-k="' + esc(k) + '" aria-label="' + (n > 1 ? 'One less' : 'Take out') + '">' + (n > 1 ? '−' : '<i class="ti ti-trash"></i>') + '</button><b>' + n + '</b><button type="button" data-q="1" data-k="' + esc(k) + '" aria-label="One more">+</button></span>'; };
     var draw = function () {
       el('eoItems').innerHTML = q.lines.map(function (l) {
@@ -9552,13 +9600,18 @@ function openEditOrder(p) {
       if (!st.add.length && !q.lines.some(function (l) { return st.qty[l.id] > 0; })) { el('eoErr').textContent = 'An order needs at least one product. To stop it, cancel the order.'; return; }
       st.busy = true; el('eoGo').disabled = true; el('eoGo').textContent = 'Saving…'; el('eoErr').textContent = '';
       var ready = function (t) { st.busy = false; if (!el('eoGo')) return false; el('eoGo').textContent = 'Save changes'; money(); el('eoErr').textContent = t; return true; };
+      var bad = function (e) { ready((e && e.message) || 'Not saved · open the order again to check'); };
+      noteSave(p, q.note, function (n) {
+      q.note = n; // saved: a second try does not send it again
+      if (!changed()) { toast('✅ Note saved'); if (el('eoGo')) { closePanel(); openParcel(p.cn || p.ref, p); } return; }
       api('appEditOrder', [TOKEN, { ref: p.ref, was: q.lines.map(function (l) { return { id: l.id, qty: l.qty }; }), lines: q.lines.map(function (l) { return { id: l.id, qty: st.qty[l.id] }; }),
         add: st.add, total: total(), own: st.own && Math.abs(num() - sum()) >= 1 }], function (r) {
         if (r.again) { st.shown = r.total; st.own = false; ready('Shopify makes the total ' + rs(r.total) + '. Nothing is saved yet: check it and save again.'); return; }
         p.total = r.total; p.due = r.total; if (r.items) p.items = r.items;
         toast('✅ Order changed · collect ' + rs(r.total));
         closePanel(); openParcel(p.cn || p.ref, p); loadParcels(true);
-      }, function (e) { ready((e && e.message) || 'Not saved · open the order again to check'); });
+      }, bad);
+      }, bad);
     };
   }, function (e) { if (el('eoSk')) closed((e && e.message) || 'Could not load the order'); });
 }
@@ -9581,7 +9634,7 @@ function openEditAddress(p) {
       '<div class="fld"><label for="eaPhone">Mobile number</label><input id="eaPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="off"></div>' +
       '<div class="fld"><label for="eaAddr">Full address</label><textarea id="eaAddr" rows="4" placeholder="House / shop, street, area, nearby landmark"></textarea></div>' +
       '<div class="fld"><label for="eaCity">City</label><input id="eaCity" list="eaCityL" maxlength="60" autocomplete="off"><datalist id="eaCityL">' + addrCities().map(function (c) { return '<option>' + esc(c.charAt(0).toUpperCase() + c.slice(1)) + '</option>'; }).join('') + '</datalist></div>' +
-      '<p class="mnote" id="eaHint" hidden></p><p style="color:var(--muted);font-size:12.5px;margin:10px 0">The parcel is booked with this address. The customer gets no message.</p>' +
+      '<p class="mnote" id="eaHint" hidden></p>' + (q.note != null ? noteFld(3) : '') + '<p style="color:var(--muted);font-size:12.5px;margin:10px 0">The parcel is booked with this address. The customer gets no message.</p>' +
       '<div class="err" id="eaErr" role="alert"></div><div class="btns"><button class="btn" id="eaNo" type="button">Cancel</button><button class="btn pri" id="eaGo" type="button">Save address</button></div></div>';
     var box = { name: el('eaName'), phone: el('eaPhone'), address: el('eaAddr'), city: el('eaCity') };
     box.name.value = q.now.name; box.phone.value = local(q.now.phone); box.address.value = q.now.address; box.city.value = q.now.city;
@@ -9590,23 +9643,29 @@ function openEditAddress(p) {
     var look = function () {
       var bad = addrIssues(val('address'), val('city'));
       el('eaHint').hidden = !bad.length; el('eaHint').textContent = bad.join(' · ');
-      el('eaGo').disabled = busy || !changed();
+      el('eaGo').disabled = busy || !(changed() || noteNew(q.note));
     };
+    if (el('onBox')) { el('onBox').value = q.note; el('onBox').oninput = function () { el('eaErr').textContent = ''; look(); }; }
     Object.keys(box).forEach(function (k) { box[k].oninput = function () { el('eaErr').textContent = ''; look(); }; });
     look();
     el('eaNo').onclick = closePanel;
     el('eaGo').onclick = function () {
       if (busy) return;
       busy = true; el('eaGo').disabled = true; el('eaGo').textContent = 'Saving…'; el('eaErr').textContent = '';
+      var bad = function (e) {
+        busy = false; if (!el('eaGo')) { toast((e && e.message) || 'Address not saved'); return; }
+        el('eaGo').textContent = 'Save address'; el('eaErr').textContent = (e && e.message) || 'Not saved · open the order again to check'; look();
+      };
+      noteSave(p, q.note, function (n) {
+      q.note = n; // saved: a second try does not send it again
+      if (!changed()) { toast('✅ Note saved'); if (el('eaGo')) { closePanel(); openParcel(p.cn || p.ref, p); } return; }
       api('appEditAddress', [TOKEN, { ref: p.ref, was: q.now, name: val('name'), phone: val('phone'), address: val('address'), city: val('city') }], function (r) {
         p.name = r.now.name; p.phone = r.now.phone; p.wa = r.now.phone; p.address = r.now.address; p.city = r.now.city;
         toast('✅ Address saved'); loadParcels(true);
         if (!el('eaGo')) return; // closed meanwhile: do not pull the person back
         closePanel(); openParcel(p.cn || p.ref, p);
-      }, function (e) {
-        busy = false; if (!el('eaGo')) { toast((e && e.message) || 'Address not saved'); return; }
-        el('eaGo').textContent = 'Save address'; el('eaErr').textContent = (e && e.message) || 'Not saved · open the order again to check'; look();
-      });
+      }, bad);
+      }, bad);
     };
   }, function (e) { if (el('eaSk')) closed((e && e.message) || 'Could not load the address'); });
 }
