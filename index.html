@@ -465,6 +465,7 @@ body.nb-on #nlist{padding-bottom:84px}
 .nwo-m{margin-top:6px}.nwo-m summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;font-size:14px;color:var(--muted);cursor:pointer;list-style:none}.nwo-m summary::-webkit-details-marker{display:none}.nwo-m[open] summary i{transform:rotate(180deg)}.nwo .err{font-size:14px;min-height:20px}.nwo-go{width:100%;padding:14px!important;margin-top:8px;font-size:15px!important}
 .ld-box{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}.ld-r{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}.ld-r:last-child,.ld-f:last-child{border-bottom:0}.ld-r span{flex:1;min-width:0}.ld-r b{display:block;font-size:15px;font-weight:600}.ld-r small{display:block;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}.ld-r em{font-style:normal;color:var(--amber)}.ld-r>i{color:var(--muted)}
 .ld-h{display:flex;align-items:center;gap:10px;margin:4px 2px 12px}.ld-h div{flex:1;min-width:0}.ld-h b{display:block;font-size:19px;font-weight:600;overflow-wrap:anywhere}.ld-h small{font-size:13px;color:var(--muted)}.ld-h>span{flex:none;max-width:55%;font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:10px}.ld-h .miss{background:var(--amber-bg);color:var(--amber)}.ld-h .full{background:var(--green-bg);color:var(--green)}.ld-st{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--amber-bg);color:var(--amber);font-size:13.5px;font-weight:500}
+.ld-m{display:flex;justify-content:space-between;gap:12px;padding:7px 14px;font-size:14px}.ld-m span{color:var(--muted)}.ld-m b{font-weight:500}.ld-m.big{padding:9px 14px 11px;border-top:1px solid var(--line);margin-top:5px}.ld-m.big span{color:inherit}.ld-m.big b{font-weight:600;font-size:16px}
 .ld-f{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line);min-height:44px}.ld-f>div{flex:1;min-width:0}.ld-f small{display:block;font-size:12.5px;color:var(--muted)}.ld-f b{display:block;font-size:15.5px;font-weight:500;line-height:1.4;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.ld-f b.no{color:var(--muted);font-weight:400}.ld-f label{display:block;font-size:12.5px;color:var(--muted)}.ld-f input,.ld-f textarea{display:block;width:100%;border:0;border-radius:6px;padding:3px 0;background:none;color:var(--text);font-family:inherit;font-size:16px;font-weight:500;line-height:1.4;resize:none}.ld-f textarea{field-sizing:content}.ld-f input:focus,.ld-f textarea:focus{outline:0;box-shadow:0 2px 0 var(--brand)}.ld-f .nwo-q b{display:inline}.ld-add{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--brand);font:600 14px Inter,sans-serif;cursor:pointer}[data-mode="dark"] .ld-add{color:var(--accent)}.ld-bad{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:var(--red-bg);color:var(--red);font-size:14px}.ld-bad{flex-wrap:wrap}.ld-bad span{flex:1 1 100%}.ld-bad .btn{flex:1;min-height:40px}.ld-bad small{display:block;font-size:12.5px}.ld-r .ld-no{color:var(--red)}.ld-q{margin-top:12px}.ld-q>small{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.ld-own{display:flex;gap:8px;margin-top:8px}.ld-own input{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:16px}.ld-own .btn{flex:none;width:auto;min-width:72px}.ld-sent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.ld-sent b{flex:1 1 100%;font-size:15px;font-weight:600}.ld-sent .btn{flex:1;min-height:44px}
 .ld-c{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--brand);font-size:19px;cursor:pointer}[data-mode="dark"] .ld-c{color:var(--accent)}.ld-res{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ld-res .chip{min-height:44px;justify-content:center}
 .nwo-d{text-align:center;padding:26px 6px}.nwo-d>i{font-size:56px}.panel .nwo-d h3{font-size:24px;margin:10px 0 4px}.panel .nwo-d p{font-size:14px}.nwo-ok{margin:12px 0;padding:10px;border-radius:10px;background:var(--green-bg);color:var(--green);font-size:14px;font-weight:500}
@@ -8839,7 +8840,7 @@ function newOrdKnown() {
   newOrdItems();
 }
 function newOrdLoad(cb) {
-  api('appOrderProducts', [TOKEN], function (d) { NEWORD.products = (d && d.products) || []; NEWORD.stock = (d && d.stock) || []; NEWORD.fee = (d && d.fee) || { cod: 0, freeAbove: 0 }; NEWORD.feeGot = true; if (el('noItems')) newOrdKnown(); if (cb) cb(); },
+  api('appOrderProducts', [TOKEN], function (d) { NEWORD.products = (d && d.products) || []; NEWORD.stock = (d && d.stock) || []; NEWORD.fee = (d && d.fee) || { cod: 0, freeAbove: 0 }; NEWORD.offers = (d && d.offers) || {}; NEWORD.offMax = (d && d.offMax) || 0; NEWORD.feeGot = true; if (el('noItems')) newOrdKnown(); if (cb) cb(); },
     function (e) { toast((e && e.message) || 'Products load nahi hue · dobara koshish karein'); });
 }
 // a mobile number however it was typed or pasted (+92 300 …, 0092…, 300…) → 03XXXXXXXXX, else ''
@@ -8948,13 +8949,30 @@ function newOrdFeeDefault(sub) { var f = NEWORD.fee || {}; return (f.cod && !(f.
 var newOrdNum = function (id) { return Number(String((el(id) || {}).value || '').replace(/[^0-9.]/g, '')) || 0; };
 // delivery fee default (unless the person changed it) and the total on the button
 function newOrdSig(l) { return (l || []).map(function (x) { return (x.variant || x.title) + 'x' + x.qty; }).sort().join(); }
+// what the website takes off these products for this customer: its Buy 2 / Buy 3 offers, or the lower total its form showed
+// (lead.web, only for the same products). The server counts the same way (appWebOffer_) and lets everybody give it
+function webOffer(items, lead) {
+  var by = {}, m = newOrdPriceMap(), sub = 0, off = 0, web = lead && lead.web && newOrdSig(items) === newOrdSig(lead.lines) ? lead.web : 0;
+  if (!lead) return 0;
+  items.forEach(function (it) {
+    var p = it.variant && (NEWORD.products || []).filter(function (x) { return x.variant === it.variant; })[0], s = newOrdPrice(it, m) * it.qty, k = p && String(p.pid || '').replace(/\D/g, ''); sub += s;
+    if (k) { by[k] = by[k] || { q: 0, s: 0 }; by[k].q += it.qty; by[k].s += s; }
+  });
+  Object.keys(by).forEach(function (k) {
+    var g = by[k], t = ((NEWORD.offers || {})[k] || []).filter(function (x) { return g.q >= x.q; }).pop();
+    if (t) off += t.k === 'pct' ? Math.round(g.s * t.v / 100) : Math.min(t.k === 'each' ? t.v * g.q : t.v, g.s);
+  });
+  var cap = sub * (NEWORD.offMax || 0) / 100 + 1, seen = web && web < sub ? sub - web : 0;
+  return Math.round(Math.max(off <= cap ? off : 0, seen <= cap ? seen : 0) * 100) / 100;
+}
+function newOrdOff() { return NEWORD.channel === 'incomplete' ? webOffer(NEWORD.items, NEWORD.lead) : 0; }
+function newOrdDisc() { return newOrdOff() + newOrdNum('noDisc'); }
 function newOrdCalc() {
-  var sub = newOrdSubtotal();
-  if (!NEWORD.shipEdited) el('noShip').value = sub ? String(newOrdFeeDefault(sub)) : '';
-  var total = Math.max(0, sub + newOrdNum('noShip') - newOrdNum('noDisc')), L = NEWORD.lead, off = L && L.total && sub && newOrdSig(NEWORD.items) === newOrdSig(L.lines) ? sub - L.total : 0;
-  // the website showed this customer less for the same products (its own offer): say so, one tap gives the same price
-  el('noWeb').hidden = !(off > 0 && newOrdNum('noDisc') < off);
-  if (!el('noWeb').hidden) el('noWeb').innerHTML = '<span>Website price was ' + rs(L.total) + '</span>' + (can('orders.discount') ? '<button type="button" class="nwo-add" data-off="' + off + '">Use this price</button>' : '');
+  var sub = newOrdSubtotal(), off = newOrdOff();
+  if (!NEWORD.shipEdited) el('noShip').value = sub ? String(newOrdFeeDefault(sub - off)) : '';
+  var total = Math.max(0, sub + newOrdNum('noShip') - newOrdDisc());
+  // the website's own offer is already taken off; the field below is only for more than that
+  el('noWeb').hidden = !(off > 0); el('noWebA').textContent = '− Rs ' + n0(off); el('noDiscL').textContent = off > 0 ? 'Extra discount (Rs)' : 'Discount (Rs)';
   el('noSub').textContent = sub ? 'Rs ' + n0(sub) : '—';
   el('noTotal').textContent = sub ? 'Rs ' + n0(total) : '—';
   el('noDueR').hidden = NEWORD.pay !== 'advance'; el('noDue').textContent = sub ? 'Rs ' + n0(Math.max(0, total - newOrdNum('noAdvA'))) : '—';
@@ -9026,9 +9044,9 @@ function drawNewOrder() {
       '<div class="fld"><label for="noAdvR">Transaction ID</label><input id="noAdvR" placeholder="TID / reference" autocomplete="off"></div>' + photoField('noAdvP', 'Payment ka screenshot') +
       (can('cash.edit') ? '' : '<small class="hint">Order ban jayega, magar Accounts ke payment check karne ke baad confirm hoga.</small>') + '</div>' +
     '<div class="nwo-c nwo-s"><div><span>Products</span><b id="noSub">—</b></div>' +
+      '<div id="noWeb" hidden><span>Website offer</span><b id="noWebA"></b></div>' +
       '<label><span>Delivery (Rs)</span><input id="noShip" type="text" inputmode="decimal" placeholder="0"></label>' +
-      '<label' + (can('orders.discount') ? '' : ' hidden') + '><span>Discount (Rs)</span><input id="noDisc" type="text" inputmode="decimal" placeholder="0"></label>' +
-      '<div id="noWeb" hidden></div>' +
+      '<label' + (can('orders.discount') ? '' : ' hidden') + '><span id="noDiscL">Discount (Rs)</span><input id="noDisc" type="text" inputmode="decimal" placeholder="0"></label>' +
       '<div class="nwo-t"><span>Total</span><b id="noTotal">—</b></div>' +
       '<div id="noDueR" hidden><span>Delivery par lena hai (COD)</span><b id="noDue">—</b></div></div>' +
     '<details class="nwo-m"><summary>Aur options<i class="ti ti-chevron-down"></i></summary>' +
@@ -9039,15 +9057,14 @@ function drawNewOrder() {
     '<button class="btn pri nwo-go" id="noGo" type="button">Order banayein</button></div>';
   openPanel(true); newOrdItems();
   if (el('noBack')) el('noBack').onclick = function () { openLead(NEWORD.lead.at); };
-  el('noWeb').onclick = function (e) { var b = e.target.closest('[data-off]'); if (b) { el('noDisc').value = b.getAttribute('data-off'); newOrdCalc(); } };
   var chips = function (id, key, set) { el(id).onclick = function (e) { var b = e.target.closest('[data-' + key + ']'); if (!b) return; set(b.getAttribute('data-' + key)); el(id).querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); }); }; };
-  chips('noCh', 'ch', function (v) { NEWORD.channel = v; el('noFmF').hidden = v === 'walkin'; });
+  chips('noCh', 'ch', function (v) { NEWORD.channel = v; el('noFmF').hidden = v === 'walkin'; newOrdCalc(); });
   chips('noPay', 'pay', function (v) { NEWORD.pay = v; el('noAdv').hidden = v !== 'advance'; el('noConF').hidden = v === 'advance'; newOrdCalc();
     if (v === 'advance' && can('cash.edit') && !NEWORD.advAc) { NEWORD.advAc = 1; api('getAppAdvanceAccounts', [TOKEN], function (a) { if (!el('noAdvAc')) return; NEWORD.adv.account = a.account || ''; el('noAdvAc').innerHTML = advAcctHtml('noAdvAcL', a); advAcctWire('noAdvAcL', NEWORD.adv); advAcctCash('noAdvAcL', NEWORD.adv, NEWORD.adv.method); }, function () { NEWORD.advAc = 0; }); } });
   chips('noAdvM', 'm', function (v) { NEWORD.adv.method = v; advAcctCash('noAdvAcL', NEWORD.adv, v); });
   photoWire('noAdvP', function (x) { NEWORD.adv.receipt = x; });
   el('noAdvA').oninput = newOrdCalc;
-  el('noAdvF').onclick = function () { var t = newOrdSubtotal() + newOrdNum('noShip') - newOrdNum('noDisc'); if (!(t > 0)) return toast('Pehle product chunein'); el('noAdvA').value = Math.round(t); newOrdCalc(); };
+  el('noAdvF').onclick = function () { var t = newOrdSubtotal() + newOrdNum('noShip') - newOrdDisc(); if (!(t > 0)) return toast('Pehle product chunein'); el('noAdvA').value = Math.round(t); newOrdCalc(); };
   chips('noCon', 'con', function (v) { NEWORD.confirm = v; });
   // the customer's first message: its "Ref: …" code tells the ad platform (TT TikTok, GG Google, SC Snapchat, FB Meta, or a store-button code)
   el('noFm').oninput = function () { var t = el('noFm').value, m = t.match(/\bRef\s*[:#-]?\s*([A-Z0-9]{2,6})\b/i), P = { FB: 'Meta ad', TT: 'TikTok ad', GG: 'Google ad', SC: 'Snapchat ad' }, p = m && m[1].length <= 3 && P[m[1].toUpperCase().slice(0, 2)];
@@ -9086,7 +9103,7 @@ function newOrdSend() {
   if (name.length < 2) return bad('Naam likhein', 'noName');
   if (city.length < 2) return bad('City likhein', 'noCity');
   if (addr.length < 10) return bad('Poora address likhein', 'noAddr');
-  var ship = newOrdNum('noShip'), disc = newOrdNum('noDisc'), sub = newOrdSubtotal();
+  var ship = newOrdNum('noShip'), disc = newOrdDisc(), sub = newOrdSubtotal();
   if (disc > sub + ship) return bad('Discount total se zyada nahi ho sakta', 'noDisc');
   var adv = NEWORD.pay === 'advance' ? newOrdNum('noAdvA') : 0, A = NEWORD.adv, tid = el('noAdvR').value.trim();
   if (NEWORD.pay === 'advance') {
@@ -9146,6 +9163,7 @@ function leadsLoad(cb, bad) {
 }
 function openLeads(at) { // at = first seen: that customer's window (from a notification)
   if (!LEADS) { el('panel').innerHTML = '<h3>Incomplete orders</h3><div id="ldList">' + skList(3) + '</div>'; openPanel(true); } else if (leadOf(at)) openLead(at); else drawLeads();
+  if (!NEWORD.products || !NEWORD.feeGot) newOrdLoad(function () { var w = el('ldWin'); if (w) leadShow(Number(w.getAttribute('data-at'))); }); // prices and offers for the window
   leadsLoad(function () { if (el('ldList')) { if (leadOf(at)) openLead(at); else drawLeads(); } },
     function (e) { if (el('ldList') && !LEADS) el('ldList').innerHTML = '<div class="card empty">' + esc((e && e.message) || 'Could not load') + '</div>'; else toast('Could not refresh the list'); });
 }
@@ -9239,7 +9257,7 @@ function drawLeads() {
   var row = function (x) {
     var st = leadSay(x);
     return '<button type="button" class="ld-r" data-lead="' + x.at + '"><span><b>' + esc([x.name || leadPhone(x), x.city].filter(Boolean).join(' · ')) + '</b>' +
-      '<small>' + esc([x.items || 'No product', x.total ? rs(x.total) : ''].filter(Boolean).join(' · ')) + '</small><small>' + esc([leadAgo(x), x.from ? 'from ' + x.from : ''].filter(Boolean).join(' · ')) + '</small>' +
+      '<small>' + esc([x.items || 'No product', x.final != null ? rs(x.final) : x.total ? rs(x.total) : ''].filter(Boolean).join(' · ')) + '</small><small>' + esc([leadAgo(x), x.from ? 'from ' + x.from : ''].filter(Boolean).join(' · ')) + '</small>' +
       (leadBad(x.at) ? '<small class="ld-no">Not saved · open to try again</small>' : st ? '<small><em>' + esc(st) + '</em></small>' : '') + '</span><i class="ti ti-chevron-right"></i></button>';
   };
   var box = function (t, l) { return l.length ? '<div class="pday"><span>' + t + ' · ' + l.length + '</span></div><div class="ld-box">' + l.map(row).join('') + '</div>' : ''; };
@@ -9252,6 +9270,13 @@ function drawLeads() {
   el('ldList').onclick = function (e) { var b = e.target.closest('[data-lead]'); if (b) openLead(b.getAttribute('data-lead')); };
 }
 function leadItemsText(l) { return (l || []).map(function (i) { return (i.qty > 1 ? i.qty + ' × ' : '') + i.title; }).join(', '); }
+// what this customer pays: products, the website's offer, delivery, final; null while the prices are not here yet
+function leadMoney(x) {
+  var l = x.lines || [], m = newOrdPriceMap();
+  if (x.state === 'Ordered' || !l.length || !NEWORD.feeGot || !l.every(function (i) { return m[i.variant] > 0; })) return null;
+  var sub = l.reduce(function (a, i) { return a + m[i.variant] * i.qty; }, 0), off = webOffer(l, x), fee = newOrdFeeDefault(sub - off);
+  return { sub: sub, off: off, fee: fee, total: sub - off + fee };
+}
 function openLead(at, ask) { // ask = the result whose question is open ('Call later' / 'Not interested')
   var d = LEADS || { list: [] }, x = leadOf(at);
   if (!x) return drawLeads();
@@ -9267,7 +9292,10 @@ function openLead(at, ask) { // ask = the result whose question is open ('Call l
   var lines = (x.lines || []).map(function (l, i) {
     return '<div class="ld-f"><div><b>' + esc(l.title) + '</b></div>' + (edit ? '<span class="nwo-q"><button type="button" data-lq="-1" data-i="' + i + '" aria-label="' + (l.qty > 1 ? 'One less' : 'Remove') + '">' + (l.qty > 1 ? '−' : '<i class="ti ti-trash"></i>') + '</button><b>' + l.qty + '</b><button type="button" data-lq="1" data-i="' + i + '" aria-label="One more">+</button></span>' : '<b>× ' + l.qty + '</b>') + '</div>';
   }).join('');
-  var all = [['Phone', d.contact ? ph : ''], ['Name', name], ['City', x.city], ['Address', x.address], ['Products', x.items], ['Total', x.total ? rs(x.total) : '']]
+  var M = leadMoney(x), row = function (k, v, big) { return '<div class="ld-m' + (big ? ' big' : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
+  var money = M ? row('Products', rs(M.sub)) + (M.off ? row('Website offer', '− ' + rs(M.off)) : '') + row('Delivery', M.fee ? rs(M.fee) : 'Free') + row('Final total', rs(M.total), 1)
+    : x.final != null ? row('Final total', rs(x.final), 1) : row('Total', x.total ? rs(x.total) : '—', 1);
+  var all = [['Phone', d.contact ? ph : ''], ['Name', name], ['City', x.city], ['Address', x.address], ['Products', x.items], ['Discount', M && M.off ? rs(M.off) : ''], ['Delivery', M ? (M.fee ? rs(M.fee) : 'Free') : ''], ['Total', M ? rs(M.total) : x.final != null ? rs(x.final) : x.total ? rs(x.total) : '']]
     .filter(function (f) { return f[1]; }).map(function (f) { return f[0] + ': ' + f[1]; }).join('\n');
   var chip = function (attr, t, on) { return '<button type="button" class="chip' + (on ? ' on' : '') + '" ' + attr + '>' + esc(t) + '</button>'; };
   var t0 = pkDay(new Date()), six = Date.parse(t0 + 'T18:00:00+05:00'), later = [['In 1 hour', Date.now() + 3600000]].concat(six > Date.now() + 1800000 ? [['Today 6 PM', six]] : [], [['Tomorrow 11 AM', Date.parse(addDays(t0, 1) + 'T11:00:00+05:00')], ['Tomorrow 6 PM', Date.parse(addDays(t0, 1) + 'T18:00:00+05:00')]]);
@@ -9283,7 +9311,7 @@ function openLead(at, ask) { // ask = the result whose question is open ('Call l
     '<div class="pday"><span>CUSTOMER</span></div><div class="ld-box">' + (d.contact ? fld('phone', 'Phone', ph, 'type="tel" inputmode="tel" maxlength="20"') : '<div class="ld-f"><div><small>Phone</small><b>' + esc(ph) + '</b></div></div>') + fld('name', 'Name', name, 'maxlength="60" autocapitalize="words"') + '</div><div class="err" id="ldErr" role="alert"></div>' +
     '<div class="pday"><span>DELIVERY</span></div><div class="ld-box">' + fld('city', 'City', x.city, 'maxlength="60" autocapitalize="words"') + (d.contact ? fld('address', 'Address', x.address) : '') + '</div>' +
     '<div class="pday"><span>ORDER</span></div><div class="ld-box">' + (lines || '<div class="ld-f"><div><b class="no">No product</b></div></div>') + (edit ? '<button type="button" class="ld-add" id="ldAdd"><i class="ti ti-plus"></i>Add a product</button>' : '') +
-      '<div class="ld-f"><div><small>Total</small><b>' + (x.total ? rs(x.total) : '—') + '</b></div></div></div>' +
+      money + '</div>' +
     '<div class="btns"><button type="button" class="btn grow" data-copy="' + esc(all) + '" data-copied="All details copied"><i class="ti ti-copy"></i>Copy all</button>' +
       (d.contact && edit ? '<button type="button" class="btn pri grow" id="ldNew"><i class="ti ti-shopping-cart-plus"></i>Create order</button>' : '') + '</div></div>';
   openPanel(true); if (same) el('panel').scrollTop = y;
@@ -9299,7 +9327,8 @@ function openLead(at, ask) { // ask = the result whose question is open ('Call l
   var saveLines = function (l) { // the total is ours once the products are changed
     var m = newOrdPriceMap(), sum = 0, known = l.every(function (i) { sum += (m[i.variant] || 0) * i.qty; return m[i.variant] > 0; });
     if (!known) return toast('A product is not available any more · remove it first');
-    leadSend(x, { do: 'edit', lines: l, total: sum }, { lines: l, items: leadItemsText(l), total: sum }); openLead(at);
+    sum -= webOffer(l, { lines: [] }); // the website's offer for the new quantity
+    leadSend(x, { do: 'edit', lines: l, total: sum }, { lines: l, items: leadItemsText(l), total: sum, web: 0 }); openLead(at);
   };
   var prices = function (go) { if (NEWORD.products) return go(); toast('Products are loading…'); newOrdLoad(function () { if (el('ldWin') && el('ldWin').getAttribute('data-at') === String(at)) go(); }); };
   el('ldWin').onclick = function (e) {
