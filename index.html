@@ -1292,7 +1292,7 @@ a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-29'; // shown at the bottom of the menu
+  window.EH_BUILD = '2026-12-31'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -2715,6 +2715,12 @@ function homeCards(d) {
 // open (server answer kept 40 s); nothing runs while the app is hidden or locked.
 var TD = { data: null, at: 0, busy: false, bad: false, open: {}, pick: 'today', own: null, past: {}, err: '' };
 // proof of the platform (app/AppOrderSource.js): word on the order, class
+// the internet address of an order and its rough city (2026-12-31): a hint only, the city of mobile data is often wrong
+function tdNet(o) {
+  if (!o.net) return '';
+  return '<br>IP city: ' + (o.net.city ? esc(o.net.city) + ' (estimate)' : 'not known') + (o.city ? ' · Address city: ' + esc(o.city) : '') + (o.net.ip ? '<br>IP address: ' + esc(o.net.ip) : '') +
+    '<br><small>On mobile data the IP often shows a big city. Not a sign of a fake order.</small>';
+}
 var TD_CHECK = { verified: ['Verified', 'ok'], one: ['One source', ''], conflict: ['Conflict', 'bad'], none: ['No proof', 'warn'] };
 var TD_EV = { sent: 'sent', test: 'sent as a test', wait: 'trying again', fail: 'not sent' };
 function todayChecks(r) { return Object.keys(TD_CHECK).filter(function (k) { return r[k]; }).map(function (k) { return TD_CHECK[k][0] + ' ' + r[k]; }).join(' · '); }
@@ -2829,7 +2835,7 @@ function drawToday(first) {
         return '<div class="row td-o" role="button" tabindex="0" aria-expanded="' + !!op + '" data-td="' + esc(id) + '"><span><b style="color:var(--text)">' + esc(o.ref || 'Being created') + '</b>' + (o.cancelled ? ' <i class="late-t">Cancelled</i>' : '') + '<br><small>' + esc([o.time, o.city, o.total ? rs(o.total) : ''].filter(Boolean).join(' · ')) + '</small></span>' +
           '<span style="text-align:right">' + esc(o.from) + '<br><small>' + TD_PLACE[o.place] + '</small><br><i class="td-ck ' + c[1] + '">' + c[0] + '</i></span></div>' +
           (op ? '<div class="mnote td-why">' + (o.why.length ? o.why.map(function (w) { return esc(w[0]) + ': ' + esc(w[1]); }).join('<br>') : 'No proof found, counted as ' + esc(o.from)) +
-            '<br>Purchase event: ' + (o.ev.length ? o.ev.map(function (e) { return e[0] + ' ' + TD_EV[e[1]]; }).join(' · ') : 'no record in ORDI') + '</div>' : ''); }).join('') + (d.more ? '<p class="mnote">' + d.more + ' older orders are not listed here. Choose fewer days to see them.</p>' : '') + '</div>' : '');
+            '<br>Purchase event: ' + (o.ev.length ? o.ev.map(function (e) { return e[0] + ' ' + TD_EV[e[1]]; }).join(' · ') : 'no record in ORDI') + tdNet(o) + '</div>' : ''); }).join('') + (d.more ? '<p class="mnote">' + d.more + ' older orders are not listed here. Choose fewer days to see them.</p>' : '') + '</div>' : '');
   }
   p.innerHTML = h; openPanel(true); p.setAttribute('data-view', 'today'); p.scrollTop = keep;
   if (p.querySelector('.td-pick')) p.querySelector('.td-pick').scrollLeft = chx;
