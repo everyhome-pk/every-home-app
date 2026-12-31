@@ -3553,7 +3553,7 @@ function loadParcels(fresh) {
 }
 function renderParcels() {
   if (!P.data) return;
-  var q = P.q.toLowerCase().replace(/\s+/g, ' ').trim(), qd = q.replace(/[^0-9]/g, '');
+  var q = P.q.toLowerCase().replace(/\s+/g, ' ').trim();
   var ctx = P.ctx;
   var courierIs = function (p, c) { return String(p.courier).toLowerCase().indexOf(c.slice(0, 4)) === 0; };
   var found = P.data.parcels.filter(function (p) {
@@ -3562,8 +3562,8 @@ function renderParcels() {
     if (ctx && ctx.courier !== 'all' && !courierIs(p, ctx.courier)) return false;
     if (P.courier !== 'all' && !courierIs(p, P.courier)) return false;
     if (!q) return true;
-    return [p.cn, p.name, p.phone, p.city, p.ref, p.id].join(' ').toLowerCase().indexOf(q) !== -1 ||
-      (qd.length >= 4 && String(p.phone).replace(/[^0-9]/g, '').indexOf(qd.replace(/^92/, '0')) !== -1);
+    // the same match as the 🔍 search: a number in any form (0300, +92, 92, with - or spaces), the customer's other number too
+    return shHit(shHay([p.cn, p.name, p.phone, p.city, p.ref, p.id].concat(p.phones || [])), q);
   });
   var counts = { all: found.filter(function (p) { return p.stage !== 'cancelled'; }).length }; // like Home: cancelled orders only under their own chip
   found.forEach(function (p) { counts[p.stage] = (counts[p.stage] || 0) + 1; Object.keys(PFILTER).forEach(function (k) { if (PFILTER[k](p)) counts[k] = (counts[k] || 0) + 1; }); });
@@ -3579,6 +3579,7 @@ function renderParcels() {
     '<button class="pbtn" data-fc="p"><i class="ti ti-truck"></i><span>' + esc(cLabel) + '</span><i class="ti ti-chevron-down"></i></button></div>';
   var list = found.filter(function (p) { return P.filter === 'all' ? p.stage !== 'cancelled' : PFILTER[P.filter] ? PFILTER[P.filter](p) : p.stage === P.filter; })
     .sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); });
+  if (q && !list.length && P.filter === 'all') list = found.slice().sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); }); // only cancelled orders match: show them, not "nothing found"
   if (!list.length) { el('plist').innerHTML = '<div class="card empty"><i class="ti ti-package-off" style="color:var(--faint)"></i>No parcels found</div>'; return; }
   var cod = list.reduce(function (s, p) { return s + (Number(p.total) || 0); }, 0);
   // Grouped by day: the dispatch day (order day while not shipped yet), newest first
@@ -3587,7 +3588,7 @@ function renderParcels() {
   var groups = {};
   shown.forEach(function (p) { var k = p.ms ? pkDay(new Date(p.ms)) : ''; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(p); });
   var dayLabel = function (k) { if (!k) return 'NO DATE'; var t = niceDay(k).toUpperCase(); return k === today ? 'TODAY · ' + t : k === yday ? 'YESTERDAY · ' + t : t; };
-  var hidC = P.filter === 'all' ? found.filter(function (p) { return p.stage === 'cancelled'; }).length : 0;
+  var hidC = P.filter === 'all' && !list.every(function (p) { return p.stage === 'cancelled'; }) ? found.filter(function (p) { return p.stage === 'cancelled'; }).length : 0;
   el('plist').innerHTML = '<div class="psum"><span><b class="num">' + list.length + '</b> parcels' + (hidC ? ' <small style="color:var(--muted)">· ' + hidC + ' cancelled not shown</small>' : '') + '</span><span><b class="num">' + rs(cod) + '</b> COD</span></div>' +
     order.map(function (k) {
       return '<div class="pday"><span>' + dayLabel(k) + '</span><span class="num">' + days[k] + '</span></div><div class="plist-box">' + groups[k].map(parcelRow).join('') + '</div>';
@@ -9005,18 +9006,32 @@ function newOrdCust(all) {
     '<div class="nwo-k">' + chip(k.delivered, 'delivered', 'green') + chip(k.returned, 'wapas', 'red') + chip(k.cancelled, 'cancel', 'muted') + chip(k.open, 'chal raha', 'blue') + '</div>' +
     (open.length ? '<div class="nwo-al"><i class="ti ti-alert-triangle"></i><span>' + (open[0].ref ? esc(open[0].ref) : 'Ek order') + ' pehle se chal raha hai. Wohi order dobara to nahi?</span></div>' : '') +
     L.slice(0, all ? L.length : 3).map(newOrdPast).join('') +
-    (!all && L.length > 3 ? '<button type="button" class="nwo-add" data-all="1">' + (L.length - 3) + ' aur order dekhein</button>' : '') + '</div>';
+    (!all && L.length > 3 ? '<button type="button" class="nwo-add" data-all="1">' + (L.length - 3) + ' aur order dekhein</button>' : '') + (c.part ? '<small class="nwo-part">' + (c.part === 1 ? 'Checking older orders…' : 'Older orders could not be checked <button type="button" class="nwo-add" data-again="1">Try again</button>') + '</small>' : '') + '</div>';
+}
+// what this phone already knows about the number (its parcels list), at once; the server's full history takes its place
+function newOrdLocal(ph) {
+  var nat = shPhoneNat(ph), L = nat && can('parcels.view') && P.data ? P.data.parcels.filter(function (p) { return shPhoneNat(p.phone) === nat; }) : [];
+  if (!L.length) return null;
+  L.sort(function (a, b) { return (b.ms || 0) - (a.ms || 0); });
+  var out = function (s) { return s === 'delivered' || s === 'cancelled' ? s : s === 'returned' || s === 'returning' ? 'returned' : 'open'; };
+  var k = { delivered: 0, returned: 0, cancelled: 0, open: 0 }, pick = function (f) { return (L.filter(function (p) { return p[f]; })[0] || {})[f] || ''; };
+  L.forEach(function (p) { k[out(p.stage)]++; });
+  return { found: true, part: 1, name: pick('name'), city: pick('city'), address: pick('address'), count: k, total: L.length, orders: L.map(function (p) {
+    var bad = /^(returned|returning|ndr)$/.test(p.stage);
+    return { ref: p.ref, date: p.ordered || p.date, total: p.total, items: p.items, stage: p.stage, tries: bad ? p.attempts || 0 : 0, why: bad ? p.reason || '' : '', out: out(p.stage), courier: p.cn ? p.courier : '' }; }) };
 }
 // number complete → who is it. Name, city and address are filled only where the person has not typed anything themselves
 function newOrdAsk() {
   var ph = newOrdPhone(el('noPhone').value);
   if (ph === NEWORD.asked) return;
   NEWORD.asked = ph; NEWORD.cust = ph ? { wait: 1 } : null;
-  newOrdFill({}); newOrdCust();
+  newOrdFill({});
+  var loc = ph && newOrdLocal(ph); if (loc) { NEWORD.cust = loc; newOrdFill(loc); }
+  newOrdCust();
   if (!ph) return;
   var req = NEWORD.req, mine = function () { return el('noCust') && NEWORD.req === req && NEWORD.asked === ph; };
   api('getAppCustomer', [TOKEN, ph], function (d) { if (!mine()) return; NEWORD.cust = d || { found: false }; if (d && d.found) newOrdFill(d); newOrdCust(); },
-    function () { if (!mine()) return; NEWORD.cust = { err: 1 }; newOrdCust(); });
+    function () { if (!mine()) return; if (loc) loc.part = 2; else NEWORD.cust = { err: 1 }; newOrdCust(); });
 }
 function newOrdFill(d) {
   [['noName', 'name'], ['noCity', 'city'], ['noAddr', 'address']].forEach(function (x) {
@@ -12524,7 +12539,7 @@ function addrIssues(addr, city) {
 function shStage(st) { return st ? STAGE_SHORT[st] || (STAGE[st] || [])[0] || '' : ''; }
 function shHit(hay, q) {
   if (/^[+\d\s()-]+$/.test(q)) { // only digits: a number however it is written (+92 300…, 0300-…, 300…; sheets drop the leading 0)
-    var raw = q.replace(/[^0-9]/g, ''), alt = raw.replace(/^(92|0)/, '');
+    var raw = q.replace(/[^0-9]/g, ''), alt = raw.replace(/^(0092|92|0)/, '');
     return !raw || hay.indexOf(raw) !== -1 || (alt.length >= 4 && hay.indexOf(alt) !== -1);
   }
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return hay.indexOf(w) !== -1; });
