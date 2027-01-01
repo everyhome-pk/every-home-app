@@ -11533,6 +11533,7 @@ function rs2(n) { return 'Rs ' + (Math.round((n || 0) * 100) / 100).toLocaleStri
 // products made elsewhere (Stock, kits) show in the purchase pickers before Purchases reloads (user 2026-11-18)
 function purItemsMerge(d) {
   if (!d || !d.items || !STK.data || !STK.data.items) return;
+  if (!((STK.at || 0) > (PUR.at || 0))) return; // only a newer stock list knows more; an old one brought deleted products back
   STK.data.items.forEach(function (i) {
     if (i.kind !== 'Item' || stkIsAlias(i.sku) || d.items.some(function (x) { return x.sku === i.sku; })) return;
     d.items.push({ sku: i.sku, name: i.name, unit: i.unit || 'pcs', available: i.available != null ? i.available : null, status: '', isNew: /^EH-NEW-/.test(i.sku) });
@@ -11726,8 +11727,25 @@ function renderPurchases() {
   el('panel').querySelectorAll('[data-po]').forEach(function (r) { r.onclick = function () { openPurchase(r.getAttribute('data-po')); }; });
 }
 // New purchase: supplier (pick or add), products with qty + price (the last price is filled in), expected cargo, optional payment now
+// The form opens at once with the list kept on the phone; the server's list comes in behind it (owner 2027-01-01: a product
+// taken out stayed in New purchase for hours). What was typed stays; a line whose product is gone is taken off (its name comes back).
+function purRefit(st, d, made) {
+  made.items.forEach(function (i) { if (!d.items.some(function (x) { return x.sku === i.sku; })) d.items.push(i); }); // made in this form while the list was on its way
+  made.suppliers.forEach(function (s) { if (!d.suppliers.some(function (x) { return x.name === s.name; })) d.suppliers.push(s); });
+  var gone = [];
+  st.lines = st.lines.filter(function (l) { var it = d.items.filter(function (i) { return i.sku === l.sku; })[0]; if (it) l.name = it.name; else gone.push(l.name); return !!it; });
+  if (st.supplier && !d.suppliers.some(function (s) { return s.name === st.supplier; })) st.supplier = '';
+  return gone;
+}
+// asks the server for the list; done(list) only when nothing newer (a save) came in meanwhile
+function purFresh(done) {
+  if (PUR.at && Date.now() - PUR.at < 10000) return;
+  var was = PUR.at;
+  api('getAppPurchases', [TOKEN], function (pd) { if (PUR.at !== was) return; purKeep(pd); done(pd); }, function () {}); // no internet: the kept list stays
+}
 function openNewPurchase(opt) {
   opt = opt || {}; purItemsMerge(PUR.data);
+  var made = { items: [], suppliers: [] };
   var d = PUR.data, st = { supplier: '', lines: [], from: (d.from || ['Business account'])[0], inv: '' }, back = opt.back || renderPurchases;
   var want = opt.lines || (opt.skus || []).map(function (s) { return { sku: s, qty: 0 }; });
   if (opt.supplier && d.suppliers.some(function (s) { return s.name === opt.supplier; })) st.supplier = opt.supplier;
@@ -11869,7 +11887,8 @@ function openNewPurchase(opt) {
   el('nsSave').onclick = function () {
     var n = el('nsName').value.trim(); if (!n) { el('npErr').textContent = 'Write the supplier name'; return; }
     api('appSaveSupplier', [TOKEN, { name: n, contact: el('nsContact').value.trim(), city: el('nsCity').value.trim(), phone: el('nsPhone').value.trim(), lead: Number(el('nsLead').value) || 0 }], function (r) {
-      if (!d.suppliers.some(function (s) { return s.name === r.name; })) d.suppliers.push({ name: r.name, contact: el('nsContact').value.trim(), city: el('nsCity').value.trim(), phone: el('nsPhone').value.trim(), toPay: 0 });
+      var ns = { name: r.name, contact: el('nsContact').value.trim(), city: el('nsCity').value.trim(), phone: el('nsPhone').value.trim(), toPay: 0 };
+      made.suppliers.push(ns); if (!d.suppliers.some(function (s) { return s.name === r.name; })) d.suppliers.push(ns);
       st.supplier = r.name; el('npSup').innerHTML = supOpts(); el('npNewSup').hidden = true; el('npErr').textContent = ''; toast(r.existed ? 'Supplier already saved · selected' : '✅ Supplier saved'); draw();
     }, function (e) { el('npErr').textContent = (e && e.message) || 'Not saved'; });
   };
@@ -11885,7 +11904,8 @@ function openNewPurchase(opt) {
     el('nnSave').disabled = true;
     api('appAddProduct', [TOKEN, { name: n, unit: el('nnUnit').value }], function (r) {
       el('nnSave').disabled = false;
-      if (!d.items.some(function (i) { return i.sku === r.sku; })) d.items.push({ sku: r.sku, name: r.name, unit: r.unit, available: null, status: '', isNew: true });
+      var ni = { sku: r.sku, name: r.name, unit: r.unit, available: null, status: '', isNew: true };
+      made.items.push(ni); if (!d.items.some(function (i) { return i.sku === r.sku; })) d.items.push(ni);
       if (!st.lines.some(function (l) { return l.sku === r.sku; })) st.lines.push({ sku: r.sku, name: r.name, unit: r.unit, qty: Number(el('nnQty').value) || 0, price: Number(el('nnPrice').value) || 0, edited: !!el('nnPrice').value });
       STK.at = 0; el('nnName').value = ''; el('nnQty').value = ''; el('nnPrice').value = ''; el('npNewProd').hidden = true; el('npErr').textContent = ''; toast(r.existed ? 'Product already there · added' : '✅ Product added'); draw();
     }, function (e) { el('nnSave').disabled = false; el('npErr').textContent = (e && e.message) || 'Not saved'; });
@@ -11903,6 +11923,14 @@ function openNewPurchase(opt) {
       function (e) { el('npGo').disabled = false; el('npErr').textContent = (e && e.message) || 'Not saved'; });
   };
   draw();
+  var box = el('npLines');
+  purFresh(function (pd) {
+    if (el('npLines') !== box || el('npGo').disabled) return; // the form was left, or is being saved
+    d = pd; var gone = purRefit(st, d, made), typing = box.contains(document.activeElement);
+    if (el('npSup').value !== '__new') el('npSup').innerHTML = supOpts();
+    if (gone.length || !typing) draw(); else { el('npAdd').innerHTML = itemOpts(); drawSup(); drawTotal(); }
+    if (gone.length) toast(gone.join(', ') + ' is not in Products any more · taken off');
+  });
 }
 // One purchase: what was ordered / received, charges, payments; Receive and Pay
 function openPurchase(po) {
