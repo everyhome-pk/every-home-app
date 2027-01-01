@@ -8405,6 +8405,7 @@ function renderStock() {
       }).join('') + '</div>' : '') +
     (edit && (d.nameLinks || []).length ? '<div class="card" style="padding:0"><div class="h" style="padding:12px 14px 0"><b>Name links</b><span>' + d.nameLinks.length + '</span></div><p style="margin:0 14px 6px;color:var(--muted);font-size:12.5px">Order lines made by hand, linked to your products. A wrong one: remove it and link again.</p>' +
       d.nameLinks.slice(0, 20).map(function (x) { return '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><span>' + esc(x.name) + '</span></div><div class="prow-2"><span>' + esc(x.note) + '</span></div></div><button class="btn prow-btn" data-unl="' + esc(x.sku) + '"><i class="ti ti-unlink"></i>Remove</button></div>'; }).join('') + '</div>' : '') +
+    stkRemovedHtml(d, edit) +
     '<div class="btns" style="margin-top:10px">' + (d.started ? '<button class="btn" id="stDays"><i class="ti ti-calendar-stats"></i>Daily summary</button>' : '') + ((edit || can('inventory.count')) && d.started ? '<button class="btn" id="stCount"><i class="ti ti-list-numbers"></i>Count stock</button>' : '') + '<button class="btn" id="stClose">Close</button></div>';
   openPanel(true); el('panel').setAttribute('data-view', 'stock');
   el('stClose').onclick = closePanel;
@@ -8413,6 +8414,13 @@ function renderStock() {
   el('panel').querySelectorAll('[data-unl]').forEach(function (b) { b.onclick = function () {
     var sku = b.getAttribute('data-unl');
     api('appUnlinkName', [TOKEN, sku], function () { STK.data.nameLinks = (STK.data.nameLinks || []).filter(function (x) { return x.sku !== sku; }); STK.at = 0; toast('Removed · the line asks again within 15 minutes'); renderStock(); }, function (e) { toast((e && e.message) || 'Not removed'); });
+  }; });
+  el('panel').querySelectorAll('[data-pb]').forEach(function (b) { b.onclick = function () {
+    var sku = b.getAttribute('data-pb'); b.disabled = true;
+    api('appSetProductRemoved', [TOKEN, sku, false], function () {
+      STK.data.removed = (STK.data.removed || []).filter(function (x) { return x.sku !== sku; }); STK.at = 0;
+      toast('✅ Put back · in the list within 15 minutes'); if (el('panel').getAttribute('data-view') === 'stock') renderStock();
+    }, function (e) { b.disabled = false; toast((e && e.message) || 'Not saved'); });
   }; });
   el('panel').querySelectorAll('[data-fr]').forEach(function (r) { r.onclick = function () { openFresh(r.getAttribute('data-fr')); }; });
   if (el('stKits')) el('stKits').onclick = openKits;
@@ -8427,6 +8435,29 @@ function renderStock() {
   if (el('stCount0')) el('stCount0').onclick = function () { openStockCount(false); };
   if (el('stDue')) el('stDue').onclick = function () { openStockCount(true); };
   if (el('stDays')) el('stDays').onclick = function () { openStockDays(); };
+}
+// Products taken off the list (owner 2027-01-01): nothing is deleted, each one can come back
+function stkRemovedHtml(d, edit) {
+  var l = edit ? d.removed || [] : [];
+  return !l.length ? '' : '<div class="card" style="padding:0"><div class="h" style="padding:12px 14px 0"><b>Removed products</b><span>' + l.length + '</span></div>' + l.map(function (x) {
+    return '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><span>' + esc(x.name) + '</span></div><div class="prow-2"><span>' + esc(x.day + ' · ' + x.by) +
+      (x.onHand ? ' · <b style="color:var(--amber)">stock is ' + stkQty(x.onHand, x.unit) + ' now</b>' : '') + '</span></div></div><button class="btn prow-btn" type="button" data-pb="' + esc(x.sku) + '">Put back</button></div>';
+  }).join('') + '</div>';
+}
+function openRemoveProduct(i) {
+  el('panel').innerHTML = '<button class="btn mini" id="rmBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(i.name) + '</button><h3>Remove from list?</h3>' +
+    '<p>' + esc(i.name) + ' leaves the stock list and the product choices. Nothing is deleted: its history stays and you can put it back from Stock → Removed products. Your Shopify store does not change.</p>' +
+    '<div class="err" id="rmErr" style="margin-bottom:12px"></div><button class="btn pri" id="rmGo" type="button" style="width:100%;padding:12px">Remove from list</button>';
+  openPanel(true); var still = panelAsk();
+  el('rmBack').onclick = function () { openStockItem(i.sku); };
+  el('rmGo').onclick = function () {
+    el('rmGo').disabled = true; el('rmErr').textContent = '';
+    api('appSetProductRemoved', [TOKEN, i.sku, true], function (r) {
+      if (r.stops) { if (still()) { el('rmGo').disabled = false; el('rmErr').innerHTML = '<b>Cannot be removed yet</b><br>' + r.stops.map(esc).join('<br>'); } return; }
+      STK.data.items = STK.data.items.filter(function (x) { return x.sku !== i.sku; }); STK.at = 0; toast('✅ Removed from the list');
+      if (still()) openStock('');
+    }, function (e) { if (still()) { el('rmGo').disabled = false; el('rmErr').textContent = (e && e.message) || 'Not saved'; } });
+  };
 }
 // Correct a product's name (user 2026-11-18: spelling mistake). The SKU stays, so stock, kits and purchases keep working.
 function openNameEdit(i) {
@@ -8599,8 +8630,10 @@ function openStockItem(sku) {
       var mp = m.ref && /^(Sale|Return|Unbooked|Return reversed)/i.test(m.type) && !/^(ENT-|PO|BODY)/.test(m.ref) ? m.ref : '';
       return '<div class="prow"' + (mp ? ' data-p="' + esc(mp) + '"' : ' style="cursor:default"') + '><div class="prow-m"><div class="prow-1"><span>' + esc(m.type) + (m.ref && !/^ENT-/.test(m.ref) ? ' · ' + esc((mp && (findParcel(mp) || {}).ref) || m.ref) : '') + (mp ? ' <i class="ti ti-chevron-right" style="color:var(--muted)"></i>' : '') + '</span><b class="num" style="color:' + (m.qty < 0 ? 'var(--red)' : 'var(--green)') + '">' + (m.qty > 0 ? '+' : '') + stkQty(m.qty, i.unit) + '</b></div>' +
         '<div class="prow-2"><span>' + esc([m.at, m.by !== 'system' ? m.by : '', m.note].filter(Boolean).join(' · ')) + '</span></div></div></div>';
-    }).join('') : '<div class="empty">No changes yet</div>') + '</div>';
+    }).join('') : '<div class="empty">No changes yet</div>') + '</div>' +
+    (edit ? '<button class="btn" id="siRemove" type="button" style="width:100%;margin:0 0 12px">Remove from list</button>' : '');
   openPanel(true);
+  if (el('siRemove')) el('siRemove').onclick = function () { openRemoveProduct(i); };
   if (el('siNegIn')) el('siNegIn').onclick = function () { openStockIn(sku, { qty: -i.onHand, note: 'came but not entered · was below zero' }); };
   if (el('siNegLink')) el('siNegLink').onclick = openStockLink;
   el('siBack').onclick = renderStock;
