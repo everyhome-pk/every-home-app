@@ -10134,10 +10134,10 @@ function openPnl(period) {
       '<div id="plDates" hidden class="card"><div class="btns"><div class="fld" style="flex:1;margin:0"><label>From</label><input id="ppF" type="date"></div><div class="fld" style="flex:1;margin:0"><label>To</label><input id="ppT" type="date"></div></div>' +
       '<button class="btn pri" id="ppGo" type="button" style="width:100%;margin-top:8px">Show</button></div>';
     var maxNet = Math.max.apply(null, (p.trend || []).map(function (x) { return Math.abs(x.net); }).concat([1]));
-    el('panel').innerHTML = '<h3>Profit & loss</h3><p>Parcels in the month they were dispatched · counted once delivered or returned</p>' + bar +
+    el('panel').innerHTML = '<h3>Profit & loss</h3><p>' + (p.basis === 'order' ? 'Parcels in the month the customer ordered' : p.basis === 'mixed' ? 'Parcels by order date from December 2026, by dispatch date before' : 'Parcels in the month they were dispatched') + ' · counted once delivered or returned</p>' + bar +
       // finished by tracking, not in the courier's figures yet: counted at the order total and that courier's usual fees
       (p.estimate ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-calculator"></i> ' + p.estimate.n + ' finished parcel' + (p.estimate.n > 1 ? 's' : '') + ' not in the courier\'s figures yet · counted at the order total (' + rs(p.estimate.sales) + ') and the usual courier fees + taxes (' + rs(p.estimate.fees) + ') until the courier\'s figures come</div>' : '') +
-      (p.late ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-history"></i> ' + p.late.n + ' parcel' + (p.late.n > 1 ? 's' : '') + ' booked in ' + Object.keys(p.late.months).map(function (m) { return fnMonthName(m); }).join(', ') + ' (closed) finished in this period · ' + p.late.delivered + ' delivered' + (p.late.returned ? ' · ' + p.late.returned + ' returned' : '') + (p.late.value ? ' · ' + rs(p.late.value) : '') + ' · counted here</div>' : '') +
+      (p.late ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-history"></i> ' + p.late.n + ' parcel' + (p.late.n > 1 ? 's' : '') + ' of ' + Object.keys(p.late.months).map(function (m) { return fnMonthName(m); }).join(', ') + ' (closed) finished in this period · ' + p.late.delivered + ' delivered' + (p.late.returned ? ' · ' + p.late.returned + ' returned' : '') + (p.late.value ? ' · ' + rs(p.late.value) : '') + ' · counted here</div>' : '') +
       (p.open && p.open.n ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-truck"></i> ' + p.open.n + ' of ' + p.booked + ' parcels still with the courier · ' + rs(p.open.value) + (p.open.goods > 0 ? ' · goods cost ' + rs(p.open.goods) : '') + ' · sale and goods cost join when delivered</div>'
         : p.booked ? '<div class="tk" style="margin:0 0 10px"><i class="ti ti-circle-check"></i> Final · all ' + p.booked + ' parcels finished</div>' : '') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px">' +
@@ -10936,7 +10936,7 @@ function drawMonthReport(d) {
       '<div><small>Net profit</small><b class="' + (p.net < 0 ? 'neg' : 'pos') + '">' + mny(p.net) + '</b><i>' + pc(p.net) + ' of sales</i></div>' +
       '<div><small>Delivery rate</small><b>' + rate + '%</b><i>' + ret + ' returned</i></div>' +
       '<div><small>Ads</small><b>' + n0(p.ads) + '</b><i>' + (p.mer ? 'MER ' + p.mer + '×' : pc(p.ads) + ' of sales') + '</i></div></div>' +
-    '<p class="mr-n">All amounts in Pakistani rupees (PKR). Parcels count in the month they were dispatched (booked); a sale counts once it is delivered. Brackets ( ) = minus.</p>';
+    '<p class="mr-n">All amounts in Pakistani rupees (PKR). Parcels count in the month ' + (p.basis === 'order' ? 'the customer ordered' : 'they were dispatched (booked)') + '; a sale counts once it is delivered. Brackets ( ) = minus.</p>';
   // 1 P&L
   h += sec(1, 'Profit &amp; loss statement', '<table class="mr-t pl"><thead><tr><th>Line</th><th class="r">PKR</th><th class="r">% of sales</th></tr></thead><tbody>' +
     (p.dispatched ? row('Orders dispatched &amp; finished', p.dispatched.value, { p: false }) + row('Returned (RTO)', -p.dispatched.rto, { sub: p.dispatched.rtoPct + '% of value sent', p: false }) : '') +
@@ -10956,7 +10956,7 @@ function drawMonthReport(d) {
   var sd = d.sold || [];
   h += sec(2, 'What we sold', tbl(['Product', 'Sent', 'Delivered', 'Returned', 'Sales'], sd.map(function (x) { return tr([esc(x.name), n0(x.sent), n0(x.delivered), x.returned ? n0(x.returned) : '–', n0(x.sale)]); }),
     tr(['<b>Total</b>', n0(sd.reduce(function (a, x) { return a + x.sent; }, 0)), n0(sd.reduce(function (a, x) { return a + x.delivered; }, 0)), n0(sd.reduce(function (a, x) { return a + x.returned; }, 0)), '<b>' + n0(sd.reduce(function (a, x) { return a + x.sale; }, 0)) + '</b>'])),
-    'Pieces in parcels dispatched this month. Sales = order value of delivered lines (before advances).');
+    'Pieces in the parcels of this month. Sales = order value of delivered lines (before advances).');
   // 3 bought
   var bp = d.bought.products || [], bl = d.bought.lines || [];
   h += sec(3, 'What we bought', tbl(['Product', 'Quantity', 'Amount'], bp.map(function (x) { return tr([esc(x.p), n0(x.qty) + (x.ft ? ' ft' : ' pcs'), n0(x.amt)]); })) +
@@ -10999,7 +10999,7 @@ function drawMonthReport(d) {
   // notes + sign
   var notes = [];
   if (p.open && p.open.n) notes.push(p.open.n + ' parcels of this month are still with the courier (' + n0(p.open.value) + '); their result counts in the month they are delivered or returned.');
-  if (p.late) notes.push(p.late.n + ' parcels booked in ' + Object.keys(p.late.months).map(function (m) { return fnMonthName(m); }).join(', ') + ' (already closed) finished in this month and are counted here (' + p.late.delivered + ' delivered, ' + p.late.returned + ' returned).');
+  if (p.late) notes.push(p.late.n + ' parcels of ' + Object.keys(p.late.months).map(function (m) { return fnMonthName(m); }).join(', ') + ' (already closed) finished in this month and are counted here (' + p.late.delivered + ' delivered, ' + p.late.returned + ' returned).');
   if (p.estimate && p.estimate.n) notes.push(p.estimate.n + ' finished parcels are not in the courier figures yet and are estimated.');
   if (p.cogsEst) notes.push('Cost of goods for parcels booked before the first stock count' + (p.stockStart ? ' (' + dm(p.stockStart) + ')' : '') + ' is estimated from product costs.');
   if (p.unknownLines) notes.push(p.unknownLines + ' order lines have no known cost.');
