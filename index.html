@@ -432,6 +432,7 @@ body.nb-on #nlist{padding-bottom:84px}
 .ac-io{display:flex;justify-content:space-between;font-size:12.5px;margin-top:4px}.ac-io .in{color:var(--green)}.ac-io .out{color:var(--red)}
 .ac-flow{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;line-height:0}.ac-bi{background:var(--brand)}.ac-bo{background:#E07B39}
 .ac-total{display:flex;justify-content:space-between;padding:0 4px 12px;font-size:14px}
+.cdt{padding:14px}.cdt-3{display:flex;flex-wrap:wrap;gap:10px 8px}.cdt-3>div{flex:1 1 28%;min-width:0}.cdt-3.four>div{flex:1 1 40%}.cdt-3 small{display:block;font-size:12px;color:var(--muted)}.cdt-3 b{display:block;font-size:17px;margin-top:2px;white-space:nowrap}.cdt-3 b.left{color:var(--green)}.cdt-3 b.neg{color:var(--red)}.cdt-w{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}.cdt-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:7px 0;font-size:13.5px}.cdt-r b{font-weight:600}.cdt-r i{display:block;height:4px;border-radius:4px;background:var(--brand);opacity:.55}.cdt-r span{flex:1}.cdt-r::after{content:'';order:1;flex-basis:100%;height:0}.cdt-r i{order:2}
 .acx-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}.acx-row small{display:block;font-size:12px;color:var(--muted)}.acx-row b.up{color:var(--green)}.ac-yr{font-style:normal;color:var(--muted)}
 .eq-p{margin-top:12px;padding-top:10px;border-top:2px solid var(--line)}.eq-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;margin-bottom:2px}.eq-h b.num{font-size:18px}.eq-n{display:block;margin-top:4px}
 .eq-sum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:12.5px;color:var(--muted)}.eq-sum .ac-all{margin-left:auto}.eh-src{padding:12px 14px 4px}.eh-src>b{display:block;margin-bottom:4px}.eh-row{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.eh-i{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--green)}.eh-i.neg{color:var(--red)}
@@ -1293,7 +1294,7 @@ a.nx-call{flex:none;display:flex;align-items:center;justify-content:center;width
 (function () {
   if (window.google && google.script) return;
   window.EH_PWA = true; // installed app: notifications are possible
-  window.EH_BUILD = '2026-12-31'; // shown at the bottom of the menu
+  window.EH_BUILD = '2027-01-01'; // shown at the bottom of the menu
   var API = "https://script.google.com/macros/s/AKfycbyqtyrClenCG1_iqTSDK5KhtFItfX6rUsYdIexwQ3qPFbSv9d1n8jy06ItjvWXXtB-I/exec", RELAY = "", relayOff = 0;
   // through the relay when there is one; if it fails, straight to Google and skip the relay for 10 min. A save goes
   // straight only when the relay could not be reached at all (never sent twice).
@@ -9821,13 +9822,13 @@ function fnRow(x, act) {
     '<div class="prow-2"><span>' + esc([fnDay(x.date), x.usd ? rs(x.amount) + ' at Rs ' + Math.round(x.amount / x.usd) + '/$' : '', x.type === 'Expense' ? x.cat : x.type === 'Inventory purchase' ? 'Stock · ' + x.cat : x.type + ' · ' + x.cat, x.from === 'Own pocket' ? 'paid by ' + (x.by || x.enteredBy) : x.from, x.status === 'Pending' ? 'by ' + x.enteredBy : ''].filter(Boolean).join(' · ')) + '</span>' +
     (st[0] ? '<span class="st" style="--c:' + st[1] + '">' + st[0] + '</span>' : '') + '</div>' +
     // an emailed Shopify bill waiting for its check: its lines, and a likely twin already in Finance
-    (x.status === 'Pending' && /^Shopify bill · /.test(x.source) ? (/^Possible duplicate/.test(x.note) ? '<div class="prow-3" style="color:var(--red)"><i class="ti ti-copy"></i>' + esc(x.note.split(' · ')[0]) + ' · check it is not the same bill</div>' : '') +
+    (x.status === 'Pending' && /^(Shopify bill|Receipt) · /.test(x.source) ? (/^Possible duplicate/.test(x.note) ? '<div class="prow-3" style="color:var(--red)"><i class="ti ti-copy"></i>' + esc(x.note.split(' · ')[0]) + ' · check it is not the same bill</div>' : '') +
       '<div class="prow-3" style="color:var(--muted)"><i class="ti ti-receipt"></i>' + esc(x.note.replace(/^Possible duplicate of [^·]*· /, '')) + '</div>' : '') +
     (act || '') + '</div></div>';
 }
 // Every kind of spend of the month (user 2026-11-02): total vs the month before, one bar per kind (tap = only that kind),
 // then every line — entries, stock / cargo, ads per platform (days inside), courier charges + taxes per courier (details inside)
-var SP_ICON = { 'Ads': 'ti-speakerphone', 'Stock & cargo': 'ti-package', 'Courier charges': 'ti-truck-delivery', 'Shopify & apps': 'ti-brand-shopify', 'Salaries': 'ti-users', 'Rent': 'ti-building', 'Packing': 'ti-box' };
+var SP_ICON = { 'Ads': 'ti-speakerphone', 'Stock & cargo': 'ti-package', 'Courier charges': 'ti-truck-delivery', 'Shopify & apps': 'ti-brand-shopify', 'Subscriptions': 'ti-repeat', 'WhatsApp messages': 'ti-brand-whatsapp', 'Salaries': 'ti-users', 'Rent': 'ti-building', 'Packing': 'ti-box' };
 function spSummary(d) {
   var p = d.spend, ch = p.prev ? Math.round((p.total - p.prev) / p.prev * 100) : null;
   var prevL = !p.prevMonth ? '' : /^\d{4}-\d{2}$/.test(p.prevMonth) ? fnMonthName(p.prevMonth).slice(0, 3) : 'the days before';
@@ -10096,7 +10097,7 @@ function openAddExpense() {
       }, function (e) {
         var m = String((e && e.message) || '').split('|');
         // the same Shopify bill already came from email: ask before entering it twice
-        if (m[0] === 'DUP' && confirm('This Shopify bill already came from email (' + m[1] + ', ' + m[2] + ', Rs ' + Number(m[3]).toLocaleString('en-PK') + ').\nEnter it again anyway?')) { f.dupOk = true; return send(); }
+        if (m[0] === 'DUP' && confirm('This bill already came from email (' + m[1] + ', ' + m[2] + ', Rs ' + Number(m[3]).toLocaleString('en-PK') + ').\nEnter it again anyway?')) { f.dupOk = true; return send(); }
         el('aeGo').disabled = el('aeAgain').disabled = false; el('aeErr').textContent = m[0] === 'DUP' ? 'Not added · the emailed bill is already in Finance' : (e && e.message) || 'Not saved';
       });
     };
@@ -10480,7 +10481,7 @@ function openManageAccounts() {
   }).join('');
   el('panel').innerHTML = '<button class="btn mini" id="maBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Banking &amp; equity</button>' +
     '<h3>Accounts</h3><p>Business money and each partner\'s own money are kept apart. Renaming moves every past entry with it.</p>' +
-    '<div class="bk-sec">Business</div><div class="bk-list">' + biz.map(function (n) { return item(n, '<i class="ti ti-building-bank"></i>', '', 'Business money', bal[n] != null ? acMoney(bal[n]) : null); }).join('') + '</div>' +
+    '<div class="bk-sec">Business</div><div class="bk-list">' + biz.map(function (n) { var cd = cardOf(n); return item(n, '<i class="ti ti-' + (cd ? 'credit-card' : 'building-bank') + '"></i>', '', cd ? 'Card ending ' + esc(cd.last4) : 'Business money', bal[n] != null ? acMoney(bal[n]) : null); }).join('') + '</div>' +
     (group ? '<div class="bk-sec">Partners · their own money</div>' + group : '') +
     '<button class="btn pri" id="maAdd" type="button" style="width:100%;margin-top:14px"><i class="ti ti-plus"></i>Add account</button>' +
     '<div class="btns" style="margin-top:10px"><button class="btn" id="maX" type="button">Close</button></div>';
@@ -10502,15 +10503,19 @@ function openRenameAccount(name) {
   };
 }
 function openAddAccount(partners) {
-  var st = { kind: 'business', owner: partners[0] || '' };
+  var st = { kind: 'business', owner: partners[0] || '', last4: '', from: pkDay(new Date()), open: '' };
   var draw = function () {
     var nm = el('aaName') ? el('aaName').value : '';
+    if (el('aaL4')) { st.last4 = el('aaL4').value; st.from = el('aaFrom').value; st.open = el('aaOpen').value; }
     var prev = st.kind === 'partner' && st.owner ? (nm.toLowerCase().indexOf(st.owner.toLowerCase()) === 0 ? nm : st.owner + ' (' + (nm || 'Co-founder · Bank') + ')') : (nm || 'Meezan Bank · everyhome.pk');
     el('panel').innerHTML = '<button class="btn mini" id="aaBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Accounts</button><h3>Add account</h3>' +
-      '<div class="ag2"><button class="' + (st.kind === 'business' ? 'on' : '') + '" data-ak="business"><b>Business</b><small>a bank or cash of the business</small></button><button class="' + (st.kind === 'partner' ? 'on' : '') + '" data-ak="partner"><b>Partner\'s own</b><small>what they pay is their capital</small></button></div>' +
+      '<div class="ag2"><button class="' + (st.kind === 'business' ? 'on' : '') + '" data-ak="business"><b>Business</b><small>a bank or cash of the business</small></button><button class="' + (st.kind === 'card' ? 'on' : '') + '" data-ak="card"><b>Business card</b><small>filled from the bank, e.g. SadaPay</small></button><button class="' + (st.kind === 'partner' ? 'on' : '') + '" data-ak="partner"><b>Partner\'s own</b><small>what they pay is their capital</small></button></div>' +
       (st.kind === 'partner' ? '<div class="fld" style="margin-top:12px"><label>Partner</label><div class="chips" style="padding:0">' + partners.map(function (p) { return '<button class="chip' + (p === st.owner ? ' on' : '') + '" data-ao="' + esc(p) + '" type="button">' + esc(p) + '</button>'; }).join('') + '</div></div>' : '') +
-      '<div class="fld" style="margin-top:12px"><label>Name</label><input id="aaName" type="text" maxlength="60" placeholder="' + (st.kind === 'partner' ? 'Co-founder · Bank' : 'Meezan Bank · everyhome.pk') + '" value="' + esc(nm) + '"></div>' +
-      '<p class="mnote">Shows as <b>' + esc(prev) + '</b></p>' +
+      '<div class="fld" style="margin-top:12px"><label>Name</label><input id="aaName" type="text" maxlength="60" placeholder="' + (st.kind === 'partner' ? 'Co-founder · Bank' : st.kind === 'card' ? 'SadaPay' : 'Meezan Bank · everyhome.pk') + '" value="' + esc(nm) + '"></div>' +
+      (st.kind === 'card' ? '<div class="fld"><label>Last 4 digits of the card</label><input id="aaL4" type="text" inputmode="numeric" maxlength="4" placeholder="1234" value="' + esc(st.last4) + '"><small class="mnote">Receipts that name this card are counted on it by themselves</small></div>' +
+        '<div class="fld"><label>First day used for the business</label><input id="aaFrom" type="date" max="' + pkDay(new Date()) + '" value="' + esc(st.from) + '"></div>' +
+        '<div class="fld"><label>Balance before that day (PKR)</label><input id="aaOpen" type="text" inputmode="decimal" placeholder="0" value="' + esc(st.open) + '"><small class="mnote">Without the money sent from the bank that day: record that as a transfer</small></div>'
+        : '<p class="mnote">Shows as <b>' + esc(prev) + '</b></p>') +
       '<div class="btns"><button class="btn" id="aaX" type="button">Cancel</button><button class="btn pri" id="aaGo" type="button"><i class="ti ti-check"></i>Add</button></div>';
     panelDraw();
     el('aaBack').onclick = el('aaX').onclick = openManageAccounts;
@@ -10518,11 +10523,112 @@ function openAddAccount(partners) {
     el('panel').querySelectorAll('[data-ao]').forEach(function (b) { b.onclick = function () { st.owner = b.getAttribute('data-ao'); draw(); }; });
     el('aaName').oninput = function () { var p = el('panel').querySelector('.mnote b'); if (!p) return; var v = el('aaName').value; p.textContent = st.kind === 'partner' && st.owner ? (v.toLowerCase().indexOf(st.owner.toLowerCase()) === 0 ? v : st.owner + ' (' + (v || 'Co-founder · Bank') + ')') : (v || 'Meezan Bank · everyhome.pk'); };
     el('aaGo').onclick = function () {
-      api('appAddAccount', [TOKEN, { kind: st.kind, owner: st.owner, name: el('aaName').value }], function (r) { if (r.data) AC.data = r.data; viewClear(); openManageAccounts(); toast('Added · ' + r.name); },
+      api('appAddAccount', [TOKEN, { kind: st.kind, owner: st.owner, name: el('aaName').value, last4: el('aaL4') ? el('aaL4').value : '', from: el('aaFrom') ? el('aaFrom').value : '', opening: el('aaOpen') ? el('aaOpen').value : '' }], function (r) { if (r.data) AC.data = r.data; viewClear(); openManageAccounts(); toast('Added · ' + r.name); },
         function (e) { toast((e && e.message) || 'Not saved'); });
     };
   };
   draw();
+}
+// ---------- the business's own card (owner 2027-01-01: SadaPay beside Meezan) and subscriptions ----------
+function cardOf(name) { return (AC.data.cards || []).filter(function (c) { return c.name === name; })[0] || null; }
+function subAmt(s) { return s.cur === 'USD' ? '$' + s.amount.toLocaleString('en-US') : rs(s.amount); }
+// more or less than last time ('' = nothing to compare yet)
+function subDiff(s) {
+  if (s.last == null || s.before == null) return '';
+  var d = Math.round((s.last - s.before) * 100) / 100, m = function (n) { return s.cur === 'USD' ? '$' + n : rs(n); };
+  return !d ? 'same as before' : (d > 0 ? '▲ ' : '▼ ') + m(Math.abs(d)) + (d > 0 ? ' more' : ' less');
+}
+function subWhen(s) {
+  if (s.status === 'Cancelled') return 'Cancelled';
+  if (s.status === 'Payment failed') return 'Payment failed';
+  if (!s.next) return 'No date';
+  return fnDay(s.next) + ' · ' + (s.late ? 'no payment seen' : s.days < 0 ? 'due' : s.days === 0 ? 'today' : s.days === 1 ? 'tomorrow' : 'in ' + s.days + ' days');
+}
+function subRowHtml(s) {
+  var bad = s.status === 'Payment failed' || s.late || s.short, off = s.status === 'Cancelled';
+  return '<button type="button" class="bk-row tap" data-sub="' + esc(s.id) + '"' + (off ? ' style="opacity:.6"' : '') + '><span class="bk-ic ' + (bad ? 'amber' : off ? 'muted' : '') + '"><i class="ti ti-' + (bad ? 'alert-triangle' : off ? 'ban' : 'repeat') + '"></i></span>' +
+    '<span class="bk-m"><b>' + esc(s.name) + '</b><small' + (bad ? ' style="color:var(--red)"' : '') + '>' + esc(subWhen(s) + (s.short ? ' · not enough on ' + s.acct : '')) + '</small></span>' +
+    '<span class="bk-v"><b class="num">' + rs(s.pkr) + '</b><small>' + esc([s.cur === 'USD' ? subAmt(s) : '', subDiff(s)].filter(Boolean).join(' · ') || (s.every === 'year' ? 'every year' : s.every === '30 days' ? 'every 30 days' : 'every month')) + '</small></span><i class="ti ti-chevron-right bk-ch"></i></button>';
+}
+function subWire(back) { el('panel').querySelectorAll('[data-sub]').forEach(function (b) { b.onclick = function () { openSub(b.getAttribute('data-sub'), back); }; }); }
+function openSubs() {
+  var l = AC.data.subs || [], on = l.filter(function (s) { return s.status !== 'Cancelled'; }), off = l.filter(function (s) { return s.status === 'Cancelled'; });
+  var month = on.reduce(function (p, s) { return p + (s.every === 'year' ? s.pkr / 12 : s.pkr); }, 0);
+  el('panel').innerHTML = '<button class="btn mini" id="sbBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Banking &amp; equity</button><h3>Subscriptions</h3>' +
+    '<p>' + (on.length ? 'About ' + rs(month) + ' a month' : 'Nothing that renews by itself yet') + '</p>' +
+    (on.length ? '<div class="bk-list">' + on.map(subRowHtml).join('') + '</div>' : '') +
+    (off.length ? '<div class="bk-sec">Cancelled</div><div class="bk-list">' + off.map(subRowHtml).join('') + '</div>' : '') +
+    '<small class="mnote" style="display:block;margin:10px 2px">Claude, ChatGPT and Shopify come from their receipt mails by themselves. Add the others by hand.</small>' +
+    (AC.data.owner ? '<button class="btn pri" id="sbAdd" type="button" style="width:100%;margin-top:6px"><i class="ti ti-plus"></i>Add subscription</button>' : '');
+  openPanel(true);
+  el('sbBack').onclick = renderAccounts; if (el('sbAdd')) el('sbAdd').onclick = function () { openSubForm(null, openSubs); };
+  subWire(openSubs);
+}
+function openSub(id, back) {
+  var s = (AC.data.subs || []).filter(function (x) { return x.id === id; })[0]; if (!s) return back();
+  var line = function (k, v) { return v ? '<div class="acx-row"><span>' + k + '</span><b>' + v + '</b></div>' : ''; }, off = s.status === 'Cancelled', m = function (n) { return s.cur === 'USD' ? '$' + n : rs(n); };
+  el('panel').innerHTML = '<button class="btn mini" id="suBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Back</button><h3>' + esc(s.name) + '</h3><p>' + esc(subWhen(s)) + '</p>' +
+    '<div class="card">' + line('Price', esc(subAmt(s)) + (s.cur === 'USD' ? ' · ≈ ' + rs(s.pkr) : '')) + line('Renews', s.every === 'year' ? 'every year' : s.every === '30 days' ? 'every 30 days' : 'every month') + line('Paid from', esc(s.acct)) +
+      line('Last paid', s.paid ? esc(fnDay(s.paid)) + (s.last != null ? ' · ' + m(s.last) : '') : '') + line('Time before', s.before != null ? m(s.before) + (subDiff(s) ? ' · ' + esc(subDiff(s)) : '') : '') + line('Plan', esc(s.note)) + '</div>' +
+    (s.short ? '<div class="tk" style="margin:10px 0 0"><i class="ti ti-alert-triangle"></i> ' + esc(s.acct) + ' does not hold enough for this payment</div>' : '') +
+    (s.auto ? '<small class="mnote" style="display:block;margin:10px 2px">Recorded by itself from its receipt mail.</small>' : '') +
+    (AC.data.owner ? (!s.auto && !off ? '<div class="fld" style="margin-top:14px"><label>Paid amount (PKR)</label><input id="suAmt" type="text" inputmode="decimal" value="' + s.pkr + '"></div><div class="fld"><label>Paid on</label><input id="suDay" type="date" value="' + pkDay(new Date()) + '" max="' + pkDay(new Date()) + '"></div>' +
+      '<button class="btn pri" id="suPaid" type="button" style="width:100%"><i class="ti ti-check"></i>Record payment</button>' : '') +
+      '<div class="btns" style="margin-top:10px"><button class="btn" id="suEd" type="button"><i class="ti ti-pencil"></i>Edit</button><button class="btn" id="suOff" type="button">' + (off ? 'Active again' : 'Mark cancelled') + '</button><button class="btn" id="suRm" type="button" style="color:var(--red)">Remove</button></div>' : '') + '<div class="err" id="suErr"></div>';
+  openPanel(true);
+  el('suBack').onclick = back; if (!AC.data.owner) return;
+  var fail = function (e) { if (el('suErr')) el('suErr').textContent = (e && e.message) || 'Not saved'; };
+  var done = function (t) { return function (r) { if (r.data) AC.data = r.data; viewClear(); openSubs(); toast(t); }; };
+  el('suEd').onclick = function () { openSubForm(s, function () { openSub(id, back); }); };
+  el('suOff').onclick = function () { api('appSaveSub', [TOKEN, { id: id, status: off ? 'Active' : 'Cancelled' }], done(off ? 'Active again' : 'Marked as cancelled'), fail); };
+  el('suRm').onclick = function () { if (!confirm('Take ' + s.name + ' out of the list? Past payments stay.')) return; api('appSaveSub', [TOKEN, { id: id, status: 'Removed' }], done('Removed from the list'), fail); };
+  if (el('suPaid')) el('suPaid').onclick = function () { api('appSubPaid', [TOKEN, id, el('suAmt').value, el('suDay').value], function (r) { done('Recorded · next ' + fnDay(r.next))(r); }, fail); };
+}
+function openSubForm(s, back) {
+  var accts = (AC.data.accounts || []).filter(Boolean).map(function (a) { return a.name; }), st = { every: s ? s.every : 'month', cur: s ? s.cur : 'PKR', acct: s && accts.indexOf(s.acct) !== -1 ? s.acct : ((AC.data.cards || [])[0] || {}).name || accts[0] };
+  var chips = function (k, list) { return '<div class="chips wrapc">' + list.map(function (x) { return '<button class="chip' + (st[k] === x[0] ? ' on' : '') + '" type="button" data-sk="' + k + '" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; };
+  el('panel').innerHTML = '<button class="btn mini" id="sfBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Back</button><h3>' + (s ? 'Edit subscription' : 'Add subscription') + '</h3>' +
+    '<div class="fld"><label>Name</label><input id="sfName" type="text" maxlength="40" placeholder="e.g. Canva" value="' + esc(s ? s.name : '') + '"></div>' +
+    '<div class="fld"><label>Amount</label><input id="sfAmt" type="text" inputmode="decimal" value="' + (s ? s.amount : '') + '"></div>' + chips('cur', [['PKR', 'Rupees'], ['USD', 'Dollars']]) +
+    '<div class="fld" style="margin-top:12px"><label>Renews</label>' + chips('every', [['month', 'Every month'], ['30 days', 'Every 30 days'], ['year', 'Every year']]) + '</div>' +
+    '<div class="fld"><label>Next payment</label><input id="sfNext" type="date" value="' + esc(s && s.next ? s.next : '') + '"></div>' +
+    '<div class="fld"><label>Paid from</label>' + chips('acct', accts.map(function (n) { return [n, n]; })) + '</div><div class="err" id="sfErr"></div>' +
+    '<button class="btn pri" id="sfGo" type="button" style="width:100%"><i class="ti ti-check"></i>Save</button>';
+  openPanel(true); el('sfBack').onclick = back;
+  el('panel').querySelectorAll('[data-sk]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-sk'); st[k] = b.getAttribute('data-v'); el('panel').querySelectorAll('[data-sk="' + k + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+  el('sfGo').onclick = function () {
+    api('appSaveSub', [TOKEN, { id: s ? s.id : '', name: el('sfName').value, amount: el('sfAmt').value, cur: st.cur, every: st.every, next: el('sfNext').value, acct: st.acct }],
+      function (r) { if (r.data) AC.data = r.data; viewClear(); openSubs(); toast('Saved · ' + r.name); }, function (e) { if (el('sfErr')) el('sfErr').textContent = (e && e.message) || 'Not saved'; });
+  };
+}
+// the top of a card's ledger: came in · spent · left (they add up), where it went, what is still an estimate
+var CARD_M = '';
+function cardTop(c) {
+  var o = c.months.filter(function (x) { return x.m === CARD_M; })[0] || c.months[0], max = o.where.reduce(function (p, w) { return Math.max(p, w.amt); }, 0) || 1;
+  var cell = function (k, v, cls) { return '<div><small>' + k + '</small><b class="num ' + (cls || '') + '">' + v + '</b></div>'; };
+  return (c.months.length > 1 ? '<div class="chips" style="padding:0;margin:0 0 10px">' + c.months.map(function (x) { return '<button class="chip' + (x.m === o.m ? ' on' : '') + '" type="button" data-cm="' + x.m + '">' + esc(fnMonthName(x.m)) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="card cdt"><div class="cdt-3' + (o.start ? ' four' : '') + '">' + (o.start ? cell('At the start', acMoney(o.start)) : '') + cell('Came in', rs(o.in)) + cell('Spent', rs(o.out)) + cell('Left', acMoney(o.end), o.end < 0 ? 'neg' : 'left') + '</div>' +
+    (o.where.length ? '<div class="cdt-w">' + o.where.map(function (w) { return '<div class="cdt-r"><span>' + esc(w.n) + '</span><b class="num">' + rs(w.amt) + '</b><i style="width:' + Math.max(2, Math.round(w.amt / max * 100)) + '%"></i></div>'; }).join('') + '</div>' : '<small class="mnote">Nothing spent from this card in ' + esc(fnMonthName(o.m)) + '</small>') + '</div>' +
+    (c.est.length && AC.data.owner ? '<div class="bk-sec">Dollar bills to check</div><div class="bk-list">' + c.est.slice(0, 5).map(function (x) {
+      return '<button type="button" class="bk-row tap" data-est="' + esc(x.id) + '"><span class="bk-ic amber"><i class="ti ti-currency-dollar"></i></span><span class="bk-m"><b>' + esc(x.text.replace(/ · \$[\d.,]+$/, '')) + '</b><small>$' + Number(x.usd).toFixed(2) + ' · ' + esc(fnDay(x.day)) + ' · enter the real amount</small></span><span class="bk-v"><b class="num">≈ ' + rs(x.pkr) + '</b></span><i class="ti ti-chevron-right bk-ch"></i></button>';
+    }).join('') + '</div>' : '');
+}
+function cardTopWire(c, again) {
+  el('panel').querySelectorAll('[data-cm]').forEach(function (b) { b.onclick = function () { CARD_M = b.getAttribute('data-cm'); again(); }; });
+  el('panel').querySelectorAll('[data-est]').forEach(function (b) { b.onclick = function () { openBillReal(c.est.filter(function (x) { return x.id === b.getAttribute('data-est'); })[0], again, c); }; });
+  if (el('cdRead')) el('cdRead').onclick = function () {
+    var b = el('cdRead'), still = panelAsk(); b.disabled = true; b.innerHTML = '<i class="ti ti-loader-2"></i>Reading mails…';
+    api('appReadReceipts', [TOKEN], function (r) { if (r.data) AC.data = r.data; viewClear(); toast(r.n ? r.n + ' new receipt' + (r.n === 1 ? '' : 's') : 'No new receipts'); if (still()) again(); },
+      function (e) { toast((e && e.message) || 'Could not read the mails'); if (still()) again(); });
+  };
+}
+function openBillReal(x, back, c) {
+  if (!x) return back();
+  el('panel').innerHTML = '<button class="btn mini" id="brBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(c.name) + '</button><h3>Real amount</h3><p>' + esc(x.text) + ' · ' + esc(fnDay(x.day)) + '</p>' +
+    '<div class="fld"><label>What ' + esc(c.name) + ' took (PKR)</label><input id="brAmt" type="text" inputmode="decimal" placeholder="' + x.pkr + '"></div><p class="mnote">Look it up in the card\'s app. The next dollar bills are then estimated at the same rate.</p><div class="err" id="brErr"></div>' +
+    '<button class="btn pri" id="brGo" type="button" style="width:100%"><i class="ti ti-check"></i>Save</button>';
+  openPanel(true); el('brBack').onclick = back;
+  el('brGo').onclick = function () { api('appSetBillReal', [TOKEN, x.id, el('brAmt').value], function (r) { if (r.data) AC.data = r.data; viewClear(); back(); toast('Saved · $1 = Rs ' + r.rate); }, function (e) { if (el('brErr')) el('brErr').textContent = (e && e.message) || 'Not saved'; }); };
 }
 function acPartnerAcct(n) { var d = AC.data; return !!((d.pockets || []).some(function (o) { return o.name === n; }) || (d.ownerMoney && n === d.ownerMoney.name) || (d.card && n === d.card.name)); }
 function renderAccounts() {
@@ -10566,11 +10672,14 @@ function renderAccounts() {
     '<div id="bkVfBox">' + verifyCard(d.toVerify) + '</div>' +
     // bank accounts
     '<div class="bk-sec">Bank accounts' + (d.owner ? '<button type="button" class="bk-lnk" id="acMng">Manage accounts <i class="ti ti-chevron-right"></i></button>' : '') + '</div><div class="bk-list">' + banks.map(function (x) {
-      var k = x.check;
-      return row({ attr: 'data-acc="' + esc(x.name) + '"', icon: '<i class="ti ti-building-bank"></i>', t: esc(x.name),
-        s: !x.opened && !k ? 'no opening balance' : (k ? (k.diff ? 'bank ' + (k.diff > 0 ? '+' : '−') + rs(Math.abs(k.diff)) + ' · ' : '✓ ') + 'reconciled ' + daysAgo(k.day) : 'not reconciled'),
+      var k = x.check, cd = cardOf(x.name), cm = cd && cd.months[0];
+      return row({ attr: 'data-acc="' + esc(x.name) + '"', icon: '<i class="ti ti-' + (cd ? 'credit-card' : 'building-bank') + '"></i>', t: esc(x.name),
+        s: cd ? esc(fnMonthName(cm.m).slice(0, 3)) + ' · came in ' + rs(cm.in) + ' · spent ' + rs(cm.out) : !x.opened && !k ? 'no opening balance' : (k ? (k.diff ? 'bank ' + (k.diff > 0 ? '+' : '−') + rs(Math.abs(k.diff)) + ' · ' : '✓ ') + 'reconciled ' + daysAgo(k.day) : 'not reconciled'),
         v: acMoney(x.balance) });
     }).join('') + '</div>' +
+    // subscriptions: the next ones due; all of them on their own page
+    (d.subs && (d.subs.length || (d.cards || []).length) ? '<div class="bk-sec">Subscriptions<button type="button" class="bk-lnk" id="acSubs">' + (d.subs.length ? 'All' : 'Add') + ' <i class="ti ti-chevron-right"></i></button></div>' +
+      (d.subs.some(function (s) { return s.status !== 'Cancelled'; }) ? '<div class="bk-list">' + d.subs.filter(function (s) { return s.status !== 'Cancelled'; }).slice(0, 4).map(subRowHtml).join('') + '</div>' : '') : '') +
     // partners' equity
     (q ? '<div class="bk-sec">Partners\' equity<span>' + q.partners.map(function (p) { return Math.round(p.pct) + '%'; }).join(' / ') + '</span></div><div class="bk-list">' +
       q.partners.map(function (p) {
@@ -10618,6 +10727,8 @@ function renderAccounts() {
   el('panel').querySelectorAll('[data-acbank]').forEach(function (r) { r.onclick = function () { openAcForm('bank', r.getAttribute('data-acbank')); }; });
   if (el('acRec')) el('acRec').onclick = openAcRecord;
   if (el('acMng')) el('acMng').onclick = openManageAccounts;
+  if (el('acSubs')) el('acSubs').onclick = openSubs;
+  subWire(renderAccounts);
   if (el('acPayCard')) el('acPayCard').onclick = function () { openAcForm('cardpay'); };
   if (el('acCardMode')) el('acCardMode').onclick = openCardMode;
   if (el('acDecide')) el('acDecide').onclick = openCardDecide;
@@ -11276,8 +11387,9 @@ function openAcRecord() {
 }
 function openLedger(name) {
   var a = AC.data.accounts.filter(function (x) { return x.name === name; })[0]; if (!a) return renderAccounts();
-  el('panel').innerHTML = '<button class="btn mini" id="lgBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Accounts</button><h3>' + esc(name) + '</h3><p>Balance ' + acMoney(a.balance) + (a.opened ? ' · since ' + esc(a.opened) : '') + '</p>' +
-    (AC.data.owner && !acPartnerAcct(name) ? '<div class="btns" style="margin:0 0 10px"><button class="btn" type="button" id="lgRec"><i class="ti ti-scale"></i>Reconcile with bank</button></div>' : '') +
+  var cd = cardOf(name);
+  el('panel').innerHTML = '<button class="btn mini" id="lgBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Accounts</button><h3>' + esc(name) + '</h3><p>' + (cd ? 'Card ending ' + esc(cd.last4) + ' · since ' + esc(fnDay(cd.from)) : 'Balance ' + acMoney(a.balance) + (a.opened ? ' · since ' + esc(a.opened) : '')) + '</p>' + (cd ? cardTop(cd) : '') +
+    (AC.data.owner && !acPartnerAcct(name) ? '<div class="btns" style="margin:' + (cd ? '12px' : '0') + ' 0 10px"><button class="btn" type="button" id="lgRec"><i class="ti ti-scale"></i>Reconcile' + (cd ? '' : ' with bank') + '</button>' + (cd ? '<button class="btn" type="button" id="cdRead"><i class="ti ti-mail"></i>Check receipts</button>' : '') + '</div>' : '') +
     (a.check ? '<div class="tk' + (a.check.diff ? '' : ' ok') + '" style="margin:0 0 10px">' + (a.check.diff ? 'On ' + esc(a.check.day) + ' the bank showed ' + rs(a.check.bank) + ', the app ' + rs(a.check.app) + ' · difference ' + (a.check.diff > 0 ? '+' : '−') + rs(Math.abs(a.check.diff)) + '. Look for an entry not made, or add a correction.' : 'Matched the bank on ' + esc(a.check.day)) + '</div>' : '') +
     '<div class="card" style="padding:0">' + (a.lines.length ? a.lines.map(function (l) {
       var isCard = AC.data.card && name === AC.data.card.name && l.charge; // a card charge: tap = capital or pay back
@@ -11288,7 +11400,7 @@ function openLedger(name) {
     (AC.data.owner && AC.data.accounts.length > 1 ? '<small class="mnote" style="display:block;margin:8px 2px">Paid from another account? Tap the entry to move it</small>' : '');
   openPanel(true);
   listSearch('led', 'fin', '#panel .card > .prow', 'Search transactions');
-  el('lgBack').onclick = renderAccounts;
+  el('lgBack').onclick = renderAccounts; if (cd) cardTopWire(cd, function () { openLedger(name); });
   if (el('lgRec')) el('lgRec').onclick = function () { openAcForm('bank', name); };
   acClipWire(function () { openLedger(name); });
   el('panel').querySelectorAll('[data-ck]').forEach(function (r) {
@@ -14021,7 +14133,7 @@ function openPartnerCash(store, dir) {
 // ---------- long screens fold (user 2026-11-09; Shopify Polaris, EU / design-system accordion guidance) ----------
 // A card of 200 px or more opens and closes by its heading, starts closed, several can be open, each person's choice stays on the
 // phone. Never folded: what needs action now, forms, a screen with only one big card. Home keeps its layout, Parcels and NDR have their own.
-var FOLD_MIN = 200, FOLD_NEVER = /^(To approve|To verify|Waiting for approval|Needs attention|To pack|Products to pack)/i, FOLD_OPEN = /^Settlement summary/i;
+var FOLD_MIN = 200, FOLD_NEVER = /^(Subscriptions|Dollar bills to check|To approve|To verify|Waiting for approval|Needs attention|To pack|Products to pack)/i, FOLD_OPEN = /^Settlement summary/i;
 function foldStore() { try { return JSON.parse(store('eh_fold') || '{}'); } catch (e) { return {}; } }
 function foldSet(n, closed) {
   n.classList.toggle('fold-closed', closed);
