@@ -10331,9 +10331,10 @@ function openAdCharge(id, back) {
     var c = d.list.filter(function (x) { return x.id === id; })[0];
     if (!c) { closePanel(); toast('Charge not found'); return; }
     if (back) SHEET_BACK = back;
+    if (c.own) { if (d.canSet) { openBillReal({ id: c.rc, text: 'Meta ads charge', day: c.at.slice(0, 10), usd: 0, bill: c.usd, pkr: c.pkr, real: c.real }, back || openAdCharges, { name: c.own }); return; } c.by = c.real; c.rate = 0; }
     el('panel').innerHTML = '<h3>Meta charge</h3><p>' + esc(c.at) + (c.status ? ' · ' + esc(c.status) : '') + '</p>' +
       '<div class="card" style="padding:0"><div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><span>Charged</span><b class="num">' + (c.cur === 'PKR' ? rs(c.usd) : '$' + c.usd) + '</b></div></div></div>' +
-      '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><span>In rupees</span><b class="num" id="chPkr">' + rs(c.pkr) + '</b></div><div class="prow-2"><span>' + (c.by && c.by !== 'default' ? 'rate set by ' + esc(c.by) : 'rate not checked yet') + '</span></div></div></div></div>' +
+      '<div class="prow" style="cursor:default"><div class="prow-m"><div class="prow-1"><span>In rupees</span><b class="num" id="chPkr">' + rs(c.pkr) + '</b></div><div class="prow-2"><span>' + (c.own ? esc(c.own) + (c.real ? ' · real amount' : ' · with its fee, estimate') : c.by && c.by !== 'default' ? 'rate set by ' + esc(c.by) : 'rate not checked yet') + '</span></div></div></div></div>' +
       (d.canSet ? '<div class="fld"><label>What one dollar cost (PKR)</label><input id="chRate" type="text" inputmode="decimal" value="' + (c.rate || d.def || '') + '"></div>' +
         '<small class="mnote" style="display:block;margin:-6px 0 10px">The spend this charge paid for is counted at this rate in Profit & loss</small><div class="err" id="chErr"></div>' +
         '<button class="btn pri" id="chGo" style="width:100%;padding:12px">' + (c.by && c.by !== 'default' ? 'Save rate' : 'Confirm rate') + '</button>' : '') +
@@ -10354,13 +10355,13 @@ function openAdCharges() {
   el('cxBack').onclick = renderAccounts;
   api('getAppAdCharges', [TOKEN], function (d) {
     if (!still()) return;
-    el('panel').innerHTML = '<button class="btn mini" id="cxBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Accounts</button><h3>Meta charges</h3><p>Each charge to the card · tap to set what the dollar cost</p>' +
+    el('panel').innerHTML = '<button class="btn mini" id="cxBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Accounts</button><h3>Meta charges</h3><p>Each charge to the card · tap to set what it really cost</p>' +
       (d.error ? '<div class="card empty">' + esc(d.error) + ' · the token may need business_management</div>' : '') +
       (d.check ? '<small class="mnote" style="display:block;margin:0 0 10px">Lifetime check · ' + esc(d.check) + '</small>' : '') +
       '<div class="card" style="padding:0">' + (d.list.length ? d.list.map(function (c) {
-        var ok = c.by && c.by !== 'default';
+        var ok = c.own ? !!c.real : c.by && c.by !== 'default';
         return '<div class="prow" data-chg="' + esc(c.id) + '" style="--c:' + (ok ? 'var(--green)' : 'var(--amber)') + '"><span class="prow-d"></span><div class="prow-m"><div class="prow-1"><b>' + (c.cur === 'PKR' ? rs(c.usd) : '$' + c.usd) + '</b><span class="num">' + rs(c.pkr) + '</span></div>' +
-          '<div class="prow-2"><span>' + esc(c.at.slice(0, 10)) + ' · Rs ' + c.rate + ' per $</span><span class="st" style="--c:' + (ok ? 'var(--green)' : 'var(--amber)') + '">' + (ok ? 'checked' : c.by === 'default' ? 'default rate' : 'to check') + '</span></div></div></div>';
+          '<div class="prow-2"><span>' + esc(c.at.slice(0, 10)) + (c.own ? ' · ' + esc(c.own) + ', with its fee' : ' · Rs ' + c.rate + ' per $') + '</span><span class="st" style="--c:' + (ok ? 'var(--green)' : 'var(--amber)') + '">' + (ok ? 'checked' : c.by === 'default' ? 'default rate' : 'to check') + '</span></div></div></div>';
       }).join('') : '<div class="empty">No charges yet</div>') + '</div>';
     openPanel(true);
     el('cxBack').onclick = renderAccounts;
@@ -10568,7 +10569,7 @@ function openSub(id, back) {
   var s = (AC.data.subs || []).filter(function (x) { return x.id === id; })[0]; if (!s) return back();
   var line = function (k, v) { return v ? '<div class="acx-row"><span>' + k + '</span><b>' + v + '</b></div>' : ''; }, off = s.status === 'Cancelled', m = function (n) { return s.cur === 'USD' ? '$' + n : rs(n); };
   el('panel').innerHTML = '<button class="btn mini" id="suBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>Back</button><h3>' + esc(s.name) + '</h3><p>' + esc(subWhen(s)) + '</p>' +
-    '<div class="card">' + line('Price', esc(subAmt(s)) + (s.cur === 'USD' ? ' · ≈ ' + rs(s.pkr) : '')) + line('Renews', s.every === 'year' ? 'every year' : s.every === '30 days' ? 'every 30 days' : 'every month') + line('Paid from', esc(s.acct)) +
+    '<div class="card">' + line('Price', esc(subAmt(s)) + (s.cur === 'USD' ? ' · ≈ ' + rs(s.pkr) : s.pkr > s.amount + 1 ? ' · ≈ ' + rs(s.pkr) + ' with the card fee' : '')) + line('Renews', s.every === 'year' ? 'every year' : s.every === '30 days' ? 'every 30 days' : 'every month') + line('Paid from', esc(s.acct)) +
       line('Last paid', s.paid ? esc(fnDay(s.paid)) + (s.last != null ? ' · ' + m(s.last) : '') : '') + line('Time before', s.before != null ? m(s.before) + (subDiff(s) ? ' · ' + esc(subDiff(s)) : '') : '') + line('Plan', esc(s.note)) + '</div>' +
     (s.short ? '<div class="tk" style="margin:10px 0 0"><i class="ti ti-alert-triangle"></i> ' + esc(s.acct) + ' does not hold enough for this payment</div>' : '') +
     (s.auto ? '<small class="mnote" style="display:block;margin:10px 2px">Recorded by itself from its receipt mail.</small>' : '') +
@@ -10609,8 +10610,8 @@ function cardTop(c) {
   return (c.months.length > 1 ? '<div class="chips" style="padding:0;margin:0 0 10px">' + c.months.map(function (x) { return '<button class="chip' + (x.m === o.m ? ' on' : '') + '" type="button" data-cm="' + x.m + '">' + esc(fnMonthName(x.m)) + '</button>'; }).join('') + '</div>' : '') +
     '<div class="card cdt"><div class="cdt-3' + (o.start ? ' four' : '') + '">' + (o.start ? cell('At the start', acMoney(o.start)) : '') + cell('Came in', rs(o.in)) + cell('Spent', rs(o.out)) + cell('Left', acMoney(o.end), o.end < 0 ? 'neg' : 'left') + '</div>' +
     (o.where.length ? '<div class="cdt-w">' + o.where.map(function (w) { return '<div class="cdt-r"><span>' + esc(w.n) + '</span><b class="num">' + rs(w.amt) + '</b><i style="width:' + Math.max(2, Math.round(w.amt / max * 100)) + '%"></i></div>'; }).join('') + '</div>' : '<small class="mnote">Nothing spent from this card in ' + esc(fnMonthName(o.m)) + '</small>') + '</div>' +
-    (c.est.length && AC.data.owner ? '<div class="bk-sec">Dollar bills to check</div><div class="bk-list">' + c.est.slice(0, 5).map(function (x) {
-      return '<button type="button" class="bk-row tap" data-est="' + esc(x.id) + '"><span class="bk-ic amber"><i class="ti ti-currency-dollar"></i></span><span class="bk-m"><b>' + esc(x.text.replace(/ · \$[\d.,]+$/, '')) + '</b><small>$' + Number(x.usd).toFixed(2) + ' · ' + esc(fnDay(x.day)) + ' · enter the real amount</small></span><span class="bk-v"><b class="num">≈ ' + rs(x.pkr) + '</b></span><i class="ti ti-chevron-right bk-ch"></i></button>';
+    (c.est.length && AC.data.owner ? '<div class="bk-sec">Bills to check · enter the real amount</div><div class="bk-list">' + c.est.slice(0, 5).map(function (x) {
+      return '<button type="button" class="bk-row tap" data-est="' + esc(x.id) + '"><span class="bk-ic amber"><i class="ti ti-currency-dollar"></i></span><span class="bk-m"><b>' + esc(x.text.replace(/ · \$[\d.,]+$/, '')) + '</b><small>' + (x.usd ? '$' + Number(x.usd).toFixed(2) : 'Bill ' + rs(x.bill) + ' + card fee') + ' · ' + esc(fnDay(x.day)) + '</small></span><span class="bk-v"><b class="num">≈ ' + rs(x.pkr) + '</b></span><i class="ti ti-chevron-right bk-ch"></i></button>';
     }).join('') + '</div>' : '');
 }
 function cardTopWire(c, again) {
@@ -10624,11 +10625,11 @@ function cardTopWire(c, again) {
 }
 function openBillReal(x, back, c) {
   if (!x) return back();
-  el('panel').innerHTML = '<button class="btn mini" id="brBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(c.name) + '</button><h3>Real amount</h3><p>' + esc(x.text) + ' · ' + esc(fnDay(x.day)) + '</p>' +
-    '<div class="fld"><label>What ' + esc(c.name) + ' took (PKR)</label><input id="brAmt" type="text" inputmode="decimal" placeholder="' + x.pkr + '"></div><p class="mnote">Look it up in the card\'s app. The next dollar bills are then estimated at the same rate.</p><div class="err" id="brErr"></div>' +
+  el('panel').innerHTML = '<button class="btn mini" id="brBack" data-back style="margin:0 0 8px"><i class="ti ti-chevron-left"></i>' + esc(c.name) + '</button><h3>Real amount</h3><p>' + esc(x.text) + ' · ' + esc(fnDay(x.day)) + (x.usd ? '' : ' · bill ' + rs(x.bill)) + '</p>' +
+    '<div class="fld"><label>What ' + esc(c.name) + ' took (PKR)</label><input id="brAmt" type="text" inputmode="decimal" placeholder="' + x.pkr + '" value="' + (x.real ? x.pkr : '') + '"></div><p class="mnote">The full amount the card\'s app shows, fee included. The next ' + (x.usd ? 'dollar bills are then estimated at the same rate' : 'rupee bills are then estimated with the same fee') + '.</p><div class="err" id="brErr"></div>' +
     '<button class="btn pri" id="brGo" type="button" style="width:100%"><i class="ti ti-check"></i>Save</button>';
   openPanel(true); el('brBack').onclick = back;
-  el('brGo').onclick = function () { api('appSetBillReal', [TOKEN, x.id, el('brAmt').value], function (r) { if (r.data) AC.data = r.data; viewClear(); back(); toast('Saved · $1 = Rs ' + r.rate); }, function (e) { if (el('brErr')) el('brErr').textContent = (e && e.message) || 'Not saved'; }); };
+  el('brGo').onclick = function () { api('appSetBillReal', [TOKEN, x.id, el('brAmt').value], function (r) { if (r.data) AC.data = r.data; viewClear(); back(); toast(r.rate ? 'Saved · $1 = Rs ' + r.rate : 'Saved · ' + r.fee + '% over the bill'); }, function (e) { if (el('brErr')) el('brErr').textContent = (e && e.message) || 'Not saved'; }); };
 }
 function acPartnerAcct(n) { var d = AC.data; return !!((d.pockets || []).some(function (o) { return o.name === n; }) || (d.ownerMoney && n === d.ownerMoney.name) || (d.card && n === d.card.name)); }
 function renderAccounts() {
@@ -14161,7 +14162,7 @@ function openPartnerCash(store, dir) {
 // ---------- long screens fold (user 2026-11-09; Shopify Polaris, EU / design-system accordion guidance) ----------
 // A card of 200 px or more opens and closes by its heading, starts closed, several can be open, each person's choice stays on the
 // phone. Never folded: what needs action now, forms, a screen with only one big card. Home keeps its layout, Parcels and NDR have their own.
-var FOLD_MIN = 200, FOLD_NEVER = /^(Subscriptions|Dollar bills to check|To approve|To verify|Waiting for approval|Needs attention|To pack|Products to pack)/i, FOLD_OPEN = /^Settlement summary/i;
+var FOLD_MIN = 200, FOLD_NEVER = /^(Subscriptions|Bills to check|To approve|To verify|Waiting for approval|Needs attention|To pack|Products to pack)/i, FOLD_OPEN = /^Settlement summary/i;
 function foldStore() { try { return JSON.parse(store('eh_fold') || '{}'); } catch (e) { return {}; } }
 function foldSet(n, closed) {
   n.classList.toggle('fold-closed', closed);
